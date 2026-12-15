@@ -2,8 +2,10 @@ export async function call<T>(action: string, body?: unknown): Promise<T> {
   const options: RequestInit = { cache: 'no-store', signal: AbortSignal.timeout(22000) };
   if (body !== undefined) {
     options.method = 'POST';
-    if (body instanceof File) options.body = body;
-    else {
+    if (body instanceof File) {
+      options.body = body;
+      options.headers = { 'X-Flyer-Reviewed': 'yes' };
+    } else {
       options.headers = { 'Content-Type': 'application/json' };
       options.body = JSON.stringify(body);
     }

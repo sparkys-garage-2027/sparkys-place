@@ -2,7 +2,7 @@
 import { buildMode } from '../lib/hosting';
 const mode = buildMode(process.env);
 import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/fraunces/standard.css';
+import '@fontsource-variable/archivo/standard.css';
 import '../styles/base.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -58,7 +58,7 @@ const schema = {
     <meta charset="utf-8" />
     <meta name="referrer" content="same-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1e3933" />
+    <meta name="theme-color" content="#e9612c" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {Astro.url.pathname !== '/404/' && <link rel="canonical" href={absolute} />}
@@ -69,12 +69,9 @@ const schema = {
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={absolute} />
-    <meta property="og:image" content={site.url + '/images/riverside-1586.webp'} />
-    <meta
-      property="og:image:alt"
-      content="Illustration of four friends looking out over Riverside at sunset."
-    />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={site.url + '/images/sparkys-place.png'} />
+    <meta property="og:image:alt" content="Sparky’s Place. Recovery, Unity, Service." />
+    <meta name="twitter:card" content="summary" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     <script is:inline>

@@ -4,7 +4,7 @@ Reviewed December 15, 2026. This is a content and design review. The checks at t
 
 ## What visitors need first
 
-The homepage keeps the original crest and recovery message. Riverside illustrations show community without identifying anyone as a participant. The first screen offers a meeting finder and a way to ask for help. Phone, hours and directions appear together.
+The homepage keeps the original crest and recovery message. The [brand guide](BRAND.md) and [comparisons](../design-qa.md) document the original palette, typography and media decisions. The first screen offers a meeting finder and a way to ask for help. Phone, hours and directions appear together.
 
 | Visitor need | Practice adopted | Reference |
 | --- | --- | --- |
@@ -15,16 +15,16 @@ The homepage keeps the original crest and recovery message. Riverside illustrati
 
 ## Schedule decisions
 
-The [original calendar records](../src/data/history.json) contain 62 distinct event links. Five Saturday dates map to one weekly series. The November 30 entry paired a Saturday flyer with a Monday date and remains historical.
+The [original calendar records](../src/data/history.json) contain 62 distinct event links. Five Saturday dates map to one weekly series. The November 30 entry paired a Saturday flyer with a Monday date. It remains an unconfirmed historical entry. Six archived graphics were withdrawn. Visitors can still read those records. The Saturday series uses one new handout with the original time and public address.
 
 - **Saturday** — The [open meeting flyer](../public/flyers/saturday.pdf) specifies every Saturday at 8 PM in Suite 10-E. The original calendar gives a 90-minute duration. The flyer welcomes newcomers, family and friends.
 - **Tuesday and Wednesday** — The [December 2026 Eastern Inland Empire NA directory](https://www.eietodayna.org/eiewp/wp-content/uploads/2026/12/web-December-2026-PR.pdf) listed both at 7 PM. Confirm current times and formats with the organizers before adding recurring dates.
-- **Monday** — The [Fireside flyer](../public/flyers/fireside.webp) lists Suite 10-C. The [venue](../src/data/site.ts) lists Suite 10-E. Confirm the room with the [AA group](https://aainlandempire.org/meetings/fireside-chat) before publishing directions.
+- **Monday** — The original Fireside flyer listed Suite 10-C. Its archived listing retains that room for historical reference. The [venue](../src/data/site.ts) lists Suite 10-E. Confirm the room with the [AA group](https://aainlandempire.org/meetings/fireside-chat) before publishing directions.
 
 ## Release checklist
 
 - [ ] Confirm the public phone, address, hours and next three meetings with staff. Check directions on a phone.
-- [ ] In a test environment, change a flyer once, cancel one date and verify the next date remains intact. Compare the calendar, printed list and calendar download across a daylight saving change.
+- [x] In a test environment, change a flyer once, cancel one date and verify the next date remains intact. Compare the calendar, printed list and calendar download across a daylight saving change.
 - [ ] Navigate by keyboard and at 200% zoom. Check that a visitor can call or get directions without loading the map. Keep calendar searches out of shared links.
-- [ ] Test contact delivery with synthetic details and verify staff-only access. Check that public flyers contain no private information.
+- [x] Test contact delivery with synthetic details and verify staff-only access. Check that public flyers contain no private information.
 - [ ] Recheck all eight recovery resources and the donation recipient. Keep job referrals closed until Arena supplies a verified tracking link and confirms the dollar-per-hour arrangement.

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { retiredFlyer } from './retired.js';
 import { saturday, type Series } from '../lib/schedule.js';
 import {
   fileType,
@@ -92,6 +93,7 @@ export function previewResponse(req: Request) {
 }
 async function readFlyer(file: string, store: Bucket) {
   if (!fileName.test(file)) return bad();
+  if (retiredFlyer(file)) return fail(404, 'This flyer is no longer available.');
   const result = await store.read('flyers/' + file);
   if (!result) return fail(404, 'This flyer is no longer available.');
   const type = fileType(result.bytes);
@@ -200,7 +202,11 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
       const type = fileType(bytes);
       if (!type || mediaTypes[type] !== req.headers.get('content-type'))
         return fail(415, 'Choose a PDF, JPG, PNG or WebP file up to 4 MB.');
+      if (req.headers.get('x-flyer-reviewed') !== 'yes')
+        return fail(400, 'Review this flyer before publishing it.');
       const name = digest(bytes) + '.' + type;
+      if (retiredFlyer(name))
+        return fail(400, 'This flyer was retired. Choose new artwork or publish the event without a flyer.');
       await store.write('flyers/' + name, bytes, null);
       return json({ path: '/api/site?action=flyer&file=' + name });
     }

@@ -1,6 +1,6 @@
 ---
 import Site from '../layouts/Site.astro';
-import Sun from '../components/Sun.astro';
+import Stars from '../components/Stars.astro';
 import { BriefcaseBusiness, ArrowUpRight, ArrowRight } from '@lucide/astro';
 const raw = import.meta.env.PUBLIC_ARENA_REFERRAL_URL?.trim();
 // Only deploy a partner-confirmed HTTPS referral address. Never send applicants to an untracked job board.
@@ -16,7 +16,7 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
   <section class="wrap jobs section two-col">
     <div class="prose">
       <div class="eyebrow">
-        <Sun />
+        <Stars />
         Arena Staffing
       </div>
       <h1>Looking for a job?</h1>
@@ -44,7 +44,7 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
       )}
     </div>
     <aside>
-      <Sun />
+      <Stars />
       <div class="paid-by">Arena donates</div>
       <h2>
         <span>$1</span> for every hour worked
@@ -89,7 +89,7 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
     margin-top: 10px;
   }
   aside {
-    background: var(--green);
+    background: var(--black);
     padding: clamp(26px, 4.3vw, 68px);
     border-radius: var(--radius);
     color: var(--paper);
@@ -100,8 +100,8 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
     margin-bottom: 28px;
     letter-spacing: -0.04em;
   }
-  aside :global(.sun) {
-    color: #ffb36e;
+  aside :global(.crest-stars) {
+    color: var(--gold);
   }
   .paid-by {
     margin-top: 22px;
@@ -112,8 +112,8 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
   }
   aside h2 span {
     display: block;
-    color: #ffb36e;
-    font-weight: 540;
+    color: var(--gold);
+    font-weight: 860;
     font-size: clamp(4.75rem, 8.4vw, 8.8rem);
     letter-spacing: -0.075em;
     margin-block: 7px;

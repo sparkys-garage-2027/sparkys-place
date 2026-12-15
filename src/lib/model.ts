@@ -15,12 +15,20 @@ const flyer = z
         fileName.test(path.slice('/api/site?action=flyer&file='.length))),
     'Select a valid meeting flyer.',
   );
+// Public event copy only. Directions, venue names and private messages are unrestricted.
+export function neutralEventText(value: string) {
+  const words = value.normalize('NFKC').replace(/[\s\p{Pd}_]+/gu, ' ');
+  return !/\b(?:full ?throttle|motor ?(?:cycles?|cyclists?|bikes?)|bikers?|harley davidson|bikes?|bike nights?|poker runs?|luka ride|car shows?|hot rods?)\b/i.test(
+    words,
+  );
+}
+const eventGuidance = 'Describe the meeting or activity without vehicle themes.';
 const fields = z.strictObject({
-  title: z.string().trim().min(2).max(100),
+  title: z.string().trim().min(2).max(100).refine(neutralEventText, eventGuidance),
   startTime: time,
   endTime: time.optional(),
   location: z.string().trim().min(2).max(250),
-  description: z.string().trim().max(1400),
+  description: z.string().trim().max(1400).refine(neutralEventText, eventGuidance),
   flyer: flyer.optional(),
 });
 const changes = z.record(day, z.union([z.strictObject({ cancelled: z.literal(true) }), fields.partial()]));

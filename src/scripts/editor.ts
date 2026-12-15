@@ -229,7 +229,18 @@ export function setupEditor() {
     else if (single) summary.append(node('p', 'note', 'This change only affects ' + dateLabel(single) + '.'));
     byId<HTMLButtonElement>('return-editor').onclick = back;
     publish.textContent = label;
+    const approval = byId<HTMLInputElement>('approve-flyer');
+    byId('approval-label').hidden = !attachment;
+    approval.checked = false;
+    approval.disabled = !attachment;
+    const updatePermission = () => {
+      publish.disabled = !!attachment && !approval.checked;
+    };
+    approval.onchange = updatePermission;
+    updatePermission();
     publish.onclick = async () => {
+      if (attachment && !approval.checked) return;
+      approval.disabled = true;
       publish.disabled = true;
       byId<HTMLButtonElement>('return-editor').disabled = true;
       try {
@@ -248,7 +259,8 @@ export function setupEditor() {
       } catch (error) {
         report(error);
       } finally {
-        publish.disabled = false;
+        approval.disabled = !attachment;
+        updatePermission();
         byId<HTMLButtonElement>('return-editor').disabled = false;
       }
     };

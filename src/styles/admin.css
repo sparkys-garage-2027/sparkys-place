@@ -112,6 +112,15 @@
   font-weight: 620;
   min-height: 35px;
 }
+#approval-label {
+  align-items: flex-start;
+  margin-block: 20px;
+  line-height: 1.5;
+}
+#approval-label input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
 .staff input[type='checkbox'] {
   margin: 0;
 }

@@ -1,20 +1,18 @@
 ---
 import Site from '../layouts/Site.astro';
 import FirstVisit from '../components/FirstVisit.astro';
-import Sun from '../components/Sun.astro';
-
+import Crest from '../components/Crest.astro';
 import Connect from '../components/Connect.astro';
-import CommunityArt from '../components/CommunityArt.astro';
+import Values from '../components/Values.astro';
 import {
   ArrowRight,
   CalendarDays,
-  Phone,
-  Clock3,
-  MapPin,
-  ArrowUpRight,
+  Star,
   Heart,
+  UsersRound,
   BriefcaseBusiness,
   BookOpen,
+  MapPin,
 } from '@lucide/astro';
 import { site } from '../data/site';
 import '../styles/home.css';
@@ -25,75 +23,45 @@ import '../styles/events.css';
   title="Home"
   description="Find recovery meetings, local support and community at Sparky’s Place in Riverside, California. Open daily from 10 AM to 10 PM."
 >
-  <section class="hero">
-    <div class="hero-art">
-      <img
-        src="/images/riverside-1586.webp"
-        srcset="/images/riverside-800.webp 800w, /images/riverside-1586.webp 1586w"
-        width="1586"
-        height="992"
-        sizes="(max-width: 760px) 115vw, 65vw"
-        fetchpriority="high"
-        alt="Illustration of four friends looking out over Riverside at sunset."
-      />
-    </div>
-    <div class="wrap">
-      <div class="hero-copy">
-        <div class="eyebrow">
-          <Sun />
-          Recovery <i></i> Unity <i></i> Service
-        </div>
-        <h1>
-          Rebuild your life
-          <br /> at <span>Sparky’s Place.</span>
-        </h1>
-        <p>
-          A safe, supportive community for people in recovery and their families in Riverside, California.
-        </p>
-        <div class="actions">
-          <a class="btn" href="/events/month/">
-            <CalendarDays size={20} aria-hidden="true" />
-            Find a meeting
-          </a>
-          <a class="btn outline" href="/contact/">
-            Get help today <ArrowRight size={19} aria-hidden="true" />
-          </a>
-        </div>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <div class="motto">
+        Recovery <Star size="13" fill="currentColor" aria-hidden="true" /> Unity{' '}
+        <Star size="13" fill="currentColor" aria-hidden="true" /> Service
+      </div>
+      <h1>
+        <span>Rebuild your life</span> <span>at Sparky’s Place</span>
+      </h1>
+      <p>A safe, supportive, and compassionate recovery community in Riverside, California.</p>
+      <div class="actions">
+        <a class="btn" href="/contact/">
+          Get help today <ArrowRight size="20" aria-hidden="true" />
+        </a>
+        <a class="btn outline" href="/events/month/">
+          <CalendarDays size="19" aria-hidden="true" /> Find a meeting
+        </a>
       </div>
     </div>
+    <Crest priority />
   </section>
-  <section class="dark-band" aria-label="Plan a visit">
-    <div class="wrap quick-info">
-      <a href={site.maps}>
-        <MapPin aria-hidden="true" size={39} stroke-width={1.55} />
-        <div>
-          <h2>
-            Visit us <ArrowUpRight size="15" aria-hidden="true" />
-          </h2>
-          <p>
-            {site.street} <br />
-            {site.city}
-          </p>
-        </div>
-      </a>
+  <section class="support">
+    <div class="wrap">
       <div>
-        <Clock3 aria-hidden="true" size={39} stroke-width={1.55} />
-        <div>
-          <h2>Open every day</h2>
-          <p>
-            Monday – Sunday
-            <br />
-            {site.hours}
-          </p>
-        </div>
+        <Heart size="43" fill="currentColor" stroke-width="1.5" aria-hidden="true" />
+        <h2>Compassionate recovery support</h2>
+        <p>
+          We treat every individual with kindness, empathy, and dignity. Recovery is a personal journey, and
+          you don’t have to face it alone.
+        </p>
       </div>
-      <a href={site.phoneLink}>
-        <Phone aria-hidden="true" size={36} stroke-width={1.55} />
-        <div>
-          <h2>Call us</h2>
-          <p class="band-phone">{site.phone}</p>
-        </div>
-      </a>
+      <div>
+        <UsersRound size="43" stroke-width="2.2" aria-hidden="true" />
+        <h2>Rooted in community</h2>
+        <p>
+          Here in Riverside, we help people find connection, purpose, and a path toward a healthier future for
+          themselves and their families.
+        </p>
+      </div>
     </div>
   </section>
   <section class="wrap section upcoming">
@@ -114,26 +82,42 @@ import '../styles/events.css';
     </div>
   </section>
   <section class="mission">
-    <div class="wrap section two-col">
-      <CommunityArt />
-      <div class="prose">
-        <div class="eyebrow">Our mission</div>
-        <h2>Recovery starts with a place to belong.</h2>
-        <p>
-          Sparky’s Place is a nonprofit recovery community in Riverside. We welcome people recovering from
-          drug and alcohol addiction, along with the families and friends who support them.
-        </p>
-        <p>
-          Through meetings, community events and local partnerships, we help people build lasting connections
-          and find their way forward.
-        </p>
-        <a class="arrow" href="/about/">
-          Learn more about us <ArrowRight size={21} aria-hidden="true" />
-        </a>
-      </div>
+    <div class="wrap section statement">
+      <h2>Our mission</h2>
+      <p>
+        At Sparky’s Place, our mission is to provide a safe, supportive, and compassionate environment for
+        individuals recovering from drug and alcohol addiction. We are dedicated to helping people rebuild
+        their lives through recovery, hope, accountability, and community connection.
+      </p>
+      <p>
+        As a community-based facility serving Riverside, California, and the surrounding areas, we strive to
+        empower individuals and families by offering guidance, support, and resources that promote healing,
+        personal growth, and long-term sobriety.
+      </p>
+      <a class="btn" href="/about/">
+        Learn more about us <ArrowRight size="19" aria-hidden="true" />
+      </a>
     </div>
   </section>
-
+  <Values />
+  <section class="vision">
+    <div class="wrap section statement">
+      <h2>Our vision</h2>
+      <p>
+        Sparky’s Place envisions a healthier, stronger community where every individual affected by addiction
+        has access to compassionate support, meaningful recovery opportunities, and the resources needed to
+        live a stable, productive, and fulfilling life.
+      </p>
+    </div>
+  </section>
+  <div class="visit-bar">
+    <div class="wrap">
+      <a href={site.maps}>
+        <MapPin size="20" aria-hidden="true" /> {site.street}, {site.city}
+      </a>
+      <span>Open every day from 10 AM to 10 PM</span>
+    </div>
+  </div>
   <section class="wrap section pathways">
     <div>
       <BookOpen aria-hidden="true" size="34" />

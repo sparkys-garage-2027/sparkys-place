@@ -62,7 +62,7 @@
 
 [[redirects]]
   from = "/assets/riverside.webp"
-  to = "/images/riverside-1586.webp"
+  to = "/images/sparkys-place.png"
   status = 301
 
 [[redirects]]
@@ -74,3 +74,245 @@
   from = "/events/:period/"
   to = "/events/month/?period=:period"
   status = 302
+
+# Historical event links
+[[redirects]]
+  from = "/event/luka-ride/"
+  to = "/event/community-benefit/"
+  status = 301
+[[redirects]]
+  from = "/event/messengers-of-recovery-camp-out/"
+  to = "/event/community-campout/"
+  status = 301
+[[redirects]]
+  from = "/event/messengers-of-recovery-casino-night/"
+  to = "/event/casino-night/"
+  status = 301
+[[redirects]]
+  from = "/event/messengers-of-recovery/"
+  to = "/event/lynn-house-fundraiser/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-10/"
+  to = "/event/tuesday-na-meeting-2026-07-14/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-11/"
+  to = "/event/tuesday-na-meeting-2026-07-21/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-12/"
+  to = "/event/tuesday-na-meeting-2026-07-28/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-13/"
+  to = "/event/tuesday-na-meeting-2026-08-04/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-14/"
+  to = "/event/tuesday-na-meeting-2026-08-11/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-15/"
+  to = "/event/tuesday-na-meeting-2026-08-18/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-16/"
+  to = "/event/tuesday-na-meeting-2026-08-25/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-17/"
+  to = "/event/tuesday-na-meeting-2026-09-01/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-18/"
+  to = "/event/tuesday-na-meeting-2026-09-08/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-19/"
+  to = "/event/tuesday-na-meeting-2026-09-15/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-2/"
+  to = "/event/tuesday-na-meeting-2026-05-19/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-20/"
+  to = "/event/tuesday-na-meeting-2026-09-22/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-21/"
+  to = "/event/tuesday-na-meeting-2026-09-29/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-3/"
+  to = "/event/tuesday-na-meeting-2026-05-26/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-4/"
+  to = "/event/tuesday-na-meeting-2026-06-02/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-5/"
+  to = "/event/tuesday-na-meeting-2026-06-09/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-6/"
+  to = "/event/tuesday-na-meeting-2026-06-16/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-7/"
+  to = "/event/tuesday-na-meeting-2026-06-23/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-8/"
+  to = "/event/tuesday-na-meeting-2026-06-30/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery-9/"
+  to = "/event/tuesday-na-meeting-2026-07-07/"
+  status = 301
+[[redirects]]
+  from = "/event/na-meeting-full-throttle-recovery/"
+  to = "/event/tuesday-na-meeting-2026-05-12/"
+  status = 301
+[[redirects]]
+  from = "/event/saturday-night-full-throttle-recovery-2/"
+  to = "/event/saturday-night-open-recovery-2026-12-19/"
+  status = 301
+[[redirects]]
+  from = "/event/saturday-night-full-throttle-recovery-3/"
+  to = "/event/saturday-night-open-recovery-2026-11-30/"
+  status = 301
+[[redirects]]
+  from = "/event/saturday-night-full-throttle-recovery-4/"
+  to = "/event/saturday-night-open-recovery-2026-12-26/"
+  status = 301
+[[redirects]]
+  from = "/event/saturday-night-full-throttle-recovery-5/"
+  to = "/event/saturday-night-open-recovery-2027-01-02/"
+  status = 301
+[[redirects]]
+  from = "/event/saturday-night-full-throttle-recovery/"
+  to = "/event/saturday-night-open-recovery-2026-12-12/"
+  status = 301
+
+# Archived flyer links
+[[redirects]]
+  from = "/flyers/book-study.webp"
+  to = "/event/n-a-meeting-book-study-15/"
+  status = 301
+[[redirects]]
+  from = "/flyers/campout.webp"
+  to = "/event/community-campout/"
+  status = 301
+[[redirects]]
+  from = "/flyers/casino.webp"
+  to = "/event/casino-night/"
+  status = 301
+[[redirects]]
+  from = "/flyers/fireside.webp"
+  to = "/event/fireside-aa-meeting-14/"
+  status = 301
+[[redirects]]
+  from = "/flyers/fundraiser.webp"
+  to = "/event/lynn-house-fundraiser/"
+  status = 301
+[[redirects]]
+  from = "/flyers/tuesday.webp"
+  to = "/event/tuesday-na-meeting-2026-09-29/"
+  status = 301
+
+# Original WordPress flyer links
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/Casino-July-25.png"
+  to = "/event/casino-night/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/Messengers-Campout-May-31st.jpg"
+  to = "/event/community-campout/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/Messengers-Fund-Raiser-Costa-Mesa-July-18.png"
+  to = "/event/lynn-house-fundraiser/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/Tuesday-Meeting-Flyer-No-wings.png"
+  to = "/event/tuesday-na-meeting-2026-09-29/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/06/FIRESIDE-FLYER-1-1.png"
+  to = "/event/fireside-aa-meeting-14/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/06/Luka-Flyer-200x300.png"
+  to = "/event/community-benefit/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/06/Luka-Flyer.png"
+  to = "/event/community-benefit/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/06/file_000000002b7071fdbeab1c18ee438ae8-200x300.png"
+  to = "/event/n-a-meeting-book-study/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/06/file_000000002b7071fdbeab1c18ee438ae8.png"
+  to = "/event/n-a-meeting-book-study-15/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-1-pdf.jpg"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-1.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-2-pdf.jpg"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-2.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-3-pdf.jpg"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-3.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-4-pdf.jpg"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-4.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-5-pdf.jpg"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-5.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-6-pdf.jpg"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-6.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-pdf.jpg"
+  to = "/flyers/saturday.pdf"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301

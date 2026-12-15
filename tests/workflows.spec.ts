@@ -61,6 +61,14 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   await form.getByRole('button', { name: 'Preview dates' }).click();
   await expect(page.locator('#summary li')).toHaveCount(5);
   await expect(page.locator('#summary')).toContainText('Tuesday, January 8, 2030');
+  await expect(page.locator('#publish')).toBeDisabled();
+  await page.locator('#approve-flyer').check();
+  await page.locator('#return-editor').click();
+  await form.getByRole('button', { name: 'Preview dates' }).click();
+  await expect(page.locator('#approve-flyer')).not.toBeChecked();
+  await page.locator('#approve-flyer').check();
+  await expect(page.locator('#publish')).toBeEnabled();
+  await accessible(page);
   await staffShot(page, '#review', 'publish');
   await page.locator('#publish').click();
   const record = page.locator('#record-list .record').filter({ hasText: title });

@@ -1,5 +1,5 @@
 ---
-import Sun from './Sun.astro';
+import Stars from './Stars.astro';
 interface Props {
   kicker: string;
   title: string;
@@ -11,7 +11,7 @@ const { kicker, title, description } = Astro.props;
 <div class="intro">
   <div class="wrap">
     <div class="eyebrow">
-      <Sun />
+      <Stars />
       {kicker}
     </div>
     <h1>{title}</h1>
