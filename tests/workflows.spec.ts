@@ -38,6 +38,7 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   await page.locator('#login-button').click();
   await expect(page.locator('#records')).toBeVisible();
   await accessible(page);
+  await expect(page.locator('#alert-status')).toContainText('Email alerts are off');
   await staffShot(page, '#records', 'calendar');
   await page.locator('#new-record').click();
   const form = page.locator('#editor');
@@ -73,6 +74,15 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   await page.locator('#publish').click();
   const record = page.locator('#record-list .record').filter({ hasText: title });
   await expect(record).toBeVisible();
+  const [downloadData] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#export-calendar').click(),
+  ]);
+  expect(downloadData.suggestedFilename()).toMatch(/^sparkys-calendar-\d{4}-\d{2}-\d{2}\.json$/);
+  const backup = JSON.parse(readFileSync(await downloadData.path(), 'utf8'));
+  expect(Object.keys(backup).sort()).toEqual(['format', 'savedAt', 'series']);
+  expect(backup.series).toContainEqual(expect.objectContaining({ title, days: [1, 2], until: '2030-03-04' }));
+  expect(JSON.stringify(backup)).not.toContain(password);
   const visitor = await browser.newPage({
     baseURL: 'http://127.0.0.1:4174',
     viewport: { width: 390, height: 810 },
@@ -142,6 +152,10 @@ test('Visitors can find a meeting, filter privately, print, subscribe and add a 
   await expect(page.locator('#upcoming h3').first()).toContainText('Saturday Night');
   await expect(page.locator('.donate')).toHaveAttribute('href', site.zeffy);
   await page.getByRole('link', { name: 'Find a meeting', exact: true }).first().click();
+  await expect(page.locator('#calendar')).toHaveAttribute('data-view', 'list');
+  await expect(page.locator('#calendar-content .meeting').first()).toBeVisible();
+  await page.locator('[data-switch="month"]').click();
+  await expect(page.locator('#calendar')).toHaveAttribute('data-view', 'month');
   await page.locator('#jump').fill('2027-03-10');
   await expect(page.locator('#period-name')).toHaveText('March 2027');
   await page.locator('#event-search').fill('sensitive-search');
@@ -183,7 +197,14 @@ test('Donations, jobs, directions, family resources and first-visit questions ar
   await faq.locator('a').click();
   await expect(page.locator('#group-2')).toContainText('Al-Anon');
   await page.locator('#main-menu a[href="/jobs/"]').click();
-  await expect(page.getByRole('main')).toContainText('Job referrals coming soon');
+  await expect(page.getByRole('main')).toContainText('dedicated referral link is coming soon');
+  await expect(page.getByRole('link', { name: /Call Arena/ })).toHaveAttribute('href', 'tel:+19093421244');
+  const apply = page.locator('a[href="https://arena.talent-trekker.com/talent-trekker/registration"]');
+  await expect(apply).toBeHidden();
+  await page.getByText('Already have instructions from Arena?').click();
+  await expect(apply).toBeVisible();
+  await expect(apply).toHaveAttribute('rel', 'noreferrer');
+  await expect(page.getByRole('main')).toContainText('doesn’t automatically credit');
   await expect(page.getByRole('main')).toContainText('$1');
   await expect(page.locator('form')).toHaveCount(0);
   await page.locator('footer a[href="/donations/"]').click();

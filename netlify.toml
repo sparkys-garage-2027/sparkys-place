@@ -8,10 +8,13 @@
   ASTRO_TELEMETRY_DISABLED = "1"
 [functions]
   node_bundler = "esbuild"
+[functions.schedule]
+  included_files = ["generated/schedule.html"]
 [[headers]]
   for = "/*"
   [headers.values]
     Referrer-Policy = "same-origin"
+    Content-Security-Policy = "frame-ancestors 'self'"
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "SAMEORIGIN"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
@@ -69,6 +72,11 @@
   from = "/events/today/"
   to = "/events/day/"
   status = 302
+  force = true
+[[redirects]]
+  from = "/events/list/"
+  to = "/.netlify/functions/schedule"
+  status = 200
   force = true
 [[redirects]]
   from = "/events/:period/"
@@ -315,4 +323,34 @@
 [[redirects]]
   from = "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer.pdf"
   to = "/flyers/saturday.pdf"
+  status = 301
+
+# Original homepage and both sets of saved logo links
+[[redirects]]
+  from = "/home-2/"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/sparkysplace.png"
+  to = "/images/sparkys-place.png"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/sparkysplace-150x150.png"
+  to = "/images/sparkys-place.png"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/sparkysplace-300x300.png"
+  to = "/images/sparkys-place.png"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/logo.png"
+  to = "/images/sparkys-place.png"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/logo-150x150.png"
+  to = "/images/sparkys-place.png"
+  status = 301
+[[redirects]]
+  from = "/wp-content/uploads/2026/05/logo-300x300.png"
+  to = "/images/sparkys-place.png"
   status = 301

@@ -7,7 +7,7 @@ import { site } from '../data/site';
 ---
 
 <Site
-  title="Donate"
+  title="Donate to support recovery in Riverside"
   description="Help Sparky’s Place support Riverside’s recovery community. Make a one-time or recurring donation through our Zeffy form."
 >
   <section class="wrap section two-col">
@@ -26,11 +26,12 @@ import { site } from '../data/site';
         individuals and families.
       </p>
       <div class="actions">
-        <a class="btn" href={site.zeffy}>
+        <a class="btn" href={site.zeffy} aria-describedby="zeffy-note">
           <Heart aria-hidden="true" size={20} />
           Donate on Zeffy <ArrowUpRight size={18} aria-hidden="true" />
         </a>
       </div>
+      <p id="zeffy-note">Zeffy’s suggested tip is optional. You can set it to $0.</p>
     </div>
     <Crest />
   </section>
@@ -43,10 +44,6 @@ import { site } from '../data/site';
           recurring donation. Sparky’s Place receives 100% of your donation without paying credit card
           processing fees.
         </p>
-        <p>
-          Zeffy may suggest a separate contribution to support its platform. That amount is optional, and you
-          can set it to zero.
-        </p>
         <a href="/contact/" class="arrow">
           Questions about giving? <ArrowRight size={20} aria-hidden="true" />
         </a>
@@ -55,6 +52,12 @@ import { site } from '../data/site';
   </section>
 </Site>
 <style>
+  #zeffy-note {
+    margin-top: 12px;
+    font-size: 1rem;
+    text-wrap: pretty;
+    color: var(--muted);
+  }
   .how {
     background: var(--light);
   }

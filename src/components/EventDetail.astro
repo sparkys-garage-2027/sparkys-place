@@ -7,10 +7,13 @@ import { site } from '../data/site';
 interface Props {
   event?: Occurrence;
 }
-const { event: e } = Astro.props;
+const { event: source } = Astro.props;
+// Archived details are fixed. Always resolve a date in a managed series from
+// current staff data, even when the visitor arrives through an old permalink.
+const e = source?.id.startsWith('wp-') ? source : undefined;
 ---
 
-<section class="wrap detail" id="details" data-id={e?.id} data-date={e?.date}>
+<section class="wrap detail" id="details" data-id={source?.id} data-date={source?.date}>
   <a class="arrow back" href="/events/month/" id="back">
     <ArrowLeft aria-hidden="true" size="20" />
     Meeting calendar
@@ -40,38 +43,54 @@ const { event: e } = Astro.props;
         <span id="event-location">{e?.location}</span>
       </p>
     </div>
-    <p id="event-description" class="description">
-      {e?.description}
-    </p>
-    <div class="actions">
+    <div class="actions visit-actions">
+      <a href={site.maps} id="event-directions" class="btn" hidden>
+        Get directions <ArrowUpRight aria-hidden="true" size="18" />
+      </a>
       <a
         id="event-flyer"
         href={e?.flyer}
         hidden={!e?.flyer}
         target="_blank"
         rel="noopener noreferrer"
-        class="btn"
+        class="btn outline"
       >
         {e?.slug && e.id.startsWith('wp-') ? 'Original flyer' : 'View flyer'}
         <ArrowUpRight size="18" aria-hidden="true" />
       </a>
-      <a href={site.maps} id="event-directions" class="btn outline" hidden>
-        Get directions <ArrowUpRight aria-hidden="true" size="18" />
-      </a>
-      <a id="event-google" class="arrow" hidden target="_blank" rel="noopener noreferrer">
-        Google Calendar
-        <ArrowUpRight size={18} aria-hidden="true" />
-      </a>
-      <a id="event-export" download="sparkys-place.ics" hidden class="arrow">
-        <Download size={18} aria-hidden="true" />
-        Download .ics
-      </a>
+    </div>
+    <p id="event-description" class="description">
+      {e?.description}
+    </p>
+    <div id="event-calendar" hidden>
+      <p id="event-privacy" class="calendar-privacy">
+        Anyone who can view your calendar may see this meeting’s name and location.
+      </p>
+      <div class="actions">
+        <a
+          id="event-google"
+          class="arrow"
+          aria-describedby="event-privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google Calendar
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+        <a id="event-export" download="sparkys-place.ics" aria-describedby="event-privacy" class="arrow">
+          <Download size={18} aria-hidden="true" />
+          Download .ics
+        </a>
+      </div>
     </div>
   </div>
   {!e && (
     <noscript>
       <p>
-        Please enable JavaScript for live meeting details or call <a href={site.phoneLink}>{site.phone}</a>.
+        <a href={source?.date ? '/events/list/?date=' + source.date + '#calendar' : '/events/list/#calendar'}>
+          Read meeting dates and times
+        </a>{' '}
+        or call <a href={site.phoneLink}>{site.phone}</a> to confirm a meeting.
       </p>
     </noscript>
   )}
@@ -100,7 +119,7 @@ const { event: e } = Astro.props;
       unavailable('Event unavailable');
       return;
     }
-    document.querySelector<HTMLAnchorElement>('#back')!.href = '/events/month/?date=' + date;
+    document.querySelector<HTMLAnchorElement>('#back')!.href = '/events/month/?date=' + date + '#calendar';
     if (detail.dataset.id?.startsWith('wp-')) return;
     try {
       const record = (await loadSchedule()).find((s) => s.id === id);
@@ -130,12 +149,11 @@ const { event: e } = Astro.props;
           e.location === venue
             ? site.maps
             : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(e.location);
-        link('google').hidden = false;
         link('google').href = googleEvent(e);
-        link('export').hidden = false;
         link('export').href = URL.createObjectURL(
           new Blob([calendarFile([e])], { type: 'text/calendar;charset=utf-8' }),
         );
+        document.querySelector<HTMLElement>('#event-calendar')!.hidden = false;
       }
       info.hidden = false;
     } catch {

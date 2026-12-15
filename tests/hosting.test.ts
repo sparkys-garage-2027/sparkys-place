@@ -52,3 +52,19 @@ test('Netlify sends public traffic directly to the canonical Vercel endpoint and
   assert.equal((await send('contact', form)).status, 403);
   assert.equal(seen.length, 3);
 });
+
+test('The former home and saved crest links resolve on each host', () => {
+  const config = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const netlify = readFileSync('netlify.toml', 'utf8');
+  for (const route of [
+    '/home-2/',
+    '/wp-content/uploads/2026/05/sparkysplace.png',
+    '/wp-content/uploads/2026/05/logo.png',
+  ]) {
+    const target = route === '/home-2/' ? '/' : '/images/sparkys-place.png';
+    const redirect = config.redirects.find((r: { source: string }) => r.source === route);
+    assert.equal(redirect.destination, target);
+    assert.equal(redirect.permanent, true);
+    assert.ok(netlify.includes('from = "' + route + '"\n  to = "' + target + '"\n  status = 301'));
+  }
+});

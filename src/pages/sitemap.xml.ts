@@ -3,6 +3,7 @@ const paths = [
   '/',
   '/about/',
   '/events/month/',
+  '/events/list/',
   '/past-events/',
   '/resources/',
   '/contact/',

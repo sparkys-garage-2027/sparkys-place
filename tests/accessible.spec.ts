@@ -88,10 +88,21 @@ test('The mobile menu supports keyboard traversal, Escape and focus return', asy
 
 test('Navigation fits with WCAG 1.4.12 text spacing overrides', async ({ page }) => {
   await page.goto('/');
-  await page.addStyleTag({
-    content: `* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }
+  // Serve a test-only stylesheet from this origin so production CSP stays in force.
+  await page.route('**/text-spacing.css', (route) =>
+    route.fulfill({
+      contentType: 'text/css',
+      body: `* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }
               p { margin-bottom: 2em !important }`,
-  });
+    }),
+  );
+  await page.addStyleTag({ url: '/text-spacing.css' });
+  expect(
+    await page
+      .locator('h1')
+      .first()
+      .evaluate((el) => getComputedStyle(el).letterSpacing),
+  ).not.toBe('normal');
   for (const width of [320, 390, 1101, 1366]) {
     await checkWidth(page, width);
     await expect(page.getByRole('banner').getByRole('link', { name: /donate/i })).toBeInViewport({

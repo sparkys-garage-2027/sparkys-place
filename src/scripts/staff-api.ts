@@ -38,6 +38,8 @@ export function report(error: unknown) {
 export function show(id: string) {
   for (const name of ['credentials', 'records', 'dates', 'editor', 'review', 'inbox', 'handoff'])
     byId(name).hidden = name !== id;
+  const alertStatus = byId('alert-status');
+  alertStatus.hidden = !alertStatus.dataset.ready || !['records', 'inbox'].includes(id);
   const current = id === 'credentials' ? 'password' : id === 'inbox' ? 'inbox' : 'schedule';
   for (const name of ['password', 'inbox', 'schedule']) {
     const btn = byId('show-' + name);

@@ -69,11 +69,10 @@ export const resources = [
     url: 'https://na.org/',
   },
   {
-    name: 'Cocaine Anonymous',
+    name: 'Inland Empire Cocaine Anonymous',
     category: 'Fellowships',
     description: 'Explore a 12-step fellowship for people recovering from cocaine and other substance use.',
-    url: 'https://ca.org/',
-    local: 'https://inlandempireca.org/',
+    url: 'https://inlandempireca.org/',
   },
   {
     name: 'Crystal Meth Anonymous',
@@ -95,5 +94,14 @@ export const resources = [
     description:
       'Search a directory of sober living homes and learn what to look for in a recovery residence.',
     url: 'https://soberhousing.net/',
+  },
+  {
+    name: 'Inland SoCal 211',
+    category: 'Families and housing',
+    description:
+      'Dial 211 any time for help finding food, housing and other local services in Riverside County.',
+    url: 'https://inlandsocaluw.org/211',
+    local: 'tel:211',
+    label: 'Call 211',
   },
 ];

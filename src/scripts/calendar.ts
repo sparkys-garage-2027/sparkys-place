@@ -10,7 +10,7 @@ import {
   weekdays,
   clockLabel,
 } from '../lib/dates';
-import { eventPath, type Series, type Occurrence } from '../lib/schedule';
+import { eventPath, hasEnded, type Series, type Occurrence } from '../lib/schedule';
 import { allEvents } from '../lib/history';
 import { loadSchedule, node, anchor, problem, eventList } from './events';
 
@@ -21,19 +21,22 @@ export async function startCalendar() {
   const search = document.querySelector<HTMLInputElement>('#event-search')!;
   const date = document.querySelector<HTMLInputElement>('#jump')!;
   const status = document.querySelector<HTMLElement>('#search-summary')!;
+  const shortcut = document.querySelector<HTMLAnchorElement>('#next-meeting');
   const params = new URLSearchParams(location.search);
   const period = params.get('period') || '';
   if (validDate(period)) {
-    location.replace('/events/day/?date=' + period);
+    location.replace('/events/day/?date=' + period + '#calendar');
     return;
   }
   const monthParam = /^20\d{2}-(0[1-9]|1[0-2])$/.test(period) ? period + '-01' : '';
   const raw = monthParam || params.get('date') || params.get('tribe-bar-date') || '';
-  let selected = validDate(raw) ? raw : today();
+  // A requested date includes its entire schedule, even if a meeting has already ended.
+  let explicitDate = validDate(raw);
+  let selected = explicitDate ? raw : today();
 
   const href = (mode: string, d: string) => {
+    if (mode === 'list' && !explicitDate) return '/events/list/#calendar';
     const p = new URLSearchParams({ date: d });
-
     return '/events/' + mode + '/?' + p.toString() + '#calendar';
   };
   const apple = document.querySelector<HTMLAnchorElement>('.subscribe-apple');
@@ -51,41 +54,49 @@ export async function startCalendar() {
   try {
     series = await loadSchedule();
   } catch {
-    content.replaceChildren(problem());
+    // Keep the server's schedule available if the interactive refresh fails.
+    if (content.querySelector('.server-list')) content.prepend(problem());
+    else content.replaceChildren(problem());
     document
       .querySelectorAll<HTMLButtonElement | HTMLInputElement>('.calendar-page input,.calendar-page button')
       .forEach((e) => (e.disabled = true));
     return;
   }
 
-  function monthGrid(from: string, to: string, events: Occurrence[]) {
+  function monthGrid(from: string, to: string, events: Occurrence[], now: Date) {
     const grid = node('div', 'month');
     for (const d of weekdays) grid.append(node('div', 'weekday', d.slice(0, 3)));
     const first = addDays(from, -weekDay(from));
     const last = addDays(to, 6 - weekDay(to));
-    const current = today();
+    const current = today(now);
     for (let d = first; d <= last; d = addDays(d, 1)) {
       const cell = node('div', 'date-cell');
       if (d < from || d > to) cell.classList.add('outside');
       const dayEntries = events.filter((e) => e.date <= d && (e.endDate || e.date) >= d);
+      const finished = dayEntries.length > 0 && dayEntries.every((entry) => hasEnded(entry, now));
       const target = anchor(href('day', d), String(Number(d.slice(-2))), 'day-link');
       if (d === current) {
         cell.classList.add('current');
         target.setAttribute('aria-current', 'date');
       }
-      target.setAttribute(
-        'aria-label',
-        dateLabel(d) +
-          (dayEntries.length ? ', ' + dayEntries.length + ' event' + (dayEntries.length > 1 ? 's' : '') : ''),
-      );
+      const count = dayEntries.length;
+      const label = count
+        ? ', ' + count + (finished ? ' past' : '') + (count === 1 ? ' event' : ' events')
+        : '';
+      target.setAttribute('aria-label', dateLabel(d) + label);
       cell.append(target);
       if (dayEntries.length) {
         cell.classList.add('has-events');
+        cell.classList.toggle('past', finished);
         for (const entry of dayEntries) {
           const event = anchor(eventPath(entry), '', 'grid-link');
+          const past = hasEnded(entry, now);
+          const time = (past ? 'Past · ' : '') + (entry.allDay ? 'All day' : clockLabel(entry.startTime));
+          event.classList.toggle('past', past);
           event.append(
-            node('span', '', entry.allDay ? 'All day' : clockLabel(entry.startTime)),
-            document.createTextNode(entry.title),
+            node('span', '', time),
+            ' ' + entry.title,
+            node('span', 'sr-only', ' on ' + dateLabel(d)),
           );
           cell.append(event);
         }
@@ -100,6 +111,7 @@ export async function startCalendar() {
       : addDays(selected, (view === 'day' ? 1 : 30) * delta);
   }
   function render(update = true) {
+    const now = new Date();
     date.value = selected;
     const from = view === 'month' ? firstOfMonth(selected) : selected;
     const to = view === 'month' ? lastOfMonth(selected) : view === 'list' ? addDays(selected, 29) : selected;
@@ -116,12 +128,24 @@ export async function startCalendar() {
       view === 'month' ? addDays(from, -weekDay(from)) : from,
       view === 'month' ? addDays(to, 6 - weekDay(to)) : to,
     ).filter((e) => !term || [e.title, e.description, e.location].join(' ').toLowerCase().includes(term));
-    const events = visible.filter((e) => e.date <= to && (e.endDate || e.date) >= from);
+    const upcomingOnly = view === 'list' && !explicitDate;
+    const events = visible.filter(
+      (e) => e.date <= to && (e.endDate || e.date) >= from && (!upcomingOnly || !hasEnded(e, now)),
+    );
+    if (shortcut) {
+      const next = events.find((e) => !hasEnded(e, now));
+      shortcut.hidden = !next;
+      if (next) {
+        shortcut.href = eventPath(next);
+        shortcut.textContent = 'Next event · ' + dateLabel(next.date, short);
+        shortcut.setAttribute('aria-label', shortcut.textContent + ' · ' + next.title);
+      }
+    }
     const summary = events.length + ' event' + (events.length === 1 ? '' : 's') + ' in this period';
     status.textContent = summary;
     status.classList.toggle('sr-only', !term);
     content.replaceChildren();
-    if (view === 'month') content.append(monthGrid(from, to, visible));
+    if (view === 'month') content.append(monthGrid(from, to, visible, now));
     const list = node('div', 'event-list');
     if (view === 'month' && events.length) list.classList.add('mobile-list');
     list.append(
@@ -129,7 +153,9 @@ export async function startCalendar() {
         events,
         term
           ? 'No matching events in this period. Try another date or search.'
-          : 'No events are scheduled for this period.',
+          : upcomingOnly
+            ? 'No upcoming events in the next 30 days.'
+            : 'No events are scheduled for this period.',
       ),
     );
     if (!events.length && !term) {
@@ -148,17 +174,20 @@ export async function startCalendar() {
   document.querySelectorAll<HTMLButtonElement>('[data-move]').forEach(
     (el) =>
       (el.onclick = () => {
+        explicitDate = true;
         selected = change(Number(el.dataset.move));
         render();
       }),
   );
   date.onchange = () => {
     if (validDate(date.value)) {
+      explicitDate = true;
       selected = date.value;
       render();
     }
   };
   document.querySelector<HTMLButtonElement>('#today')!.onclick = () => {
+    explicitDate = false;
     selected = today();
     render();
   };

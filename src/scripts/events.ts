@@ -1,6 +1,6 @@
 import { site } from '../data/site';
 import { dateLabel, timeLabel } from '../lib/dates';
-import { eventPath, saturday, seriesSummary, type Occurrence, type Series } from '../lib/schedule';
+import { eventPath, hasEnded, saturday, seriesSummary, type Occurrence, type Series } from '../lib/schedule';
 
 export function node<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') {
   const el = document.createElement(tag);
@@ -40,8 +40,11 @@ export function eventList(
     result.append(node('p', 'empty', empty));
     return result;
   }
+  const now = new Date();
   for (const e of entries) {
+    const past = hasEnded(e, now);
     const row = node('article', 'meeting');
+    row.classList.toggle('past', past);
     const date = node('time', 'day-box');
     date.dateTime = e.date;
     date.append(
@@ -54,11 +57,19 @@ export function eventList(
     const time = e.allDay ? 'All day' : timeLabel(e.startTime, e.endTime);
     const title = node('h3');
     const target = anchor(eventPath(e), e.title);
-    target.setAttribute('aria-label', e.title + ' on ' + dateLabel(e.date));
+    const action = node(
+      'span',
+      'meeting-action',
+      !past && e.location ? 'Details & directions' : 'Event details',
+    );
+    const arrow = node('span', '', ' →');
+    arrow.setAttribute('aria-hidden', 'true');
+    action.append(arrow);
+    target.append(' ', action, node('span', 'sr-only', ' on ' + dateLabel(e.date)));
     title.append(target);
     const series = records?.find((s) => s.id === e.id);
     const label = series?.days.length && !series.changes[e.date] ? seriesSummary(series) : when;
-    body.append(node('div', 'meeting-time', label + '  ·  ' + time), title);
+    body.append(node('div', 'meeting-time', (past ? 'Past · ' : '') + label + '  ·  ' + time), title);
     if (series && e.description) body.append(node('p', 'meeting-intro', e.description));
     if (e.location) body.append(node('p', 'meeting-where', e.location));
     row.append(date, body);

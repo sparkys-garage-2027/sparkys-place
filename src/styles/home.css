@@ -50,6 +50,26 @@
 .hero .btn {
   min-height: 55px;
 }
+.soonest {
+  min-height: 2.8rem;
+  margin-top: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.soonest a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: clamp(0.89rem, 1.15vw, 1rem);
+  font-weight: 680;
+  color: var(--orange);
+  text-underline-offset: 0.24em;
+  text-decoration-thickness: 1px;
+}
+.soonest a:hover {
+  color: var(--ink);
+}
 .hero .place-crest {
   width: 100%;
   max-width: 568px;
@@ -134,32 +154,41 @@
   margin-top: 30px;
 }
 .visit-bar {
-  padding-block: 18px;
   background: var(--black);
-  font-size: 1.025rem;
+  font-size: 1rem;
   color: var(--cream);
   font-weight: 600;
 }
 .visit-bar .wrap,
-.visit-bar a {
+.visit-bar .wrap > * {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 9px;
 }
 .visit-bar .wrap {
-  gap: 24px;
+  padding-block: 10px;
+  gap: 0 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ffffff40;
+  text-align: center;
 }
 .visit-bar svg,
+.visit-bar a:last-child,
 .visit-bar a:hover {
   color: var(--gold);
 }
 .visit-bar a {
+  min-height: 44px;
   text-decoration: none;
 }
-.visit-bar span {
-  border-left: 1px solid #fff6;
-  padding-left: 24px;
+.visit-bar .city {
+  display: inline-block;
+  max-width: 100%;
+}
+.visit-bar a:is(:focus-visible, :hover) {
+  text-decoration: underline;
+  outline-color: var(--gold);
 }
 .pathways {
   display: grid;
@@ -185,7 +214,7 @@
   margin-bottom: 12px;
   font-size: 1.08rem;
 }
-@media (min-width: 761px) and (max-width: 1050px) {
+@container page (47.5em < width <= 65.625em) {
   .hero {
     gap: 1%;
     padding-block: 45px 55px;
@@ -207,26 +236,17 @@
     padding-inline: 24px;
   }
 }
-@media (max-width: 900px) {
-  .visit-bar .wrap {
-    flex-direction: column;
-    gap: 7px;
-    text-align: center;
-  }
-  .visit-bar span {
-    border: 0;
-    padding: 0;
-  }
-  .visit-bar a {
-    gap: 8px;
+@container page (max-width: 60em) {
+  .visit-bar a:first-child {
+    flex-basis: 100%;
   }
 }
-@media (max-width: 760px) {
+@container page (max-width: 47.5em) {
   .hero {
     display: flex;
     flex-direction: column;
     gap: 23px;
-    padding-block: 30px 39px;
+    padding-block: 28px 21px;
   }
   .hero-copy {
     width: 100%;
@@ -298,17 +318,90 @@
   .pathways p {
     margin-bottom: 3px;
   }
-  .visit-bar a,
-  .visit-bar span {
-    font-size: 0.96rem;
+  .visit-bar .wrap {
+    gap: 4px 20px;
+    font-size: 0.94rem;
+  }
+  .visit-bar .wrap > * {
+    gap: 6px;
   }
 }
-@media (max-width: 371px) {
+@container page (max-width: 23.1875em) {
   .hero .btn svg {
     display: none;
   }
   .hero .btn:not(.donate) {
     font-size: 0.82rem;
     padding-inline: 13px;
+  }
+}
+@container page (max-width: 19em) {
+  .motto {
+    flex-wrap: wrap;
+  }
+  .motto svg {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 1.55rem;
+  }
+  .statement h2,
+  .values h2,
+  .upcoming h2 {
+    font-size: 1.35rem;
+  }
+  .support h2 {
+    font-size: 1.08rem;
+    font-stretch: 75%;
+  }
+}
+@media (max-height: 620px) and (max-width: 430px) {
+  .hero {
+    gap: 14px;
+    padding-block: 16px 22px;
+  }
+  .hero .place-crest {
+    width: 160px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  @container page (min-width: 34em) {
+    .hero {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 2%;
+      padding-block: 15px;
+    }
+    .hero .place-crest {
+      order: 0;
+      max-width: 100%;
+      width: min(34vw, 62vh);
+    }
+    .motto {
+      margin-bottom: 10px;
+      font-size: 0.66rem;
+      gap: 8px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5.7vw, 3rem);
+    }
+    .hero p {
+      margin-block: 10px 14px;
+      font-size: 1rem;
+      line-height: 1.36;
+    }
+    .hero .actions {
+      gap: 8px;
+    }
+    .hero .btn:not(.donate) {
+      min-height: 44px;
+      font-size: 0.86rem;
+      padding: 10px 13px;
+    }
+  }
+  @container page (max-width: 41em) {
+    .hero .btn svg {
+      display: none;
+    }
   }
 }

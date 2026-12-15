@@ -8,7 +8,7 @@ const groups = [...new Set(resources.map((r) => r.category))];
 ---
 
 <Site
-  title="Recovery resources"
+  title="Recovery resources in Riverside"
   description="Local meetings in Riverside, national recovery fellowships, sober living homes and resources for families and friends."
 >
   <Intro
@@ -24,7 +24,18 @@ const groups = [...new Set(resources.map((r) => r.category))];
           <a href={'#group-' + i}>{g}</a>
         ))}
       </nav>
-      <p>Resource links open in a new tab.</p>
+      <p>
+        For 24-hour help finding care, call the{' '}
+        <a
+          href="https://www.ruhealth.org/public-health/roda/hotlines"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Riverside County CARES Line
+        </a>{' '}
+        at <a href="tel:+18004993008">800-499-3008</a>. For food or housing, <a href="tel:211">dial 211</a>.
+      </p>
+      <p>Links to other websites open in a new tab.</p>
     </div>
     <div>
       {groups.map((g, i) => (
@@ -42,8 +53,13 @@ const groups = [...new Set(resources.map((r) => r.category))];
                 </h3>
                 <p>{r.description}</p>
                 {r.local && (
-                  <a class="arrow" href={r.local} target="_blank" rel="noopener noreferrer">
-                    {r.label || 'Inland Empire meetings'} <ArrowUpRight size="18" aria-hidden="true" />
+                  <a
+                    class="arrow"
+                    href={r.local}
+                    target={r.local.startsWith('tel:') ? undefined : '_blank'}
+                    rel="noopener noreferrer"
+                  >
+                    {r.label} {!r.local.startsWith('tel:') && <ArrowUpRight size="18" aria-hidden="true" />}
                   </a>
                 )}
               </article>
@@ -72,11 +88,15 @@ const groups = [...new Set(resources.map((r) => r.category))];
     font-size: 1.6rem;
     margin-bottom: 20px;
   }
-  .index a {
+  .index nav a {
     display: block;
     padding: 9px 0;
     font-weight: 670;
     color: var(--ink);
+  }
+  .index p a {
+    font-weight: 700;
+    color: var(--orange);
   }
   .index a:hover {
     color: var(--orange);

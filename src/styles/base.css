@@ -21,7 +21,7 @@
   --radius: 12px;
   font-family: var(--body);
   color: var(--text);
-  font-size: 16px;
+  font-size: 100%;
   line-height: 1.58;
   background: var(--paper);
   text-rendering: optimizeLegibility;
@@ -42,6 +42,9 @@ figure {
   margin: 0;
 }
 body {
+  /* Resolve em breakpoints against the visitor's actual text size, including text-only zoom. */
+  container: page / inline-size;
+  overflow-wrap: anywhere;
   min-width: 300px;
 }
 [hidden] {
@@ -289,6 +292,7 @@ p + p,
   border-bottom: 1px solid #edeae6;
 }
 .top-inner {
+  width: min(82.5rem, 100% - var(--gutter) * 2);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -336,6 +340,7 @@ p + p,
 }
 .nav-phone {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   line-height: 1.25;
@@ -650,7 +655,7 @@ fieldset {
 :is(input, textarea)::placeholder {
   color: #635e57;
 }
-@media (min-width: 1101px) and (max-width: 1280px) {
+@container page (68.75em < width <= 80em) {
   .top-inner {
     gap: 18px;
   }
@@ -664,7 +669,7 @@ fieldset {
     padding-inline: 17px;
   }
 }
-@media (max-width: 1100px) {
+@container page (max-width: 68.75em) {
   .top-inner {
     min-height: 84px;
     gap: 14px;
@@ -695,6 +700,8 @@ fieldset {
     background: var(--paper);
     box-shadow: 0 14px 17px #16130d1c;
     padding: 10px var(--gutter) 24px;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
     gap: 0;
     border-top: 1px solid var(--rule);
   }
@@ -705,6 +712,7 @@ fieldset {
   }
   .nav-links a {
     min-height: 48px;
+    white-space: normal;
     font-size: 1.05rem;
     padding-block: 14px;
   }
@@ -732,6 +740,8 @@ fieldset {
   :root {
     --gutter: clamp(20px, 5.55vw, 34px);
   }
+}
+@container page (max-width: 47.5em) {
   .top-inner {
     min-height: 76px;
     gap: 12px;
@@ -748,7 +758,7 @@ fieldset {
     font-size: 0.91rem;
     gap: 6px;
     padding: 10px 16px;
-    min-height: 42px;
+    min-height: 44px;
   }
   .donate svg {
     width: 16px;
@@ -802,11 +812,11 @@ fieldset {
     padding-top: 48px;
   }
 }
-@media (max-width: 550px) {
+@container page (max-width: 34.375em) {
   .nav-phone {
     border: 1px solid var(--rule);
-    height: 42px;
-    width: 42px;
+    height: 44px;
+    width: 44px;
     justify-content: center;
     border-radius: 100%;
   }
@@ -855,7 +865,7 @@ fieldset {
     grid-column: 2;
   }
 }
-@media (max-width: 380px) {
+@container page (max-width: 23.75em) {
   .top-inner {
     gap: 5px;
   }
@@ -872,9 +882,64 @@ fieldset {
     grid-column: 1 !important;
   }
 }
-@media (max-width: 345px) {
+@container page (max-width: 21.5625em) {
   .donate svg {
     display: none;
+  }
+}
+@container page (max-width: 19em) {
+  .top-inner {
+    width: calc(100% - 28px);
+  }
+  .donate {
+    padding-inline: 8px;
+  }
+  h1 {
+    font-size: 1.65rem;
+  }
+  h2,
+  .values h2,
+  .connect h2 {
+    font-size: 1.35rem;
+  }
+  .value-grid > div {
+    display: block;
+  }
+  .value-grid h3 {
+    margin-block: 10px;
+    font-size: 0.95rem;
+    font-stretch: 75%;
+    letter-spacing: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .top-inner {
+    min-height: 60px;
+  }
+  .top .brand img {
+    width: 50px;
+  }
+  .intro {
+    padding-block: 20px;
+  }
+  .intro .eyebrow {
+    margin-bottom: 8px;
+  }
+  .intro .lede {
+    margin-top: 10px;
+  }
+  .expanded .nav-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    padding-block: 8px 12px;
+    column-gap: 24px;
+  }
+  .nav-links a,
+  .nav-links a + a {
+    border-top: 0;
+    border-bottom: 1px solid var(--rule);
+    padding-block: 11px;
+    min-height: 46px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -893,4 +958,41 @@ fieldset {
 }
 .top .brand img {
   min-width: 32px;
+}
+
+/* The small-screen menu remains usable when no scripts can run. */
+@media (scripting: none) {
+  @container page (max-width: 68.75em) {
+    #menu-button {
+      display: none;
+    }
+    .top-inner {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    .top-inner .nav-links {
+      position: static;
+      flex-basis: 100%;
+      order: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 17px;
+      max-height: none;
+      box-shadow: none;
+      padding: 4px 0 7px;
+    }
+    .nav-links a,
+    .nav-links a + a {
+      padding-block: 8px;
+      min-height: 44px;
+      border: 0;
+      font-size: 0.97rem;
+    }
+  }
+}
+
+@media (scripting: none) {
+  #load-map {
+    display: none;
+  }
 }

@@ -1,9 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dateLabel, today, wallTime, validDate, shiftMonth, lastOfMonth, addDays } from '../src/lib/dates';
+import {
+  dateLabel,
+  today,
+  weekDay,
+  wallTime,
+  validDate,
+  shiftMonth,
+  lastOfMonth,
+  addDays,
+} from '../src/lib/dates';
 import { expand, saturday, hasEnded, eventPath, occurrence, type Series } from '../src/lib/schedule';
 import { seriesSchema } from '../src/lib/model';
 import { calendarFile, feed, googleEvent } from '../src/lib/calendar-file';
+import { site } from '../src/data/site';
 import { legacy, allEvents } from '../src/lib/history';
 import { buildMode, primaryProject } from '../src/lib/hosting';
 
@@ -68,7 +78,15 @@ test('Calendar exports use stable IDs, UTC, escaped fields and valid UTF-8 folds
   assert.match(output, /STATUS:CANCELLED/);
   assert.match(output, /DTSTART:20261220T040000Z/);
   assert.match(output, /DTSTART:20270321T030000Z/);
-  assert.ok(!output.includes('https://sparkys-place.com'));
+  const links = output
+    .replaceAll('\r\n ', '')
+    .split('\r\n')
+    .filter((line) => line.startsWith('URL:'));
+  assert.ok(links.length > 0);
+  for (const row of links) {
+    assert.equal(new URL(row.slice(4)).origin, site.url);
+    assert.doesNotMatch(row, /wp-content|wp-includes|elementor|wpengine/i);
+  }
   const event = { ...occurrence(saturday, '2026-12-19'), description: 'Éè🙂'.repeat(100) + '\nTEST,ONE;TWO' };
   const single = calendarFile([event]);
   assert.ok(single.split('\r\n').every((line) => Buffer.byteLength(line) <= 75));
@@ -93,4 +111,22 @@ test('Build isolation distinguishes staff, mirrors and branch previews', () => {
     buildMode({ NETLIFY: 'true', CONTEXT: 'production', SPARKYS_NETLIFY_STANDALONE: '1' }),
     'netlify',
   );
+});
+
+test('The November archive and six later calendar links stay distinct from active series', () => {
+  const archive = legacy.filter((row) => row.date <= '2026-09-30');
+  assert.equal(archive.length, 56);
+  const count = (day: number) =>
+    archive.filter((row) => weekDay(row.date) === day && row.startTime === '19:00');
+  assert.equal(count(1).length, 14);
+  assert.equal(count(2).length, 21);
+  assert.equal(count(3).length, 16);
+  assert.ok(
+    count(1).every((row) => !row.location.includes('Suite') && row.description.includes('different suites')),
+  );
+  assert.ok([...count(2), ...count(3)].every((row) => row.location.includes('Suite 10-E')));
+  assert.equal(archive.find((e) => e.id === 'wp-123')?.endTime, '19:30');
+  assert.equal(legacy.filter((e) => e.id === saturday.id).length, 5);
+  assert.equal(legacy.find((e) => e.id === 'wp-215')?.date, '2026-11-30');
+  assert.equal(expand([saturday], '2026-11-30', '2026-11-30').length, 0);
 });

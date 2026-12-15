@@ -43,6 +43,8 @@ export function setupEditor() {
   const repeat = field('repeat'),
     from = byId<HTMLInputElement>('dates-from');
   const publish = byId<HTMLButtonElement>('publish');
+  const backup = byId<HTMLButtonElement>('export-calendar');
+  const alerts = byId('alert-status');
   let entries: Editable[] = [];
   let selected: Editable;
   let single: string | undefined;
@@ -179,10 +181,42 @@ export function setupEditor() {
       list.append(row(s.title, description, ...controls));
     }
   }
+  async function loadEditor() {
+    const response = await call<{ entries: Editable[]; noticeConfigured: boolean }>('editor');
+    entries = response.entries;
+    if (document.body.dataset.host === 'vercel') {
+      alerts.dataset.ready = 'true';
+      alerts.textContent = response.noticeConfigured
+        ? 'Email alerts are configured. Check the inbox here even if an alert doesn’t arrive.'
+        : 'Email alerts are off. Check the Inbox here for new messages. Messages expire after 30 days.';
+    }
+  }
+  backup.onclick = async () => {
+    backup.disabled = true;
+    try {
+      const { entries: latest } = await call<{ entries: Editable[] }>('editor');
+      const snapshot = {
+        format: 'sparkys-place-calendar-v1',
+        savedAt: new Date().toISOString(),
+        series: latest.map(({ record }) => record),
+      };
+      const href = URL.createObjectURL(
+        new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }),
+      );
+      const download = anchor(href, 'Download calendar data');
+      download.download = 'sparkys-calendar-' + today() + '.json';
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(href), 10000);
+      say('Download started. Keep this calendar data file private.');
+    } catch (error) {
+      report(error);
+    } finally {
+      backup.disabled = false;
+    }
+  };
   async function reload() {
     try {
-      const response = await call<{ entries: Editable[] }>('editor');
-      entries = response.entries;
+      await loadEditor();
       draw();
     } catch (error) {
       report(error);
@@ -252,8 +286,7 @@ export function setupEditor() {
           else saved.flyer = result.path;
         }
         await call('save', { record: saved, revision: selected.revision });
-        const data = await call<{ entries: Editable[] }>('editor');
-        entries = data.entries;
+        await loadEditor();
         draw();
         say('Saved. The public calendar can take up to a minute to refresh.');
       } catch (error) {

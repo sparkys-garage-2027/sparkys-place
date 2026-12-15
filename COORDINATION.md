@@ -1,6 +1,10 @@
 # Coordination board
 
-The shared task queue is the [open issues](https://github.com/sparkys-garage-2027/sparkys-place/issues?q=is%3Aissue%20is%3Aopen) and [open pull requests](https://github.com/sparkys-garage-2027/sparkys-place/pulls). Use one issue or draft pull request per task to make a claim visible before a branch merges. Assign the responsible account. Add the individual author or session to the title or first line if several people or tools use the same account.
+[Live assignments](https://github.com/sparkys-garage-2027/sparkys-place/blob/coordination/BOARD.md) · [Check-in](https://github.com/sparkys-garage-2027/sparkys-place/blob/coordination/CHECKIN.md) · [Decision log](https://github.com/sparkys-garage-2027/sparkys-place/blob/coordination/LOG.md) · [Author notes](https://github.com/sparkys-garage-2027/sparkys-place/tree/coordination/notes)
+
+Start with `git fetch --prune origin` and `git show origin/coordination:BOARD.md`. Claim a row on the coordination branch with a normal fast-forward change. If a different session updates it first, reread the board and replay only the new row. Keep a dated note under `notes/` and append a handoff to `LOG.md`. Keep code changes on task branches based on current main. Never merge or deploy the board branch.
+
+Cross-check [open issues](https://github.com/sparkys-garage-2027/sparkys-place/issues?q=is%3Aissue%20is%3Aopen) and [open pull requests](https://github.com/sparkys-garage-2027/sparkys-place/pulls). Link the scope to the corresponding issue or pull request. Assign the responsible account. Add the individual author or session to the title or first line if several people or tools use the same account.
 
 | Area | Assigned work | Author notes | State |
 | --- | --- | --- | --- |
@@ -21,9 +25,13 @@ Codex, branch `design/original-crest`, based on `645ead8` on December 15, 2026. 
 
 Implementation complete. Use the [visual review](design-qa.md) and [staff guide](docs/STAFF.md) for regression checks. Keep the new neutral flyer and public event links intact. Consult the merged pull request for the tested head and merge commit. Recheck the Vercel build and the Netlify published revision separately.
 
+### Visitor readiness
+
+Release captain Codex Cloud, `release/visitor-readiness` from `08df944`, December 15, 2026. [Scoped author notes](https://github.com/sparkys-garage-2027/sparkys-place/blob/coordination/notes/release.md) record the calendar, contact, design and research reviews. The captain combined their changes with the first-screen meeting, readable list, search metadata, Arena handoff and private calendar export. See the live board for the tested and deployed revisions.
+
 ## New task entry
 
-Copy these fields into the issue or draft pull request. Update the same entry when work changes hands.
+Record these fields in the live board and author note. Link the issue or pull request. Update the same entry when work changes hands.
 
 - Task, owner and session
 - State, branch, base commit and start time in UTC
