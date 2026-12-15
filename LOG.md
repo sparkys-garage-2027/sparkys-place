@@ -1,0 +1,6 @@
+# Release log
+
+- 2026-12-15 UTC — Codex Cloud integrated #1 at a26d86c, independent site and protected editor.
+- 2026-12-15 UTC — Codex Cloud integrated #2 at 645ead8, legacy calendar subscriptions and contact routing.
+- 2026-12-15 12:52 UTC — Codex Cloud integrated #3 at 08df944. Verified 22 Node tests, 20 browser tests, current Vercel production and 160 public route and asset checks. Netlify primary URL pinned independently.
+- 2026-12-15 12:54 UTC — Codex Cloud claimed visitor readiness, search markup, calendar HTML, Arena handoff, and merge coordination. Hosting reviewer assigned service hardening. Independent reviewers assessing mobile flows, benchmarks and search visibility.
