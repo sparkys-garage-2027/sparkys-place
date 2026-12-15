@@ -8,7 +8,7 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
 
 <Site
   title="Looking for a job? Work through Arena Staffing"
-  description="Find work through Arena Staffing in the Inland Empire. Learn how to record your referral and how eligible hires support Sparky’s Place."
+  description="Apply directly with Arena Staffing in the Inland Empire. Learn how to ask about an optional referral from Sparky’s Place."
 >
   <section class="wrap jobs section two-col">
     <div class="prose">
@@ -20,64 +20,68 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
         Arena Staffing helps people find work in construction, manufacturing and the skilled trades. You’ll
         apply directly with Arena.
       </p>
-      {referral ? (
-        <div class="partner-route">
-          <h2>Get started with Arena</h2>
-          <p>
-            This application identifies Sparky’s Place as your referral source. Ask Arena to confirm your
-            referral when you apply.
-          </p>
-          <a href={referral} class="btn" rel="noreferrer">
-            Apply through Arena <ArrowUpRight size="19" aria-hidden="true" />
-          </a>
-        </div>
-      ) : (
-        <div class="soon">
-          <h2>How to get a referral</h2>
-          <p>
-            Our dedicated referral link is coming soon. Call Arena’s Inland Empire office before you apply.
-          </p>
-          <blockquote>“Sparky’s Place referred me. How do I list them on my application?”</blockquote>
+      <p id="referral-privacy">
+        Naming Sparky’s Place is optional. It can tell Arena you have a connection to a recovery center.
+        {referral && ' The referral link may share that connection too.'}
+      </p>
+      <div class="partner-route">
+        <h2>How to ask about a referral</h2>
+        <p>
+          {referral
+            ? 'You can use the referral link below or call Arena’s Inland Empire office. Ask Arena to confirm it recorded your referral.'
+            : 'Our dedicated referral link is coming soon. For a referral, call Arena’s Inland Empire office before you apply.'}
+        </p>
+        <blockquote>“How do you record referrals, and which jobs qualify?”</blockquote>
+        <div class="actions">
+          {referral && (
+            <a href={referral} class="btn" rel="noreferrer" aria-describedby="referral-privacy">
+              Apply through Arena <ArrowUpRight size="19" aria-hidden="true" />
+            </a>
+          )}
           <a class="btn" href={arena.phoneLink}>
             <Phone size="18" aria-hidden="true" /> Call Arena at {arena.phone}
           </a>
-          <p class="branch">
-            <a href={arena.locations} rel="noreferrer">
-              Inland Empire office
-            </a>{' '}
-            · Monday–Friday, 8 AM–5 PM Pacific
-          </p>
-          <details>
-            <summary>
-              Already have instructions from Arena? <ChevronDown size="21" aria-hidden="true" />
-            </summary>
-            <p>
-              Use the referral details Arena gave you on its Talent Trekker form. The general application
-              doesn’t automatically credit Sparky’s Place.
-            </p>
-            <a href={arena.registration} class="arrow" rel="noreferrer">
-              Open Arena’s application <ArrowUpRight size="18" aria-hidden="true" />
-            </a>
-          </details>
         </div>
-      )}
+        <p class="branch">
+          <a href={arena.locations} rel="noreferrer">
+            Inland Empire office
+          </a>{' '}
+          · Monday–Friday, 8 AM–5 PM Pacific
+        </p>
+        <details>
+          <summary>
+            {referral ? 'Prefer the general application?' : 'Already have instructions from Arena?'}
+            <ChevronDown size="21" aria-hidden="true" />
+          </summary>
+          <p>
+            Arena’s general application doesn’t automatically credit Sparky’s Place. If you want a referral,
+            follow Arena’s instructions on its Talent Trekker form.
+          </p>
+          <a href={arena.registration} class="arrow" rel="noreferrer">
+            Open Arena’s application <ArrowUpRight size="18" aria-hidden="true" />
+          </a>
+        </details>
+      </div>
     </div>
     <aside>
       <Stars />
-      <div class="paid-by">Arena’s pledge</div>
+      <div class="paid-by">How referrals help</div>
       <h2>
-        <span>$1</span> per hour for eligible hires
+        <span>$1</span> donation per eligible hour
       </h2>
       <p>
-        Arena must record Sparky’s Place as your referral source. If you’re eligible, Arena has pledged to
-        donate $1 to our nonprofit for each hour you work through the agency.
+        Sparky’s Place reports that Arena has offered to donate $1 to our nonprofit for each eligible hour
+        worked by someone we refer.
       </p>
-      <p>For example, 20 hours of work under this agreement would mean a $20 donation from Arena.</p>
+      <p>
+        Arena must record the referral and decides which hires and hours qualify. A referral doesn’t guarantee
+        a job or a donation.
+      </p>
       <div class="privacy">
         <h3>Your information</h3>
         <p>
           Sparky’s Place doesn’t collect applications. Share employment documents only through Arena’s
-          application. You don’t need to share your health or recovery history to request a referral.
+          application. Keep your health and recovery history private.
         </p>
       </div>
     </aside>
@@ -106,7 +110,6 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
   .prose p {
     font-size: clamp(1rem, 1.26vw, 1.17rem);
   }
-  .soon,
   .partner-route {
     margin-top: 30px;
     padding-top: 27px;
@@ -131,9 +134,6 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
   .prose .btn {
     max-width: 100%;
     text-align: center;
-  }
-  .partner-route p {
-    margin-bottom: 22px;
   }
   .prose .branch {
     font-size: 0.98rem;
@@ -225,7 +225,7 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
       font-size: 0.96rem;
       padding-inline: 14px;
     }
-    .soon {
+    .partner-route {
       padding-top: 22px;
       margin-top: 24px;
     }

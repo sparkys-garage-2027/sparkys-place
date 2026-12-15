@@ -5,7 +5,7 @@ const path = Astro.url.pathname;
 const active = (href: string) =>
   href === '/'
     ? path === '/'
-    : href === '/events/month/'
+    : href.startsWith('/events/')
       ? /^\/(?:events?|past-events)\//.test(path)
       : path.startsWith(href);
 ---

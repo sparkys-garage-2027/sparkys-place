@@ -36,23 +36,61 @@ test('On a phone, visitors can call, get after-hours help or reach the form dire
   await expect(call).toBeHidden();
 });
 
-test('An incomplete email or blank message is corrected before a request leaves the page', async ({
+test('Contact errors stay beside each invalid field until corrected and focus the first problem', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   let attempts = 0;
   await page.route(contactEndpoint, (route) => {
     attempts++;
     return route.abort();
   });
-  const { email, message, send } = await prepareMessage(page);
+  const { form, email, message, send, status } = await prepareMessage(page);
+  const name = form.getByLabel('Name', { exact: true });
+  const phone = form.getByLabel(/Phone/);
+  await name.fill('   ');
+  await phone.fill('555-0100');
   await email.fill('guest@example');
+  await message.fill('   ');
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(0);
+  await send.click();
+  await expect(name).toBeFocused();
+  await expect(form.locator('[aria-invalid=true]')).toHaveCount(3);
+  await expect(name).toHaveAccessibleDescription('Enter your name.');
+  await expect(email).toHaveAccessibleDescription(/complete email address/);
+  await expect(message).toHaveAccessibleDescription('Enter a message before sending.');
+  await expect(form.locator('[role=alert], [aria-live]')).toHaveCount(0);
+  await expect(status).toBeEmpty();
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  await expect(form.getByText('Enter your name.')).toBeVisible();
+  expect(await form.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await name.fill('Test visitor');
+  await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(name).not.toHaveAttribute('aria-describedby');
+  await expect(form.getByText('Enter your name.')).toBeHidden();
+  await expect(form.getByText(/complete email address/)).toBeVisible();
+  await expect(form.getByText('Enter a message before sending.')).toBeVisible();
   await send.click();
   await expect(email).toBeFocused();
+  await email.fill('still-incomplete');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
   await email.fill('guest@example.org');
-  await message.fill('   ');
+  await expect(form.getByText(/complete email address/)).toBeHidden();
   await send.click();
   await expect(message).toBeFocused();
+  await message.fill(draft);
+  await expect(form.locator('[aria-invalid=true], [aria-describedby]')).toHaveCount(0);
+  await expect(form.getByText('Enter a message before sending.')).toBeHidden();
+  await expect(phone).toHaveValue('555-0100');
+  await expect(name).toHaveValue('Test visitor');
+  await expect(email).toHaveValue('guest@example.org');
   expect(attempts).toBe(0);
+  await page.route(contactEndpoint, (route) => route.fulfill({ status: 201, json: { ok: true } }));
+  await email.press('Enter');
+  await expect(status).toContainText('has reached');
+  await expect(form).toBeHidden();
 });
 
 test('A slow send protects the submitted draft and allows editing and retry after rate limiting', async ({
@@ -110,6 +148,15 @@ test('A rejected or disconnected send preserves the draft and offers phone and e
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+  test('native constraints stop an incomplete address without losing the draft', async ({ page }) => {
+    const { form, email, message, send } = await prepareMessage(page);
+    await expect(form).not.toHaveAttribute('novalidate');
+    await email.fill('guest@example');
+    await send.click();
+    await expect(email).toBeFocused();
+    await expect(message).toHaveValue(draft);
+    await expect(page).toHaveURL(/\/contact\/$/);
+  });
   test('native contact errors offer a phone link and retry without exposing a draft in the URL', async ({
     page,
   }) => {

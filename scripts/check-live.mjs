@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { isMirror } from './check-origin.mjs';
+import { isMirror, isOfficial } from './check-origin.mjs';
 
 // Public pages only. Never post a form, authenticate, or follow an external redirect.
 const primary = 'https://sparkys-place.vercel.app';
 const canonical = (process.env.PUBLIC_SITE_URL || primary).replace(/\/$/, '');
-assert.ok(
-  [primary, 'https://sparkys-place.com', 'https://www.sparkys-place.com'].includes(canonical),
-  'Select the verified site',
-);
+assert.ok(canonical === primary || isOfficial(canonical, canonical), 'Select the verified site');
 const origin = (process.env.CHECK_ORIGIN || canonical).replace(/\/$/, '');
 const mirror = isMirror(origin);
 assert.ok(mirror || [primary, canonical].includes(origin), 'Select the production origin to check');
@@ -145,6 +142,7 @@ for (const rule of rules.redirects.filter(
       '/donate/',
       '/looking-for-a-job/',
       '/home-2/',
+      '/hello-world/',
       '/feed/',
       '/events/feed/',
       '/comments/feed/',

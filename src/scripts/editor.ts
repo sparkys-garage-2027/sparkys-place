@@ -55,6 +55,7 @@ export function setupEditor() {
   const backup = byId<HTMLButtonElement>('export-calendar');
   const alerts = byId('alert-status');
   let entries: Editable[] = [];
+  let unreadable: string[] = [];
   let selected: Editable;
   let single: string | undefined;
   let attachment: File | undefined;
@@ -159,6 +160,25 @@ export function setupEditor() {
     show('records');
     const list = byId('record-list');
     list.replaceChildren();
+    backup.disabled = unreadable.length > 0;
+    if (unreadable.length) {
+      // Keep the private filenames inside the list that is cleared on session expiry.
+      const warning = node('div', 'note');
+      warning.setAttribute('role', 'alert');
+      const files = node('ul');
+      for (const key of unreadable) files.append(node('li', '', key));
+      warning.append(
+        node('strong', '', 'Some calendar files need repair.'),
+        node('p', '', 'The calendar skipped these files. The originals are unchanged. Backups are paused.'),
+        files,
+        node(
+          'p',
+          '',
+          'Ask the site manager to recover these files from the last good backup. Then select Calendar to check again.',
+        ),
+      );
+      list.append(warning);
+    }
     for (const entry of entries) {
       const s = entry.record;
       const description = [
@@ -203,7 +223,10 @@ export function setupEditor() {
     }
   }
   async function loadEditor() {
-    const response = await call<{ entries: Editable[]; noticeConfigured: boolean }>('editor');
+    const response = await call<{ entries: Editable[]; unreadable?: string[]; noticeConfigured: boolean }>(
+      'editor',
+    );
+    unreadable = response.unreadable ?? [];
     entries = response.entries;
     if (document.body.dataset.host === 'vercel') {
       alerts.dataset.ready = 'true';
@@ -215,11 +238,11 @@ export function setupEditor() {
   backup.onclick = async () => {
     backup.disabled = true;
     try {
-      const { entries: latest } = await call<{ entries: Editable[] }>('editor');
+      const { series } = await call<{ series: Series[] }>('backup');
       const snapshot = {
         format: 'sparkys-place-calendar-v1',
         savedAt: new Date().toISOString(),
-        series: latest.map(({ record }) => record),
+        series,
       };
       const href = URL.createObjectURL(
         new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }),
@@ -232,7 +255,7 @@ export function setupEditor() {
     } catch (error) {
       report(error);
     } finally {
-      backup.disabled = false;
+      backup.disabled = unreadable.length > 0;
     }
   };
   async function reload() {

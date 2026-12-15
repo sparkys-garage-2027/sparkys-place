@@ -5,12 +5,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { publicationIssue } from './publication.mjs';
 
-import { isMirror } from './check-origin.mjs';
+import { isMirror, isOfficial } from './check-origin.mjs';
 
 const primary = 'https://sparkys-place.vercel.app';
+const canonical = (process.env.PUBLIC_SITE_URL || primary).replace(/\/$/, '');
+assert.ok(canonical === primary || isOfficial(canonical, canonical), 'Select the verified site');
 const origin = (process.env.CHECK_ORIGIN || primary).replace(/\/$/, '');
 const mirror = isMirror(origin);
-assert.ok(mirror || origin === primary, 'Select a verified provider host');
+const branded = isOfficial(origin, canonical);
+assert.ok(mirror || origin === primary || branded, 'Select a verified provider host');
 const api = mirror ? '/api/site' : '/api/site/';
 const hostMarker = mirror ? 'data-host="mirror"' : 'data-host="vercel"';
 const rules = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects;
@@ -24,6 +27,15 @@ assert.ok(
   published.includes('/index.html') && published.includes('/events/list/index.html'),
   'Build locally first',
 );
+const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+const pages = new Set(
+  Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), ([, value]) => {
+    const url = new URL(value);
+    assert.equal(url.origin, canonical, 'Build locally with the same PUBLIC_SITE_URL');
+    return url.pathname;
+  }),
+);
+assert.equal(pages.size, 10, 'Missing canonical pages');
 const assets = new Set(files('public'));
 const paths = new Set([
   ...assets,
@@ -90,7 +102,19 @@ async function inspect(path) {
       assert.match(kind, /^text\/html/i);
       const html = data.toString();
       assert.ok(html.includes(hostMarker) && html.includes('Sparky’s Place'), 'Unexpected site');
-      assert.ok(/noindex/i.test(response.headers.get('x-robots-tag') || ''), 'Provider alias indexed');
+      const hidden = /noindex/i.test(response.headers.get('x-robots-tag') || '');
+      if (!branded) assert.ok(hidden, 'Provider alias indexed');
+      if (pages.has(target)) {
+        assert.ok(
+          html.includes('rel="canonical" href="' + canonical + target + '"'),
+          'Incorrect canonical URL',
+        );
+        if (branded)
+          assert.ok(
+            !hidden && !/<meta name="robots" content="[^"]*noindex/i.test(html),
+            'Public page blocked from indexing',
+          );
+      }
       assert.ok(!publicationIssue(html), 'Editorial or build artifact');
       assert.ok(
         !/wp-(?:content|includes|json)\/|wpengine(?:powered)?\.com|elementor(?:-pro)?\//i.test(html),

@@ -103,36 +103,52 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
         <label hidden>
           Company <input name="company" tabindex="-1" autocomplete="off" />
         </label>
-        <label class="span">
-          Name
-          <input
-            name="name"
-            required
-            autocomplete="name"
-            maxlength="90"
-            pattern=".*\S.*"
-            title="Enter your name."
-          />
-        </label>
-        <label class="span">
-          Email
-          <input
-            name="email"
-            type="email"
-            required
-            autocomplete="email"
-            maxlength="254"
-            pattern=".+@.+\.[A-Za-z]{2,}"
-            title="Enter a complete email address, such as name@example.org."
-          />
-        </label>
+        <div class="span">
+          <label>
+            Name
+            <input
+              name="name"
+              required
+              autocomplete="name"
+              maxlength="90"
+              pattern=".*\S.*"
+              title="Enter your name."
+            />
+          </label>
+          <p class="error" id="contact-name-error" hidden></p>
+        </div>
+        <div class="span">
+          <label>
+            Email
+            <input
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              maxlength="254"
+              pattern=".+@.+\.[A-Za-z]{2,}"
+              title="Enter a complete email address, such as name@example.org."
+            />
+          </label>
+          <p class="error" id="contact-email-error" hidden></p>
+        </div>
         <label class="span">
           Phone <span>(optional)</span>
           <input type="tel" name="phone" autocomplete="tel" maxlength="40" />
         </label>
-        <label class="span">
-          Message<textarea name="message" rows="5" required maxlength="2200"></textarea>
-        </label>
+        <div class="span">
+          <label>
+            Message
+            <textarea
+              name="message"
+              rows="5"
+              required
+              maxlength="2200"
+              title="Enter a message before sending."
+            ></textarea>
+          </label>
+          <p class="error" id="contact-message-error" hidden></p>
+        </div>
         <div class="span">
           <p class="fine">
             We use your information to respond to your request. <a href="/privacy/">Privacy notice</a>
@@ -176,70 +192,100 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
     const button = form.querySelector('button')!,
       status = document.querySelector<HTMLElement>('#response')!,
       options = document.querySelector<HTMLElement>('#contact-options')!,
-      fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-        'input:not([name=company]), textarea',
-      ),
-      message = form.querySelector('textarea')!;
-    message.addEventListener('input', () => message.setCustomValidity(''));
+      fields = Array.from(
+        form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+          'input[required], input[type=tel], textarea',
+        ),
+      );
+    // Keep errors outside labels so each field's accessible name stays the same.
+    const required = fields.filter((field) => field.required);
+    const feedback = (field: HTMLInputElement | HTMLTextAreaElement) =>
+      document.getElementById(`contact-${field.name}-error`)!;
+    function showError(field: HTMLInputElement | HTMLTextAreaElement) {
+      const error = feedback(field);
+      const invalid = !field.validity.valid || !field.value.trim();
+      if (invalid && error.hidden) {
+        error.hidden = false;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+      } else if (!invalid && !error.hidden) {
+        error.hidden = true;
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
+      return invalid;
+    }
+    for (const field of required) {
+      feedback(field).textContent = field.title;
+      field.removeAttribute('title');
+      field.addEventListener('input', () => {
+        if (field.hasAttribute('aria-invalid')) showError(field);
+      });
+    }
     const mode = document.body.dataset.host;
     if (mode === 'static') {
       button.querySelector('span')!.textContent = 'Open email draft';
       status.textContent = 'This preview opens your email app. You can review the message before sending it.';
       form.hidden = false;
     }
-    if (mode !== 'netlify')
-      form.onsubmit = async (event) => {
+    form.onsubmit = async (event) => {
+      if (button.disabled) {
         event.preventDefault();
-        if (button.disabled) return;
-        const body = Object.fromEntries(new FormData(form));
-        if (!message.value.trim()) {
-          message.setCustomValidity('Enter a message before sending.');
-          message.reportValidity();
-          return;
-        }
-        if (mode === 'static') {
-          const msg = [body.message, body.name, body.email, body.phone].filter(Boolean).join('\n');
-          location.href =
-            'mailto:' + site.email + '?subject=Website%20inquiry&body=' + encodeURIComponent(msg);
-          return;
-        }
-        button.disabled = true;
-        fields.forEach((field) => (field.readOnly = true));
-        form.setAttribute('aria-busy', 'true');
-        options.hidden = true;
-        status.textContent = 'Sending…';
-        status.className = '';
-        try {
-          const response = await fetch(form.action, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-            signal: AbortSignal.timeout(16000),
-          });
-          if (response.status === 400 || response.status === 429) {
-            status.className = 'error';
-            status.textContent =
-              response.status === 429
-                ? 'Please wait one minute before sending again. Your message is still here.'
-                : 'Please check your name, email address and message before sending again.';
-            return;
-          }
-          if (!response.ok || (await response.json()).ok !== true) throw Error('Submission failed');
-          form.reset();
-          form.hidden = true;
-          status.className = 'note';
-          status.textContent = 'Thank you. Your message has reached the Sparky’s Place inbox.';
-        } catch {
+        return;
+      }
+      const [first] = required.filter(showError);
+      if (first) {
+        event.preventDefault();
+        first.focus();
+        return;
+      }
+      if (mode === 'netlify') return;
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(form));
+      if (mode === 'static') {
+        const msg = [body.message, body.name, body.email, body.phone].filter(Boolean).join('\n');
+        location.href = 'mailto:' + site.email + '?subject=Website%20inquiry&body=' + encodeURIComponent(msg);
+        return;
+      }
+      button.disabled = true;
+      fields.forEach((field) => (field.readOnly = true));
+      form.setAttribute('aria-busy', 'true');
+      options.hidden = true;
+      status.textContent = 'Sending…';
+      status.className = '';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(16000),
+        });
+        if (response.status === 400 || response.status === 429) {
           status.className = 'error';
-          status.textContent = 'We couldn’t confirm delivery. Your message is still here. You can try again.';
-        } finally {
-          button.disabled = false;
-          fields.forEach((field) => (field.readOnly = false));
-          form.removeAttribute('aria-busy');
-          options.hidden = form.hidden;
-          status.focus();
+          status.textContent =
+            response.status === 429
+              ? 'Please wait one minute before sending again. Your message is still here.'
+              : 'Please check your name, email address and message before sending again.';
+          return;
         }
-      };
+        if (!response.ok || (await response.json()).ok !== true) throw Error('Submission failed');
+        form.reset();
+        form.hidden = true;
+        status.className = 'note';
+        status.textContent = 'Thank you. Your message has reached the Sparky’s Place inbox.';
+      } catch {
+        status.className = 'error';
+        status.textContent = 'We couldn’t confirm delivery. Your message is still here. You can try again.';
+      } finally {
+        button.disabled = false;
+        fields.forEach((field) => (field.readOnly = false));
+        form.removeAttribute('aria-busy');
+        options.hidden = form.hidden;
+        status.focus();
+      }
+    };
+    // Only replace browser bubbles after the inline validation handler is installed.
+    form.noValidate = true;
   </script>
 </Site>
 <style>
@@ -297,6 +343,14 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
   }
   .message form {
     margin-top: 25px;
+  }
+  #contact .error {
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  #contact [aria-invalid='true'] {
+    border-color: #962e12;
+    box-shadow: inset 0 0 0 1px #962e12;
   }
   .fine {
     font-size: 0.92rem;

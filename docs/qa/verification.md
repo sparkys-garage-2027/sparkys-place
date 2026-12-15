@@ -1,10 +1,10 @@
 # Release evidence
 
-These are excerpts from local runs on December 15, 2026, retained for [release 7](https://github.com/sparkys-garage-2027/sparkys-place/pull/7) at `7738ace` and [release 8](https://github.com/sparkys-garage-2027/sparkys-place/pull/8) at `f362bfd`. The HTTP checks ran against the public Vercel alias. Staff session output, environment paths, terminal colors and runtime warnings are omitted. The browser checks ran against the release candidate with isolated fixtures. The Actions job for those historical changes covered Chromium. Independent engine runs were local. Historical results make no claim about current availability.
+Use the [verification workflow](https://github.com/sparkys-garage-2027/sparkys-place/actions/workflows/verify.yml) to match the tested revision and all three browser results. Check both the pull request and the resulting main commit. A green build alone does not establish which release is serving a public address.
 
 ## Repeating the checks today
 
-Use Node 24 and `npm ci`. On a local test machine with all three Playwright engines installed, run `npm run verify` and `npm run test:cross`. The [workflow](../../.github/workflows/verify.yml) records a separate result for each engine on new pull requests. [Playwright configuration](../../playwright.config.ts) identifies the shared test files. Full setup and data changes are confined to the in-memory service. These scenarios overlap across browsers.
+Use Node 24 and `npm ci`. On a local test machine with all three Playwright engines installed, run `npm run verify` and `npm run test:cross`. The [workflow](../../.github/workflows/verify.yml) records a separate result for each engine on pull requests and pushes to main. [Playwright configuration](../../playwright.config.ts) identifies the shared test files. Full setup and data changes are confined to the in-memory service. These scenarios overlap across browsers.
 
 After promotion, confirm the deployment revision equals the checked-out commit. Keep the default Vercel project URL and run the following commands from the repository root. Set the documented canonical variable for the build and live check when testing an official-domain release.
 
@@ -15,29 +15,15 @@ npm run check:live
 npm run check:routes
 ```
 
-The [live check](../../scripts/check-live.mjs) checks canonical pages, social metadata, HTML listings and subscription targets. The [route check](../../scripts/check-routes.mjs) enumerates a fresh local production build and saved paths from the redirect map. It reads the Vercel alias without credentials and refuses off-site redirects. It prints one result per distinct starting path, so multiple old addresses leading to one PDF are separate paths. It compares each handout with the local build, including publication metadata. Its route inventory has changed since the historical runs. The older checker included signed-out staff checks, which the current release tests exercise locally. Release 8 added three responsive crest assets. Treat any failure as a reason to investigate. Match the deployment revision again before retrying.
+The [live check](../../scripts/check-live.mjs) checks canonical pages, social metadata, HTML listings and subscription targets. The [route check](../../scripts/check-routes.mjs) enumerates a fresh local production build and saved paths from the redirect map. It reads the Vercel alias without credentials and refuses off-site redirects. It prints one result per distinct starting path, so multiple old addresses leading to one PDF are separate paths. It compares each handout with the local build, including publication metadata. The inventory changes with each release. Save the dated output and exact deployed revision together. The earlier route counter is retired. The results below are dated evidence, with current status established by a fresh run.
 
-## Release 7
+## Current checks
 
-```text
-Original event links 62 redirect checks 107
-Rechecked transport errors 0
-Checked 213 routes and assets
-Issues 0 []
-```
-
-## Release 8
-
-```text
-Original event links 62 redirect checks 107
-Rechecked transport errors 0
-Checked 216 routes and assets
-Issues 0 []
-```
+The [release 10 workflow](https://github.com/sparkys-garage-2027/sparkys-place/actions/runs/49579665823) covered Chromium, Firefox and WebKit. On December 15, 2026 the release at [c889ee8](https://github.com/sparkys-garage-2027/sparkys-place/commit/c889ee85e676cc2043be92c7ffc4c1a6e6cbd600) passed the ten-page and 227-path checks on the Vercel site and on the exact Netlify production build. The public Netlify alias was still pinned to a previous release. New tests cover the browser icon and the old starter page, and check the matching branded origin only when explicitly selected. Follow [the domain-change order](../LAUNCH.md#one-coordinated-window) before testing that origin.
 
 ## Browser runs for release 8
 
-The same 40 test names appear in both local Playwright logs. Each entry is shown once. The last two lines give the separate engine totals.
+These local excerpts predate the three automated jobs. The same 40 test names appear in both local Playwright logs. Each entry is shown once. The last two lines give the separate engine totals.
 
 ```text
 [1/40] tests/calendar-ui-navigation.spec.ts:8:1 › Returning from Month keeps the default list upcoming and a chosen date explicit

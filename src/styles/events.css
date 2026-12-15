@@ -163,6 +163,58 @@
 .calendar-page {
   padding-block: 48px 70px;
 }
+/* Reserve the first month or meeting while checking the live schedule. No
+   sample dates or rooms are safe to show before staff changes are known. */
+.loading-label {
+  display: none;
+}
+@media screen and (scripting: enabled) {
+  .loading-label {
+    display: block;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  /* Leave room for the grid even when a link jumps straight to #calendar.
+     The controls, status and schedule links use about 21rem above the fold. */
+  .month-pending::after {
+    content: '';
+    display: block;
+    margin-top: 1rem;
+    block-size: max(34rem, 100svh - 21rem);
+    background:
+      linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / calc(100% / 7) 100%,
+      linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 20%,
+      var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  /* Leave the phone and retry control at the top, even on a direct calendar link. */
+  [data-view='month'] .calendar-recovery {
+    min-block-size: max(12rem, 100svh - 19rem);
+  }
+  .calendar-recovery .actions {
+    margin-top: 1rem;
+  }
+  .detail-pending {
+    min-block-size: 22rem;
+  }
+  .detail-pending .loading-label::after {
+    content: '';
+    display: block;
+    margin-block: 1rem;
+    block-size: 10rem;
+    border-block: 1px solid var(--rule);
+    background:
+      linear-gradient(var(--cream) 0 0) left 20% / 65% 1rem no-repeat,
+      linear-gradient(var(--cream) 0 0) left 50% / 50% 1rem no-repeat,
+      linear-gradient(var(--cream) 0 0) left 80% / 85% 1rem no-repeat;
+  }
+  @container page (max-width: 66em) {
+    .month-pending::after {
+      block-size: max(15rem, 100svh - 21rem);
+    }
+  }
+}
 main:has(> .calendar-page) .intro h1,
 .calendar-page {
   overflow-wrap: anywhere;
@@ -460,6 +512,15 @@ main:has(> .calendar-page) .intro h1,
 }
 .detail .note {
   margin-bottom: 26px;
+}
+.calendar-page .note a[href^='tel:'],
+.detail .note a[href^='tel:'] {
+  display: inline-block;
+  max-width: 100%;
+}
+.detail #event-status .actions {
+  margin-top: 0;
+  grid-template-columns: 1fr;
 }
 .archive .event-list {
   margin-top: 32px;
@@ -774,14 +835,20 @@ main:has(> .calendar-page) .intro h1,
   .meeting-body h3 a:hover {
     color: inherit;
   }
+  /* Keep the dates dark on paper whether or not the printer includes backgrounds. */
   .day-box {
+    background: transparent !important;
+    flex: 0 0 38pt;
     min-height: 0;
     height: auto;
-    width: 38pt;
   }
   .day-box span,
   .day-box b {
     font-size: 12pt;
+    color: #111 !important;
+  }
+  .schedule-note,
+  .schedule-note a {
     color: #111;
   }
 }

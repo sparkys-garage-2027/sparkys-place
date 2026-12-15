@@ -22,7 +22,21 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
     {e?.slug && e.id.startsWith('wp-') ? 'Past event' : 'Sparky’s Place'}
   </div>
   <h1 id="event-title">{e?.title || 'Meeting details'}</h1>
-  <div id="event-status" role="status"></div>
+  <div id="event-status" role="status">
+    {!e && (
+      <div class="detail-pending">
+        <p class="loading-label">Checking meeting details…</p>
+        <p class="note">
+          <a
+            href={source?.date ? '/events/list/?date=' + source.date + '#calendar' : '/events/list/#calendar'}
+          >
+            Read meeting dates and times
+          </a>{' '}
+          or call <a href={site.phoneLink}>{site.phone}</a> to confirm a meeting.
+        </p>
+      </div>
+    )}
+  </div>
   <div id="event-info" hidden={!e}>
     <div class="facts">
       <p>
@@ -84,22 +98,12 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
       </div>
     </div>
   </div>
-  {!e && (
-    <noscript>
-      <p>
-        <a href={source?.date ? '/events/list/?date=' + source.date + '#calendar' : '/events/list/#calendar'}>
-          Read meeting dates and times
-        </a>{' '}
-        or call <a href={site.phoneLink}>{site.phone}</a> to confirm a meeting.
-      </p>
-    </noscript>
-  )}
 </section>
 <script>
   import { validDate, dateLabel, timeLabel } from '../lib/dates';
   import { hasEnded, onDate, occurrence, openNAChild, saturday, publicDescription } from '../lib/schedule';
   import { site, venue } from '../data/site';
-  import { anchor, loadSchedule, problem } from '../scripts/events';
+  import { anchor, loadSchedule, node, problem } from '../scripts/events';
   import { calendarFile, googleEvent } from '../lib/calendar-file';
   const detail = document.querySelector<HTMLElement>('#details')!;
   const params = new URLSearchParams(location.search);
@@ -113,9 +117,12 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
     info.hidden = true;
     title.textContent = message;
     if (validDate(date)) document.querySelector('#detail-type')!.textContent = dateLabel(date);
-    const note = problem('Call us to confirm meeting times at');
-    note.prepend(anchor('/events/list/#calendar', 'See upcoming meetings'), '. ');
-    status.replaceChildren(note);
+    const choices = node('div', 'actions');
+    choices.append(
+      anchor('/events/list/#calendar', 'See upcoming meetings', 'btn'),
+      anchor('/resources/', 'Find other local meetings', 'btn outline'),
+    );
+    status.replaceChildren(problem('Call us to confirm meeting times at'), choices);
   }
   function renderDescription(text: string) {
     // Only the center's own verified number becomes a call link. Keep all other entered text literal.
@@ -185,6 +192,7 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
         );
         document.querySelector<HTMLElement>('#event-calendar')!.hidden = false;
       }
+      status.replaceChildren();
       info.hidden = false;
     } catch {
       unavailable('We couldn’t load this event.');

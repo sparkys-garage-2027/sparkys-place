@@ -73,7 +73,7 @@ const schema = pageGraph(canonical, pageTitle, description);
       Skip to content
     </a>
     {Astro.slots.has('header') ? <slot name="header" /> : <Header />}
-    <main id="content">
+    <main id="content" tabindex="-1">
       <slot />
     </main>
     <Footer />

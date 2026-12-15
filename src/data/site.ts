@@ -24,7 +24,7 @@ export const venue = site.name + ', ' + address;
 export const nav = [
   ['Home', '/'],
   ['About', '/about/'],
-  ['Meetings & events', '/events/month/'],
+  ['Meetings & events', '/events/list/#calendar'],
   ['Resources', '/resources/'],
   ['Contact', '/contact/'],
   ['Looking for a job?', '/jobs/'],

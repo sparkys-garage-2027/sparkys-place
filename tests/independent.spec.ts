@@ -67,6 +67,24 @@ test('A failed interactive refresh keeps the readable server schedule', async ({
   await expect(page.locator('#calendar-content .note')).toContainText('Please call');
   await expect(page.locator('.server-event time').first()).toHaveAttribute('datetime', '2026-12-19');
   await expect(page.locator('#event-search')).toBeDisabled();
+  await expect(page.locator('#print-schedule')).toBeEnabled();
+});
+
+test('A meeting calendar retry recovers from a transient failure without losing the month', async ({
+  page,
+}) => {
+  await page.route('**/api/site/?action=calendar', (route) => route.abort(), { times: 1 });
+  await page.goto('/events/month/?date=2026-12-19#calendar');
+  const fallback = page.locator('.calendar-recovery');
+  await expect(fallback.getByRole('alert')).toContainText('951-324-1032');
+  await expect(fallback.getByRole('link', { name: 'See upcoming dates' })).toHaveAttribute(
+    'href',
+    '/events/list/#calendar',
+  );
+  await fallback.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('#period-name')).toContainText('December 2026');
+  await expect(page.locator('#event-search')).toBeEnabled();
+  await expect(fallback).toHaveCount(0);
 });
 
 test('The first screen links to the next live meeting in Pacific time', async ({ page }) => {

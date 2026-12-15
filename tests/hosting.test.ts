@@ -107,10 +107,11 @@ test('The former home and saved crest links resolve on each host', () => {
   const netlify = readFileSync('netlify.toml', 'utf8');
   for (const route of [
     '/home-2/',
+    '/hello-world/',
     '/wp-content/uploads/2026/05/sparkysplace.png',
     '/wp-content/uploads/2026/05/logo.png',
   ]) {
-    const target = route === '/home-2/' ? '/' : '/images/sparkys-place.png';
+    const target = !route.startsWith('/wp-content/') ? '/' : '/images/sparkys-place.png';
     const redirect = config.redirects.find((r: { source: string }) => r.source === route);
     assert.equal(redirect.destination, target);
     assert.equal(redirect.permanent, true);
@@ -235,4 +236,33 @@ test('Public checks accept only this project’s mirror alias and exact deploy p
     'http://sparkys-place.netlify.app',
   ])
     assert.equal(isMirror(host), false, host);
+});
+
+test('The conventional browser icon contains the same crest as the header', () => {
+  const icon = readFileSync('public/favicon.ico');
+  assert.equal(icon.readUInt16LE(0), 0);
+  assert.equal(icon.readUInt16LE(2), 1);
+  assert.equal(icon.readUInt16LE(4), 1);
+  assert.equal(icon[6], 192);
+  assert.equal(icon[7], 192);
+  assert.equal(icon.readUInt32LE(14), icon.length - 22);
+  assert.deepEqual(icon.subarray(icon.readUInt32LE(18)), readFileSync('public/images/crest.png'));
+});
+
+test('Domain release checks require an explicitly selected official host', async () => {
+  const { isOfficial } = await import('../scripts/check-origin.mjs');
+  const apex = 'https://sparkys-place.com',
+    www = 'https://www.sparkys-place.com';
+  assert.ok(isOfficial(apex, apex));
+  assert.ok(isOfficial(www, www));
+  assert.equal(isOfficial(apex, www), false);
+  assert.equal(isOfficial(apex, primary), false);
+  for (const value of [
+    primary,
+    apex + '.invalid',
+    apex + '/path',
+    'https://other@sparkys-place.com',
+    'http://sparkys-place.com',
+  ])
+    assert.equal(isOfficial(value, value), false);
 });

@@ -506,6 +506,10 @@
 
 # Original homepage and both sets of saved logo links
 [[redirects]]
+  from = "/hello-world/"
+  to = "/"
+  status = 301
+[[redirects]]
   from = "/home-2/"
   to = "/"
   status = 301

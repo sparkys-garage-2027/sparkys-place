@@ -21,7 +21,7 @@ import {
   digest,
   type Keys,
 } from './auth.js';
-import { schedule, keyFor, encode, decode, legacyNAId, type Bucket } from './storage.js';
+import { readSchedule, keyFor, encode, storedSeries, legacyNAId, type Bucket } from './storage.js';
 import { feed } from '../lib/calendar-file.js';
 
 interface Runtime {
@@ -184,7 +184,10 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
   if (!isGet && !sameOrigin(req)) return fail(403, 'Please submit from the same site.');
   if (isGet) {
     if (op === 'calendar' || op === 'feed') {
-      const records = (await schedule(store)).map((x) => x.record).filter((r) => r.published);
+      const { entries, unreadable } = await readSchedule(store);
+      const records = entries.map((x) => x.record).filter((r) => r.published);
+      // Never tell subscribers to clear their calendars if no live data is verifiable.
+      if (unreadable.length && !records.length) return unavailable();
       return op === 'calendar' ? published(records) : calendar(records, req.method);
     }
     if (op === 'flyer') return await readFlyer(params.get('file') || '', store);
@@ -228,7 +231,14 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
   const allowed = identity ? await identity() : keys && (await session(store, keys, req));
   if (!allowed) return blocked();
   if (isGet) {
-    if (op === 'editor') return json({ entries: await schedule(store), noticeConfigured: !!env.sendNotice });
+    if (op === 'editor' || op === 'backup') {
+      const { entries, unreadable } = await readSchedule(store);
+      if (op === 'editor') return json({ entries, unreadable, noticeConfigured: !!env.sendNotice });
+      // Recheck at download time, even if the editor was complete when opened.
+      if (unreadable.length)
+        return fail(409, 'Backup paused. Select Calendar to see which meeting files need repair.');
+      return json({ series: entries.map(({ record }) => record) });
+    }
     if (op === 'inbox' && keys) {
       const ids = (await store.list('messages/'))
         .filter((key) => key.endsWith('.bin'))
@@ -277,16 +287,20 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
       const data = encode(record);
       if (data.byteLength > 250000) return fail(413, 'Too many changes. Start a new series.');
       const key = keyFor(record.id);
+      // A damaged record is for recovery, never a target for an ordinary edit.
+      let previous: Series | null = null;
+      if (revision) {
+        const existing = await store.read(key);
+        if (existing?.revision !== revision) return stale();
+        previous = storedSeries(key, existing.bytes);
+        if (!previous) return fail(409, 'This meeting needs repair. Select Calendar to review the file.');
+      }
       // Check newly public uploads once, even for recurring meetings with many exceptions.
       // Always allow unpublishing a record with a missing file.
       if (record.published) {
         const files = uploadedFlyers(record);
-        if (files.size && revision) {
-          const existing = await store.read(key);
-          if (existing?.revision !== revision) return stale();
-          const previous = decode<Series>(existing.bytes);
-          if (previous.published) for (const name of uploadedFlyers(previous)) files.delete(name);
-        }
+        if (files.size && previous?.published)
+          for (const name of uploadedFlyers(previous)) files.delete(name);
         for (const name of files)
           if (!(await verifiedFlyer(name, store)))
             return fail(400, 'A flyer is missing. Upload it again or remove it before publishing.');
