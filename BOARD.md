@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #5. Never merge this branch. Updated 2026-12-15 13:58 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #7. Never merge this branch. Updated 2026-12-15 14:20 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -12,12 +12,12 @@
 | Mobile layout and information | Design reviewer | ux/visitor from 08df944 | Merged #4 | Verified 320 to 1440 px | Keep original crest |
 | Website and user research | Design, QA, research reviewers | Read only on 08df944 | Reviewed | Findings sent to captain | No production writes |
 | Independent website audit | Claude Code audit lead | Read-only on be2cce2 | [Reported #6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | [Findings](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7737125159) reviewed by captain. | Check existing comments first |
-| Audit corrections | Release captain and scoped reviewers | release/audit-followup from be2cce2 | Claimed | See notes/audit.md | Keep #6 read-only and changes separate |
-| DNS, outbound alerts and partner credit | Nonprofit owner and maintainers | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
+| Audit corrections | Release captain and scoped reviewers | release/audit-followup from be2cce2 | [Merged #7 at 7738ace](https://github.com/sparkys-garage-2027/sparkys-place/pull/7) | 213 live checks passed. See notes/audit.md | Owner confirmation of NA end times and rotation |
+| DNS, outbound alerts and partner credit | Site manager with owner and partner confirmation | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
 
 ## Merge queue
 
-1. Validate and integrate the scoped audit response on be2cce2. Contributors work from the same base. Vercel deployment is disabled for this bookkeeping branch. See notes/audit.md.
+1. Queue clear after #7. Start from current remote main and check issue #6 for new independent audit notes. The audit remains read-only apart from comments in #6. Keep provider operations separate. Do not deploy this bookkeeping branch.
 
 ## Owner decisions
 
