@@ -1,4 +1,6 @@
 .staff {
+  min-width: 0;
+  overflow-wrap: anywhere;
   max-width: 960px;
 }
 .staff h1 {
@@ -45,6 +47,14 @@
   border-bottom: 1px solid var(--rule);
   gap: 24px;
   flex-wrap: wrap;
+}
+#alert-status {
+  margin: -12px 0 28px;
+  font-size: 1rem;
+}
+#records > .actions {
+  justify-content: flex-start;
+  margin-top: 16px;
 }
 #staff-nav button {
   font-weight: 710;

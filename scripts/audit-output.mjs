@@ -5,8 +5,13 @@ import assert from 'node:assert/strict';
 const root = 'dist';
 const site = new URL(process.env.PUBLIC_SITE_URL || 'https://sparkys-place.vercel.app');
 const special = new Set(['/api/site', '/api/site/', '/events/calendar.ics']);
-const original =
-  /https?:\/\/(?:www\.)?sparkys-place\.com\b|webcal:\/\/(?:www\.)?sparkys-place\.com\b|%2f%2fsparkys-place\.com|wp-(?:content|includes|json)\/|wpengine(?:powered)?\.com|elementor(?:-pro)?\//i;
+const original = /(?:https?|webcal):\/\/(?:www\.)?sparkys-place\.com\b|%2f%2f(?:www\.)?sparkys-place\.com/i;
+const dependencies = /wp-(?:content|includes|json|admin)\/|wpengine(?:powered)?\.com|elementor(?:-pro)?\//i;
+const branded = ['sparkys-place.com', 'www.sparkys-place.com'].includes(site.hostname);
+assert.ok(
+  site.protocol === 'https:' && site.href === site.origin + '/' && !site.username && !site.password,
+  'Choose a public HTTPS origin with no path or credentials.',
+);
 const legacy = JSON.parse(readFileSync('src/data/history.json', 'utf8'));
 const read = (file) => readFileSync(file, 'utf8');
 const resolve = (path) => join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '');
@@ -16,6 +21,66 @@ const files = readdirSync(root, { recursive: true, withFileTypes: true })
 const html = files.filter((f) => f.endsWith('.html'));
 const zeffy = 'https://www.zeffy.com/en-US/donation-form/donate-to-change-lives-25212';
 const problems = [];
+// Inspect final HTML. Rendered metadata can differ from component source.
+const pages = new Map();
+const titles = new Set();
+const descriptions = new Set();
+function inspectPage(file, data, base) {
+  if (!data.includes('http-equiv="content-security-policy"'))
+    problems.push('Missing security policy in ' + file);
+  const privatePage = /^\/(?:admin\/|event\/|contact\/sent\/|404(?:\.html|\/))/.test(base.pathname);
+  const noindex = /<meta name="robots" content="[^"]*noindex/.test(data);
+  if (noindex !== privatePage) problems.push('Unexpected indexing policy on ' + file);
+  if (privatePage) return;
+  const canonical = base.pathname === '/events/day/' ? site.origin + '/events/month/' : base.href;
+  if (
+    !data.includes('<link rel="canonical" href="' + canonical + '"') ||
+    !data.includes('<meta property="og:url" content="' + canonical + '"')
+  )
+    problems.push('Canonical or share address in ' + file);
+  const title = data.match(/<title>(.*?)<\/title>/)?.[1];
+  const desc = data.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  if (
+    !title ||
+    !desc ||
+    !data.includes('property="og:title" content="' + title + '"') ||
+    !data.includes('property="og:description" content="' + desc + '"')
+  )
+    problems.push('Page title or description in ' + file);
+  if (!data.includes('property="og:image" content="' + site.origin + '/images/sparkys-place.png"'))
+    problems.push('Missing share image in ' + file);
+  if ((data.match(/<h1\b/g) || []).length !== 1) problems.push('Missing or duplicate heading in ' + file);
+  const graphText = data.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  const graph = JSON.parse(graphText || '{}')['@graph'] || [];
+  const org = graph.find((n) => n['@type'] === 'NGO');
+  const web = graph.find((n) => n['@type'] === 'WebSite');
+  const place = graph.find((n) => n['@type'] === 'Place');
+  const page = graph.find((n) => n['@id'] === canonical + '#webpage');
+  if (
+    !org ||
+    !web ||
+    !place ||
+    !page ||
+    org.url !== site.href ||
+    page.url !== canonical ||
+    web.url !== site.href ||
+    page.isPartOf?.['@id'] !== web['@id'] ||
+    web.publisher?.['@id'] !== org['@id'] ||
+    org.location?.['@id'] !== place['@id'] ||
+    !data.includes('href="tel:' + org.telephone + '"') ||
+    !data.includes(org.address.streetAddress) ||
+    !data.includes('href="mailto:' + org.email + '"') ||
+    place.openingHoursSpecification?.dayOfWeek?.length !== 7 ||
+    !org.sameAs.every((url) => data.includes(url)) ||
+    graph.some((n) => n['@type'] === 'JobPosting')
+  )
+    problems.push('Missing or inconsistent organization metadata in ' + file);
+  if (canonical !== base.href) return;
+  if (titles.has(title) || descriptions.has(desc)) problems.push('Duplicate page metadata in ' + file);
+  pages.set(canonical, file);
+  titles.add(title);
+  descriptions.add(desc);
+}
 let checked = 0;
 function check(link, file, base) {
   if (/^(?:tel|mailto|webcal|data):/.test(link)) return;
@@ -35,11 +100,12 @@ for (const file of files) {
   if (!/\.(?:html|svg|js|css|ics|xml|txt|json)$/.test(file)) continue;
   const data = read(file);
   const base = new URL(relative(root, file).replace(/index\.html$/, ''), site);
-  if (site.hostname !== 'sparkys-place.com' && original.test(data)) problems.push('Legacy host in ' + file);
+  if (dependencies.test(data) || (!branded && original.test(data))) problems.push('Legacy host in ' + file);
   if (/SPARKYS_(?:SECRET|SETUP_HASH)|BLOB_READ_WRITE_TOKEN|RESEND_API_KEY|424[-.]207[-.]7478/.test(data))
     problems.push('Server-only data in ' + file);
   if (file.endsWith('.html')) {
     if (!data.includes('http-equiv="refresh"')) {
+      inspectPage(file, data, base);
       if (!data.includes(zeffy)) problems.push('Missing donation link on ' + file);
       if (!data.includes('href="/jobs/"')) problems.push('Missing jobs page on ' + file);
       if (!data.includes('lang="en"')) problems.push('Missing language on ' + file);
@@ -56,7 +122,12 @@ for (const { slug, flyer } of legacy) {
   check(page, 'event archive', site);
   if (flyer) check(flyer, page, site);
 }
-for (const [, url] of read('dist/sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)) check(url, 'sitemap', site);
+const listed = [...read('dist/sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+for (const url of listed) check(url, 'sitemap', site);
+assert.deepEqual(listed.sort(), [...pages.keys()].sort(), 'Include each canonical page once in the sitemap');
+assert.ok(listed.includes(site.origin + '/events/list/'));
+assert.ok(read('dist/robots.txt').includes('Sitemap: ' + site.origin + '/sitemap.xml'));
+console.log('Checked ' + listed.length + ' canonical pages, sitemap entries and linked structured data.');
 assert.equal(legacy.length, 62);
 assert.equal(problems.length, 0, problems.slice(0, 20).join('\n'));
 console.log(

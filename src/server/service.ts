@@ -32,7 +32,7 @@ const stale = () =>
     'Someone else saved this meeting. Reload the calendar and review their changes before saving again.',
   );
 const bad = () => fail(400, 'Please check the details and try again.');
-const unavailable = () =>
+export const unavailable = () =>
   fail(503, 'This service is temporarily unavailable. Please try again or call Sparky’s Place.');
 
 const limits = new Map<string, { count: number; until: number }>();
@@ -108,17 +108,24 @@ async function readFlyer(file: string, store: Bucket) {
     },
   });
 }
+const retentionDays = 30;
+const messageId = /^\d{13}-[a-f0-9-]{36}$/;
 const msgKey = (id: string) => 'messages/' + id + '.bin';
+// Blob may delete after the UTC day boundary. Stop serving messages at their exact lifetime.
+function currentMessage(id: string) {
+  return Number(id.slice(0, 13)) > Date.now() - retentionDays * 86_400_000;
+}
 async function contact(input: Record<string, unknown>, env: Runtime) {
   if (!env.keys) return unavailable();
   if (input.company) return json({ ok: true });
   const { company, ...values } = input;
   const details = messageSchema.safeParse(values);
   if (!details.success) return bad();
-  const id = String(Date.now()) + '-' + randomUUID();
-  const data: Message = { ...details.data, id, created: new Date().toISOString() };
+  const created = new Date();
+  const id = created.getTime() + '-' + randomUUID();
+  const data: Message = { ...details.data, id, created: created.toISOString() };
   const key = msgKey(id);
-  if (!(await env.store.write(key, encrypt(env.keys, key, data), null, 30))) return unavailable();
+  if (!(await env.store.write(key, encrypt(env.keys, key, data), null, retentionDays))) return unavailable();
   // An optional notification contains no personal details. The encrypted inbox is authoritative.
   try {
     await env.sendNotice?.();
@@ -182,17 +189,20 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
   const allowed = identity ? await identity() : keys && (await session(store, keys, req));
   if (!allowed) return blocked();
   if (isGet) {
-    if (op === 'editor') return json({ entries: await schedule(store) });
+    if (op === 'editor') return json({ entries: await schedule(store), noticeConfigured: !!env.sendNotice });
     if (op === 'inbox' && keys) {
       const ids = (await store.list('messages/'))
+        .filter((key) => key.endsWith('.bin'))
+        .map((key) => key.slice('messages/'.length, -4))
+        .filter((id) => messageId.test(id) && currentMessage(id))
         .sort()
-        .reverse()
-        .map((key) => key.slice('messages/'.length, -4));
+        .reverse();
       return json({ ids });
     }
     if (op === 'message' && keys) {
       const id = params.get('id') || '';
-      if (!/^\d{13}-[a-f0-9-]{36}$/.test(id)) return bad();
+      if (!messageId.test(id)) return bad();
+      if (!currentMessage(id)) return fail(404, 'Message not found.');
       const data = await store.read(msgKey(id));
       return data ? json(decrypt<Message>(keys, msgKey(id), data.bytes)) : fail(404, 'Message not found.');
     }
@@ -214,7 +224,7 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
     if (!body) return bad();
     if (op === 'delete-message' && keys) {
       const id = body.id;
-      if (typeof id !== 'string' || !/^\d{13}-[a-f0-9-]{36}$/.test(id)) return bad();
+      if (typeof id !== 'string' || !messageId.test(id)) return bad();
       await store.remove(msgKey(id));
       return json({ ok: true });
     }
@@ -233,8 +243,8 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
 export async function service(req: Request, env: Runtime) {
   try {
     return await handle(req, env);
-  } catch (error) {
-    console.error('Site service failed', error instanceof Error ? error.name : 'Error');
+  } catch {
+    console.error('Site service failed.');
     return unavailable();
   }
 }

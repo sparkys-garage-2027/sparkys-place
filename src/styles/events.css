@@ -47,6 +47,16 @@
 .meeting-body h3 a {
   text-decoration: none;
 }
+.meeting-action {
+  display: none;
+}
+.meeting.past .day-box {
+  background: #f2f0ec;
+}
+.meeting.past .meeting-time,
+.meeting.past .day-box {
+  color: var(--muted);
+}
 .meeting-time {
   color: var(--orange);
   font-size: 0.92rem;
@@ -90,17 +100,38 @@
 @media (max-width: 760px) {
   .meeting {
     display: grid;
-    grid-template-columns: 64px 1fr;
+    grid-template-columns: clamp(64px, 4rem, 90px) minmax(0, 1fr);
     align-items: start;
     gap: 10px 16px;
   }
   .day-box {
-    width: 64px;
-    height: 72px;
+    width: 100%;
+    height: auto;
+    min-height: 72px;
+    padding: 8px 2px;
     border-radius: 10px;
   }
   .day-box b {
-    font-size: 1.85rem;
+    font-size: min(1.85rem, 56px);
+  }
+  .day-box span {
+    font-size: min(0.82rem, 20px);
+  }
+  .meeting-action {
+    display: block;
+    font: 700 0.94rem/1.45 var(--body);
+    color: var(--orange);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    margin-block: 8px;
+  }
+  .meeting-body h3 a {
+    display: block;
+  }
+  .meeting-action > span {
+    display: inline-block;
+    padding-inline-start: 5px;
+    text-decoration: none;
   }
   .meeting-arrow {
     display: none;
@@ -112,12 +143,22 @@
   .flyer-link {
     grid-column: 2;
     justify-self: start;
-    padding-block: 6px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: normal;
     font-size: 0.92rem;
   }
 }
 .calendar-page {
   padding-block: 48px 70px;
+}
+main:has(> .calendar-page) .intro h1,
+.calendar-page {
+  overflow-wrap: anywhere;
+}
+#next-meeting {
+  max-width: calc(100% - 2rem);
 }
 .tools,
 .period,
@@ -138,6 +179,11 @@
 .tools {
   border-bottom: 1px solid var(--rule);
   padding-bottom: 28px;
+}
+.tools,
+.cal-bottom,
+.view-switch {
+  flex-wrap: wrap;
 }
 .period {
   margin-block: 28px;
@@ -161,7 +207,7 @@
   margin-top: 0;
   min-height: 44px;
   padding-block: 8px;
-  max-width: 163px;
+  max-width: 10.5rem;
 }
 .icon-btn {
   width: 44px;
@@ -252,8 +298,8 @@
 .day-link {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
   font-size: 0.99rem;
   font-weight: 620;
   text-decoration: none;
@@ -286,12 +332,23 @@
   font-size: 0.84rem;
   margin-bottom: 3px;
 }
+.grid-link.past {
+  background: #f2f0ec;
+  border-color: #857e75;
+  color: var(--text);
+}
+.grid-link.past span {
+  color: var(--muted);
+}
 .grid-link:hover {
   color: #822608;
   background: #ffdcba;
 }
 .month :focus-visible {
-  outline-offset: 0;
+  outline-offset: -3px;
+}
+.current .day-link:focus-visible {
+  outline-color: white;
 }
 .mobile-list {
   display: none;
@@ -331,6 +388,19 @@
   padding: 16px 20px;
   background: var(--light);
   border-radius: 10px;
+  max-width: 38ch;
+}
+.calendar-privacy,
+.detail .calendar-privacy {
+  font-size: 1rem;
+  color: var(--muted);
+}
+#event-calendar {
+  border-top: 1px solid var(--rule);
+  padding-block-start: 18px;
+}
+.visit-actions:not(:has(a:not([hidden]))) {
+  display: none;
 }
 .detail {
   max-width: 860px;
@@ -443,7 +513,7 @@
     border-radius: 9px;
   }
   .weekday {
-    font-size: 0.79rem;
+    font-size: min(0.79rem, 4.5vw);
     padding-block: 8px;
   }
   .grid-link {
@@ -459,15 +529,20 @@
   .date-cell.has-events {
     background: #fbecd9;
   }
+  .date-cell.past {
+    background: #f2f0ec;
+  }
   .has-events:after {
     content: '';
     position: absolute;
     bottom: 4px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--orange);
-    width: 5px;
-    height: 5px;
+    color: var(--orange);
+    border: 2px solid currentColor;
+    background: currentColor;
+    width: 3px;
+    height: 3px;
     border-radius: 50%;
     pointer-events: none;
   }
@@ -475,10 +550,13 @@
     height: 100%;
     width: 100%;
     border-radius: 0;
-    font-size: 0.93rem;
+    font-size: min(0.93rem, 6.5vw);
   }
   .current.has-events:after {
-    background: white;
+    color: white;
+  }
+  .has-events.past:after {
+    background: transparent;
   }
   .period {
     gap: 14px 6px;
@@ -492,15 +570,15 @@
     font-size: 0.88rem;
   }
   .jump {
-    max-width: calc(100% - 173px);
-    flex: 1;
+    max-width: 100%;
+    flex: 1 1 9rem;
   }
   .jump input[type='date'] {
     padding-inline: 4px;
     min-width: 0;
     width: 100%;
     font-size: 0.9rem;
-    max-width: 160px;
+    max-width: 10.5rem;
     margin-left: auto;
   }
   .cal-bottom {
@@ -512,18 +590,52 @@
     font-size: 0.94rem;
     gap: 7px;
   }
+  .detail {
+    padding-block: 14px 42px;
+  }
+  .detail .back,
+  .detail .eyebrow {
+    margin-bottom: 10px;
+  }
+  .detail h1 {
+    font-size: clamp(1.75rem, 7vw, 2rem);
+    margin-bottom: 16px;
+  }
+  .detail .facts {
+    padding-block: 16px;
+    gap: 8px;
+  }
   .detail .actions {
     display: grid;
     justify-content: stretch;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.7rem), 1fr));
+    gap: 10px;
   }
-  .detail .btn {
+  .detail .actions .btn {
     justify-content: center;
+    padding-inline: 10px;
+  }
+  .detail .actions .arrow {
+    justify-content: flex-start;
+  }
+  .detail .description {
+    margin-block: 20px;
+  }
+}
+@media (forced-colors: active) {
+  .has-events:after {
+    border-color: LinkText;
+  }
+  .current .day-link,
+  .view-switch a[aria-current] {
+    text-decoration: underline double;
   }
 }
 @media (max-width: 360px) {
   .jump {
     max-width: 100%;
     flex-basis: 100%;
+    flex-wrap: wrap;
   }
   .jump span {
     display: block;
@@ -564,6 +676,7 @@
   .cal-bottom,
   .month,
   .meeting-arrow,
+  .meeting-action,
   .flyer-link,
   .skip,
   .intro,
@@ -620,5 +733,39 @@
   .day-box b {
     font-size: 12pt;
     color: #111;
+  }
+}
+
+.server-list {
+  max-width: 52rem;
+  overflow-wrap: anywhere;
+}
+.server-list h2 {
+  font-size: clamp(1.6rem, 2.7vw, 2.2rem);
+  margin-bottom: 1.5rem;
+}
+.server-event {
+  border-top: 1px solid var(--rule);
+  padding: 1.3rem 0;
+  break-inside: avoid;
+}
+.server-event h3 {
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+}
+.server-event p {
+  margin-top: 0.55rem;
+}
+.server-event a {
+  font-weight: 700;
+  color: var(--orange);
+  display: inline-block;
+  padding-block: 0.5rem;
+}
+@media (scripting: none) {
+  .calendar-page .period,
+  .calendar-page .tools,
+  #print-schedule,
+  .calendar-page #next-meeting {
+    display: none;
   }
 }

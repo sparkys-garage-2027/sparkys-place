@@ -13,6 +13,9 @@ import {
   BriefcaseBusiness,
   BookOpen,
   MapPin,
+  ArrowDown,
+  ArrowUpRight,
+  Clock3,
 } from '@lucide/astro';
 import { site } from '../data/site';
 import '../styles/home.css';
@@ -37,13 +40,35 @@ import '../styles/events.css';
         <a class="btn" href="/contact/">
           Get help today <ArrowRight size="20" aria-hidden="true" />
         </a>
-        <a class="btn outline" href="/events/month/">
+        <a class="btn outline" href="/events/list/#calendar">
           <CalendarDays size="19" aria-hidden="true" /> Find a meeting
+        </a>
+      </div>
+      <div class="soonest">
+        <a href="/events/list/#calendar" id="next-date">
+          See upcoming dates and times
         </a>
       </div>
     </div>
     <Crest priority />
   </section>
+  <div class="visit-bar">
+    <div class="wrap">
+      <a href={site.maps}>
+        <MapPin size="19" aria-hidden="true" />
+        <span>
+          {site.street}, <span class="city">{site.city}</span>
+        </span>
+        <ArrowUpRight size="17" aria-hidden="true" />
+      </a>
+      <span>
+        <Clock3 size="18" aria-hidden="true" /> Open daily {site.hours}
+      </span>
+      <a href="#first-visit">
+        First visit? <ArrowDown size="17" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
   <section class="support">
     <div class="wrap">
       <div>
@@ -110,14 +135,6 @@ import '../styles/events.css';
       </p>
     </div>
   </section>
-  <div class="visit-bar">
-    <div class="wrap">
-      <a href={site.maps}>
-        <MapPin size="20" aria-hidden="true" /> {site.street}, {site.city}
-      </a>
-      <span>Open every day from 10 AM to 10 PM</span>
-    </div>
-  </div>
   <section class="wrap section pathways">
     <div>
       <BookOpen aria-hidden="true" size="34" />
@@ -149,9 +166,15 @@ import '../styles/events.css';
 </Site>
 <script>
   import { loadSchedule, eventList, problem } from '../scripts/events';
-  import { expand, hasEnded } from '../lib/schedule';
-  import { today, addDays } from '../lib/dates';
+  import { eventPath, expand, hasEnded } from '../lib/schedule';
+  import { today, addDays, dateLabel, clockLabel } from '../lib/dates';
   const box = document.querySelector<HTMLElement>('#upcoming')!;
+  const next = document.querySelector<HTMLAnchorElement>('#next-date')!;
+  function resetNext() {
+    next.href = '/events/list/#calendar';
+    next.textContent = 'See upcoming dates and times';
+    next.removeAttribute('aria-label');
+  }
   const refresh = async () => {
     const day = today();
     try {
@@ -164,6 +187,14 @@ import '../styles/events.css';
           return true;
         })
         .slice(0, 3);
+      const first = entries[0];
+      if (first) {
+        const day = dateLabel(first.date, { weekday: 'short', month: 'short', day: 'numeric' });
+        const label = first.title.toLowerCase().includes('meeting') ? 'Next meeting' : 'Up next';
+        next.textContent = label + ' · ' + day + ' at ' + clockLabel(first.startTime);
+        next.setAttribute('aria-label', next.textContent + ' Pacific, ' + first.title);
+        next.href = eventPath(first);
+      } else resetNext();
       box.replaceChildren(
         eventList(
           entries,
@@ -172,6 +203,7 @@ import '../styles/events.css';
         ),
       );
     } catch {
+      resetNext();
       box.replaceChildren(problem());
     }
   };

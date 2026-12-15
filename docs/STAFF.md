@@ -32,12 +32,16 @@ This example shows the same meeting on Mondays and Tuesdays with a final date. T
 
 When the site reports that someone else saved the meeting, return to **Calendar** and read the current version before reapplying your change. Review the printed schedule or use **Add to calendar** to subscribe. Subscriptions refresh on the calendar provider’s own schedule. A downloaded file is a snapshot.
 
+## Save your calendar
+
+On **Calendar**, choose **Download calendar data** after a schedule change. Save the dated JSON file in the nonprofit’s private storage. It includes hidden events, recurring times, exceptions, cancellations and flyer links. Messages and passwords are excluded. Keep original flyer files separately. A maintainer can use this data to rebuild your calendar if needed. The public calendar download is for visitors who want a copy of the dates.
+
 ## Read and answer messages
 
 Open **Inbox** and select a timestamp. **Reply by email** starts a message in your email app. Review the address before sending. Delete completed inquiries as appropriate. Messages expire from the web inbox after 30 days. Deleting a web message leaves any separate email correspondence in your mail account.
 
-Check the inbox regularly. The website stores messages here. Email alerts are a separate option that needs a verified sending service. The inbox is unsuitable for emergencies, medical records or job applications.
+Check **Inbox** regularly, including when the banner says **Email alerts are off**. **Email alerts are configured** means the sender settings are present. Confirm actual delivery separately. An alert only directs you to sign in. It contains no visitor information. The inbox is unsuitable for emergencies, medical records or job applications.
 
 ## Donations and jobs
 
-**Donate** goes directly to the Sparky’s Place form on Zeffy. The [donation page](https://sparkys-place.vercel.app/donations/) explains the optional contribution to Zeffy. Direct job seekers to [Looking for a job?](https://sparkys-place.vercel.app/jobs/). Applications stay closed until Arena supplies its referral link.
+**Donate** goes directly to the Sparky’s Place form on Zeffy. The [donation page](https://sparkys-place.vercel.app/donations/) explains the optional contribution to Zeffy. Direct job seekers to [Looking for a job?](https://sparkys-place.vercel.app/jobs/). Until Arena supplies its own referral link, ask applicants to call the Inland Empire office at [909-342-1244](tel:+19093421244) for instructions before applying. Only use the general application with Arena’s guidance. Staff should never handle applicant documents or request personal recovery information.

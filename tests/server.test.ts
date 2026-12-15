@@ -272,3 +272,24 @@ test('preview serves public dates and blocks mutations and private reads', async
   for (const action of ['save', 'contact', 'setup', 'upload'])
     assert.equal(preview(action, 'POST').status, 403);
 });
+
+test('a message stops being visible at 30 days even while provider deletion is pending', async (t) => {
+  const { get, post, setup, store } = harness();
+  const now = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now });
+  const form = { name: 'Visitor', email: 'example@example.org', message: 'Directions' };
+  assert.equal((await post('contact', form)).status, 201);
+  t.mock.timers.setTime(now + 30 * 86_400_000 - 1);
+  const cookie = await setup();
+  const inbox = async () => (await (await get('inbox', cookie)).json()).ids as string[];
+  const [id] = await inbox();
+  assert.ok(id);
+  const read = () => get('message&id=' + id, cookie);
+  assert.equal((await read()).status, 200);
+  t.mock.timers.tick(1);
+  assert.deepEqual(await inbox(), []);
+  assert.equal((await read()).status, 404);
+  assert.equal(store.files.has('messages/' + id + '.bin'), true);
+  assert.equal((await post('delete-message', { id }, cookie)).status, 200);
+  assert.deepEqual(await store.list('messages/'), []);
+});

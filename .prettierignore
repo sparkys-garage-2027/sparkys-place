@@ -6,3 +6,4 @@ test-results
 playwright-report
 package-lock.json
 src/data/history.json
+generated/

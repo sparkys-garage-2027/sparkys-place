@@ -1,45 +1,67 @@
 ---
 import Site from '../layouts/Site.astro';
 import Stars from '../components/Stars.astro';
-import { BriefcaseBusiness, ArrowUpRight, ArrowRight } from '@lucide/astro';
-const raw = import.meta.env.PUBLIC_ARENA_REFERRAL_URL?.trim();
-// Only deploy a partner-confirmed HTTPS referral address. Never send applicants to an untracked job board.
-const referral = raw ? new URL(raw) : null;
-if (referral && (referral.protocol !== 'https:' || referral.username || referral.password))
-  throw Error('Provide the official HTTPS Arena referral URL.');
+import { Phone, ArrowUpRight, ArrowRight, ChevronDown } from '@lucide/astro';
+import { arena, partnerReferral } from '../lib/arena';
+const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
 ---
 
 <Site
-  title="Looking for a job?"
-  description="Learn about the Sparky’s Place referral partnership with Arena Staffing and how each hour worked supports recovery in Riverside."
+  title="Looking for a job? Work through Arena Staffing"
+  description="Find work through Arena Staffing in the Inland Empire. Learn how to record a Sparky’s Place referral and what each hour worked means for the nonprofit."
 >
   <section class="wrap jobs section two-col">
     <div class="prose">
       <div class="eyebrow">
-        <Stars />
-        Arena Staffing
+        <Stars /> Arena Staffing
       </div>
       <h1>Looking for a job?</h1>
       <p>
-        We’re partnering with Arena Staffing to help people in our community find work. Arena connects job
-        seekers with employers in construction, skilled trades, engineering and manufacturing.
+        Arena Staffing helps people find work in construction, manufacturing and the skilled trades. You’ll
+        apply directly with Arena.
       </p>
       {referral ? (
-        <div class="actions">
-          <a href={referral.href} class="btn" rel="noreferrer">
-            Get started with Arena <ArrowUpRight size="19" aria-hidden="true" />
+        <div class="partner-route">
+          <h2>Get started with Arena</h2>
+          <p>
+            This link tells Arena that Sparky’s Place referred you. Arena handles your application and will
+            contact you about next steps.
+          </p>
+          <a href={referral} class="btn" rel="noreferrer">
+            Apply through Arena <ArrowUpRight size="19" aria-hidden="true" />
           </a>
         </div>
       ) : (
         <div class="soon">
-          <BriefcaseBusiness size="27" aria-hidden="true" />
-          <div>
-            <h2>Job referrals coming soon</h2>
+          <h2>How to get a referral</h2>
+          <p>
+            Our dedicated referral link is coming soon. For now, call Arena’s Inland Empire office before
+            applying and ask how to record your referral.
+          </p>
+          <blockquote>
+            “Sparky’s Place referred me. What should I enter on the application so you can give them credit?”
+          </blockquote>
+          <a class="btn" href={arena.phoneLink}>
+            <Phone size="18" aria-hidden="true" /> Call Arena at {arena.phone}
+          </a>
+          <p class="branch">
+            <a href={arena.locations} rel="noreferrer">
+              Inland Empire office
+            </a>{' '}
+            · Monday–Friday, 8 AM–5 PM Pacific
+          </p>
+          <details>
+            <summary>
+              Already have instructions from Arena? <ChevronDown size="21" aria-hidden="true" />
+            </summary>
             <p>
-              Once Arena opens referrals, you’ll be able to get started here. Please wait for the referral
-              link before sending any application details.
+              Use the referral details Arena gave you. The general application doesn’t automatically credit
+              Sparky’s Place.
             </p>
-          </div>
+            <a href={arena.registration} class="arrow" rel="noreferrer">
+              Open Arena’s application <ArrowUpRight size="18" aria-hidden="true" />
+            </a>
+          </details>
         </div>
       )}
     </div>
@@ -50,10 +72,17 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
         <span>$1</span> for every hour worked
       </h2>
       <p>
-        When someone is referred through Sparky’s Place, gets hired and works through Arena Staffing, Arena
-        will donate $1 to Sparky’s Place for each hour that person works.
+        When Arena hires someone referred through Sparky’s Place, Arena gives our nonprofit $1 for each hour
+        that person works through the agency.
       </p>
       <p>For example, 20 hours worked means a $20 donation from Arena to support our recovery community.</p>
+      <div class="privacy">
+        <h3>Your information</h3>
+        <p>
+          Sparky’s Place doesn’t collect job applications. Share employment documents only through Arena’s
+          secure application. Please leave private health information out of your referral.
+        </p>
+      </div>
     </aside>
   </section>
   <div class="connect">
@@ -67,38 +96,94 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
 </Site>
 <style>
   .jobs {
-    padding-block: clamp(56px, 8vw, 135px);
+    padding-block: clamp(48px, 5.7vw, 105px);
+    align-items: start;
+    overflow-wrap: anywhere;
   }
-  .soon {
-    display: flex;
-    align-items: flex-start;
-    gap: 19px;
-    margin-top: 32px;
-    padding-top: 28px;
+  .jobs > * {
+    min-width: 0;
+  }
+  .jobs h1 {
+    font-size: clamp(2.5rem, 4.7vw, 4.8rem);
+  }
+  .prose p {
+    font-size: clamp(1rem, 1.26vw, 1.17rem);
+  }
+  .soon,
+  .partner-route {
+    margin-top: 30px;
+    padding-top: 27px;
     border-top: 1px solid var(--rule);
   }
-  .soon svg {
+  .prose h2 {
+    font-size: clamp(1.65rem, 2.1vw, 2.25rem);
+  }
+  .prose h2 + p,
+  details p {
+    margin-top: 12px;
+  }
+  blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 18px;
+    font-size: 1.08rem;
+    font-weight: 640;
+    line-height: 1.5;
+    margin: 21px 0 23px;
+    color: var(--ink);
+  }
+  .prose .btn {
+    max-width: 100%;
+    text-align: center;
+  }
+  .partner-route p {
+    margin-bottom: 22px;
+  }
+  .prose .branch {
+    font-size: 0.98rem;
+    margin: 14px 0 22px;
+  }
+  .branch a {
     color: var(--orange);
+    font-weight: 700;
   }
-  .soon h2 {
-    font-size: 1.52rem;
-    letter-spacing: -0.025em;
+  details {
+    padding-block: 9px;
+    border-block: 1px solid var(--rule);
   }
-  .soon p {
-    font-size: 1.05rem;
-    margin-top: 10px;
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    list-style: none;
+    cursor: pointer;
+    font-weight: 780;
+    min-height: 45px;
+    color: var(--ink);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] svg {
+    transform: rotate(180deg);
+  }
+  details .arrow {
+    margin-top: 0.65rem;
+  }
+  details[open] a svg {
+    transform: none;
   }
   aside {
     background: var(--black);
-    padding: clamp(26px, 4.3vw, 68px);
+    padding: clamp(30px, 4vw, 65px);
     border-radius: var(--radius);
     color: var(--paper);
   }
   aside h2 {
     color: var(--paper);
-    font-size: clamp(2rem, 2.7vw, 2.8rem);
-    margin-bottom: 28px;
-    letter-spacing: -0.04em;
+    font-size: clamp(1.85rem, 2.7vw, 2.8rem);
+    margin-bottom: 25px;
+    letter-spacing: -0.015em;
   }
   aside :global(.crest-stars) {
     color: var(--gold);
@@ -106,7 +191,7 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
   .paid-by {
     margin-top: 22px;
     font-weight: 750;
-    font-size: 0.86rem;
+    font-size: 0.9rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
@@ -115,10 +200,41 @@ if (referral && (referral.protocol !== 'https:' || referral.username || referral
     color: var(--gold);
     font-weight: 860;
     font-size: clamp(4.75rem, 8.4vw, 8.8rem);
-    letter-spacing: -0.075em;
+    letter-spacing: -0.045em;
     margin-block: 7px;
   }
   aside p {
     font-size: 1.1rem;
+  }
+  .privacy {
+    border-top: 1px solid #fff5;
+    margin-top: 29px;
+    padding-top: 26px;
+  }
+  .privacy h3 {
+    color: var(--cream);
+    font-size: 1.34rem;
+  }
+  .privacy p {
+    color: #e7e4dc;
+    font-size: 1rem;
+    margin-top: 10px;
+  }
+  @media (max-width: 760px) {
+    .jobs {
+      padding-block: 35px 50px;
+    }
+    .prose .btn {
+      font-size: 0.96rem;
+      padding-inline: 14px;
+    }
+    .soon {
+      padding-top: 22px;
+      margin-top: 24px;
+    }
+    blockquote {
+      font-size: 1rem;
+      padding-left: 14px;
+    }
   }
 </style>

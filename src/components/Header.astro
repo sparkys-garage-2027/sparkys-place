@@ -61,5 +61,8 @@ const active = (href: string) =>
     if (e instanceof FocusEvent && e.relatedTarget instanceof Node && !header.contains(e.relatedTarget))
       setOpen(false);
   });
-  matchMedia('(min-width: 1101px)').addEventListener('change', () => setOpen(false));
+  // Font-size changes can switch the navigation layout without a viewport resize.
+  new ResizeObserver(() => {
+    if (!toggle.getClientRects().length) setOpen(false);
+  }).observe(toggle);
 </script>

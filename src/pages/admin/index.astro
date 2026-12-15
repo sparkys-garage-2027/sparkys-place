@@ -65,6 +65,7 @@ import '../../styles/admin.css';
       <button id="show-inbox">Inbox</button>
       <button id="show-password">Change password</button>
     </nav>
+    <p class="note" id="alert-status" hidden></p>
     <div id="records" hidden>
       <div class="section-head">
         <h2>Meetings &amp; events</h2>
@@ -75,9 +76,19 @@ import '../../styles/admin.css';
       </div>
       <p>Set up one meeting, choose its weekdays and upload a flyer once. Times are local to Riverside.</p>
       <div id="record-list"></div>
-      <a href="/events/month/" class="arrow" target="_blank" rel="noopener">
-        Open public calendar <ArrowUpRight size="18" aria-hidden="true" />
-      </a>
+      <div class="actions">
+        <a href="/events/month/" class="arrow" target="_blank" rel="noopener">
+          Open public calendar <ArrowUpRight size="18" aria-hidden="true" />
+        </a>
+        <button type="button" class="btn small outline" id="export-calendar">
+          Download calendar data
+        </button>
+      </div>
+      <p class="small-copy">
+        The private data file includes recurring dates, edits, cancellations, hidden events and links to
+        flyers. Keep it safe and save copies of the flyer files separately. It excludes messages and
+        passwords.
+      </p>
     </div>
     <section id="dates" hidden>
       <button class="staff-back arrow">

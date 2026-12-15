@@ -3,7 +3,7 @@ import { Plus, ArrowRight } from '@lucide/astro';
 import { site } from '../data/site';
 ---
 
-<section class="wrap first-visit" aria-labelledby="visit-title" id="first-visit">
+<section class="wrap first-visit" aria-labelledby="visit-title" id="first-visit" tabindex="-1">
   <div>
     <div class="eyebrow">Your first visit</div>
     <h2 id="visit-title">Before you come by</h2>
@@ -18,8 +18,9 @@ import { site } from '../data/site';
         <Plus size="21" aria-hidden="true" />
       </summary>
       <p>
-        Choose a date on the <a href="/events/month/">meeting calendar</a>, then select a meeting to see its
-        time, location and flyer. All times are local to Riverside. For help choosing a group, call{' '}
+        Check the <a href="/events/list/#calendar">next meetings</a> or choose a date on the{' '}
+        <a href="/events/month/">meeting calendar</a>. Select a meeting for its time, location and flyer. All
+        times are local to Riverside. For help choosing a group, call{' '}
         <a href={site.phoneLink}>{site.phone}</a>.
       </p>
     </details>
@@ -88,7 +89,7 @@ import { site } from '../data/site';
     max-width: 66ch;
     font-size: 1.045rem;
   }
-  @media (max-width: 760px) {
+  @container page (max-width: 47.5em) {
     .first-visit {
       display: block;
     }

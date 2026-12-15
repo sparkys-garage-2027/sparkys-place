@@ -31,9 +31,13 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
 ---
 
 <Site
-  title="Meetings & events"
-  description="See the calendar of recovery meetings and community events at Sparky’s Place in Riverside. Find dates, times, directions and meeting flyers."
-  canonical="/events/month/"
+  title={view === 'list' ? 'Upcoming recovery meetings in Riverside' : 'Meeting and event calendar'}
+  description={
+    view === 'list'
+      ? 'Read the next 30 days of recovery meetings at Sparky’s Place in Riverside, California. Get Pacific times, directions and flyers.'
+      : 'See the calendar of recovery meetings and community events at Sparky’s Place in Riverside. Find dates, times, directions and meeting flyers.'
+  }
+  canonical={view === 'list' ? '/events/list/' : '/events/month/'}
 >
   <Intro
     kicker="Sparky’s Place"
@@ -41,11 +45,16 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
     description="Find a meeting or community gathering in Riverside. All times are Pacific."
   />
   <section class="wrap calendar-page" id="calendar" data-view={view} aria-label="Events calendar">
+    {view === 'month' && (
+      <a class="skip" id="next-meeting" hidden>
+        Next event
+      </a>
+    )}
     <div class="tools">
       <label class="search">
         <Search size={19} aria-hidden="true" />
         <span class="sr-only">Search events shown</span>
-        <input type="search" id="event-search" placeholder="Search events" maxlength="80" />
+        <input type="search" id="event-search" placeholder="Search this view" maxlength="80" />
       </label>
       <nav aria-label="Calendar view" class="view-switch">
         {views.map(({ key, label, icon: Icon }) => (
@@ -78,16 +87,14 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
     </div>
     <p id="search-summary" role="status" class="sr-only"></p>
     <div id="calendar-content">
-      <p class="note">
-        For meeting times or schedule changes, call <a href={site.phoneLink}>{site.phone}</a>.
-      </p>
-      <noscript>
-        <p>
-          Enable JavaScript for the interactive calendar. You can also{' '}
-          <a href={download}>download the calendar</a> or read the{' '}
-          <a href="/flyers/saturday.pdf">Saturday meeting flyer</a>.
+      {view === 'list' ? (
+        <template id="live-dates"></template>
+      ) : (
+        <p class="note">
+          <a href="/events/list/#calendar">Read upcoming dates and times</a> or call{' '}
+          <a href={site.phoneLink}>{site.phone}</a> for schedule changes.
         </p>
-      </noscript>
+      )}
     </div>
     <div class="cal-bottom">
       <details class="subscribe">
@@ -96,21 +103,33 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
           Add to calendar
         </summary>
         <div>
-          <a href={download} download="sparkys-place.ics">
+          <p id="calendar-privacy" class="calendar-privacy">
+            Choose a private calendar if you want to keep meeting names and locations off shared calendars.
+          </p>
+          <a href={download} download="sparkys-place.ics" aria-describedby="calendar-privacy">
             Download calendar (.ics)
           </a>
           {mode !== 'static' && (
             <>
-              <a class="subscribe-apple" href={feedUrl}>
+              <a class="subscribe-apple" href={feedUrl} aria-describedby="calendar-privacy">
                 Subscribe in Apple Calendar
               </a>
               <a
                 class="subscribe-google"
+                aria-describedby="calendar-privacy"
                 href={'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(feedUrl)}
               >
                 Subscribe in Google Calendar
               </a>
-              <a class="subscribe-outlook" href="https://outlook.live.com/calendar/0/addfromweb">
+              <a
+                class="subscribe-outlook"
+                href={
+                  'https://outlook.live.com/owa/?path=/calendar/action/compose&rru=addsubscription&url=' +
+                  encodeURIComponent(feedUrl) +
+                  '&name=Sparky%27s%20Place'
+                }
+                aria-describedby="calendar-privacy"
+              >
                 Subscribe in Outlook
               </a>
             </>

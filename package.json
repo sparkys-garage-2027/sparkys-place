@@ -8,12 +8,13 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/audit-output.mjs",
+    "build": "astro build && node scripts/audit-output.mjs && node scripts/pack-schedule.mjs",
     "preview": "node --import tsx scripts/preview.ts",
     "check": "astro check",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:browser": "playwright test",
     "verify": "npm run check && npm test && npm run build && npm run test:browser",
+    "check:live": "node --use-env-proxy scripts/check-live.mjs",
     "premerge": "node scripts/premerge.mjs"
   },
   "dependencies": {

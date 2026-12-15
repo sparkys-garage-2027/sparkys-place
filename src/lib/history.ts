@@ -1,5 +1,5 @@
-import history from '../data/history.json';
-import { expand, sortEvents, type Occurrence, type Series, saturday } from './schedule';
+import history from '../data/history.json' with { type: 'json' };
+import { expand, sortEvents, type Occurrence, type Series, saturday } from './schedule.js';
 
 export const legacy: Occurrence[] = history;
 const past = legacy.filter((event) => event.id !== saturday.id);

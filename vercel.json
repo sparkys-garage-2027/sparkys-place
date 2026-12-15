@@ -24,6 +24,10 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'"
         }
       ]
     },
@@ -410,12 +414,56 @@
       "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer.pdf",
       "destination": "/flyers/saturday.pdf",
       "permanent": true
+    },
+    {
+      "source": "/home-2/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/sparkysplace.png",
+      "destination": "/images/sparkys-place.png",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/sparkysplace-150x150.png",
+      "destination": "/images/sparkys-place.png",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/sparkysplace-300x300.png",
+      "destination": "/images/sparkys-place.png",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/logo.png",
+      "destination": "/images/sparkys-place.png",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/logo-150x150.png",
+      "destination": "/images/sparkys-place.png",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/logo-300x300.png",
+      "destination": "/images/sparkys-place.png",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/events/calendar.ics",
       "destination": "/api/site?action=feed"
+    },
+    {
+      "source": "/events/list/",
+      "destination": "/api/schedule"
     }
-  ]
+  ],
+  "functions": {
+    "api/schedule.ts": {
+      "includeFiles": "generated/schedule.html"
+    }
+  }
 }

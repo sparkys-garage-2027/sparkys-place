@@ -10,7 +10,7 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
 ---
 
 <Site
-  title="Contact and directions"
+  title="Contact and directions in Riverside"
   description="Call Sparky’s Place at 951-324-1032 or visit 12155 Magnolia Ave, Suite 10-E, Riverside, CA. Open every day from 10 AM to 10 PM."
 >
   <Intro
@@ -47,6 +47,15 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           <a href={'mailto:' + site.email}>{site.email}</a>
         </div>
       </div>
+      <section class="outside">
+        <h3>Looking for help after hours?</h3>
+        <p>
+          Call the{' '}
+          <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a>
+          at <a href="tel:+18004993008">800-499-3008</a> for 24-hour help finding support in English or
+          Spanish. If you’re in immediate danger, call 911.
+        </p>
+      </section>
       <div id="map">
         <button class="btn small outline" type="button" id="load-map" data-src={site.mapEmbed}>
           <MapPin size="18" aria-hidden="true" />
@@ -56,7 +65,7 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           <a href={site.maps}>Open directions</a>
         </noscript>
       </div>
-      <a class="arrow" href="/events/month/">
+      <a class="arrow" href="/events/list/#calendar">
         Find a meeting <ArrowRight size="18" aria-hidden="true" />
       </a>
     </div>
@@ -110,17 +119,6 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           For email assistance, <a href={'mailto:' + site.email}>open your email app</a>.
         </p>
       </noscript>
-    </div>
-  </section>
-  <section class="outside">
-    <div class="wrap">
-      <h2>Looking for help after hours?</h2>
-      <p>
-        Call the{' '}
-        <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a> at{' '}
-        <a href="tel:+18004993008">800-499-3008</a> for 24-hour help finding support in English or Spanish. If
-        you’re in immediate danger, call 911.
-      </p>
     </div>
   </section>
 </Site>
@@ -263,20 +261,27 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
     color: white;
   }
   .outside {
-    background: var(--light);
-    padding-block: 48px;
+    border-left: 3px solid var(--accent);
+    padding-left: 18px;
+    margin-bottom: 30px;
   }
-  .outside h2 {
-    font-size: 1.7rem;
-    margin-bottom: 13px;
+  .outside h3 {
+    font-size: 1.25rem;
+    margin-bottom: 8px;
   }
-  .outside p {
-    max-width: 78ch;
-    font-size: 1.08rem;
+  .outside a[href^='tel'] {
+    font-weight: 740;
+    white-space: nowrap;
+    color: var(--orange);
   }
-  @media (max-width: 840px) {
+  @container page (max-width: 52.5em) {
     .contact {
       grid-template-columns: minmax(0, 1fr);
+      padding-block: 36px;
+    }
+    .facts {
+      margin-block: 22px;
+      gap: 16px;
     }
   }
 </style>
