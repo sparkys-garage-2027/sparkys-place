@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #5. Never merge this branch. Updated 2026-12-15 13:34 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #5. Never merge this branch. Updated 2026-12-15 13:49 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -11,13 +11,13 @@
 | Calendar interaction | Accessibility reviewer | ux/calendar from 08df944 | Merged #4 | Keyboard, dates and large text passed | No calendar storage edits |
 | Mobile layout and information | Design reviewer | ux/visitor from 08df944 | Merged #4 | Verified 320 to 1440 px | Keep original crest |
 | Website and user research | Design, QA, research reviewers | Read only on 08df944 | Reviewed | Findings sent to captain | No production writes |
-| Independent website audit | Claude Code audit lead | Read-only on be2cce2 | [Reviewing #6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | CC-AUDIT-20261215-C posted assignments. Findings pending. | Check existing comments first |
+| Independent website audit | Claude Code audit lead | Read-only on be2cce2 | [Reported #6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | [Findings](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7737125159) reviewed by captain. | Check existing comments first |
+| Audit corrections | Release captain and scoped reviewers | release/audit-followup from be2cce2 | Claimed | See notes/audit.md | Keep #6 read-only and changes separate |
 | DNS, outbound alerts and partner credit | Nonprofit owner and maintainers | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
 
 ## Merge queue
 
-1. No changes queued after #5. Recheck remote main before a new claim.
-2. The independent review in [issue #6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) is in progress. No code edits or deployments in that review. Any later implementation needs its own scoped claim on current main.
+1. Validate and integrate the scoped audit response on be2cce2. Contributors work from the same base. See notes/audit.md.
 
 ## Owner decisions
 
