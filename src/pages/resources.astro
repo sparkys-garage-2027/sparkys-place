@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import Intro from '../components/Intro.astro';
+import CrisisSupport from '../components/CrisisSupport.astro';
 import Connect from '../components/Connect.astro';
 import { ArrowUpRight } from '@lucide/astro';
 import { resources } from '../data/site';
@@ -14,7 +15,10 @@ const groups = [...new Set(resources.map((r) => r.category))];
   <Intro kicker="Find support" title="Recovery resources">
     <p class="lede">
       <a href="/events/list/#calendar">Find a meeting at Sparky’s Place</a> or explore local support for
-      yourself or someone you love.
+      yourself or someone you love. <a href="#crisis-support">Need help now?</a>{' '}
+      <a lang="es" href="#ayuda">
+        Ayuda en español
+      </a>
     </p>
   </Intro>
   <section class="wrap section library">
@@ -39,6 +43,7 @@ const groups = [...new Set(resources.map((r) => r.category))];
       <p>Links to other websites open in a new tab.</p>
     </div>
     <div>
+      <CrisisSupport />
       {groups.map((g, i) => (
         <section class="resource-group" id={'group-' + i}>
           <h2>{g}</h2>
@@ -115,6 +120,9 @@ const groups = [...new Set(resources.map((r) => r.category))];
     font-size: 0.91rem;
     margin-top: 22px;
     color: var(--muted);
+  }
+  .resource-group {
+    margin-top: 36px;
   }
   .resource-group + .resource-group {
     margin-top: 52px;

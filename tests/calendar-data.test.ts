@@ -91,3 +91,28 @@ test('Reject nonexistent Riverside times on save while keeping previously stored
   const [start, end] = new URL(googleEvent(legacy)).searchParams.get('dates')!.split('/');
   assert.ok(start! <= end!);
 });
+
+test('The selected Riverside directory supplies four one-hour meetings each week', () => {
+  const file = unfolded(feed(initialSchedule, now));
+  assert.doesNotMatch(file, /STATUS:TENTATIVE|8:30 PM|confirm the end time/);
+  for (const record of initialSchedule) {
+    const event = occurrence(record, record.startDate);
+    const [start, end] = new URL(googleEvent(event)).searchParams.get('dates')!.split('/');
+    const hours = record.days[0] === 6 ? ['20:00', '21:00'] : ['19:00', '20:00'];
+    assert.deepEqual([record.startTime, record.endTime], hours);
+    assert.ok(file.includes('DTSTART:' + start + '\r\nDTEND:' + end));
+    assert.match(file, /STATUS:CONFIRMED/);
+  }
+});
+test('A tentative staff listing can be confirmed without changing its subscription identity', () => {
+  const original = unfolded(calendarFile([occurrence({ ...tuesday, tentative: true }, date)], now));
+  assert.match(original, /STATUS:TENTATIVE/);
+  assert.match(original, /DTEND:20261216T040000Z/);
+  assert.match(original, /Tentative.*951-324-1032/);
+  const current = seriesSchema.parse({ ...tuesday, tentative: false });
+  const confirmed = unfolded(calendarFile([occurrence(current, date)], now));
+  assert.match(confirmed, /STATUS:CONFIRMED/);
+  assert.doesNotMatch(confirmed, /tentative/i);
+  assert.equal(confirmed.match(/UID:.*/)?.[0], original.match(/UID:.*/)?.[0]);
+  assert.equal(seriesSchema.safeParse({ ...tuesday, tentative: 'no' }).success, false);
+});

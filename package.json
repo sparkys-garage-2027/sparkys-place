@@ -12,10 +12,12 @@
     "preview": "node --import tsx scripts/preview.ts",
     "check": "astro check",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:browser": "playwright test",
+    "test:browser": "playwright test --project=chromium",
+    "test:cross": "playwright test --project=firefox --project=webkit",
     "verify": "npm run check && npm test && npm run build && npm run test:browser",
     "check:backup": "node --import tsx scripts/rehearse-calendar.ts",
     "check:live": "node --use-env-proxy scripts/check-live.mjs",
+    "check:routes": "node --use-env-proxy scripts/check-routes.mjs",
     "premerge": "node scripts/premerge.mjs"
   },
   "dependencies": {

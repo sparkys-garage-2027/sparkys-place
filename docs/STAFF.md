@@ -26,10 +26,18 @@ Each row has its own **Edit series**, **Manage dates** and **View flyer**. A reg
 | --- | --- | --- | --- |
 | Monday | [Riverside Fireside Chat](https://sparkys-place.vercel.app/flyers/monday.pdf) · Open AA discussion | 7 PM | Suite 10-C, next door |
 | Tuesday | [Full Throttle Recovery Group](https://sparkys-place.vercel.app/flyers/tuesday.pdf) · Open NA meeting | 7 PM | Suite 10-E |
-| Wednesday | [NA Book Study](https://sparkys-place.vercel.app/flyers/wednesday.pdf) · It Works: How and Why | 7 PM | Suite 10-E |
+| Wednesday | [NA Book Study](https://sparkys-place.vercel.app/flyers/wednesday.pdf) · Topics rotate | 7 PM | Suite 10-E |
 | Saturday | [Share Your Disease](https://sparkys-place.vercel.app/flyers/saturday.pdf) · All recovery | 8 PM | Suite 10-E |
 
-Confirm the midweek end times and Wednesday’s current format with the group. Use **Manage dates** for a single holiday or closure. Replace the flyer whenever a printed detail changes.
+## Confirm a schedule
+
+Josh selected the Messengers of Recovery directory for the four weekly times. Monday, Tuesday and Wednesday run 7–8 PM. Saturday runs 8–9 PM. The NA meetings share a group name but have separate entries and flyers. Check the Wednesday topic with the organizer before announcing a specific book.
+
+1. If the organizer is still deciding on a date or time, select **Mark as tentative** when editing the series. Visitors will see the label and a phone number. Calendar downloads will carry that status. Leave this box clear for an established schedule.
+2. After confirmation, choose **Edit series** for the specific meeting. Check the name, day, start, end, room and format. Update or remove any conflicting handout. Clear **Mark as tentative**, then choose **Preview dates** and **Publish series**. Keep any private notes outside the public description.
+3. Check the public date, flyer and calendar download. Apps may cache subscriptions. People who imported a file once may need to download it again.
+
+For a holiday, choose **Manage dates** and cancel just that date. Visitors can see **Canceled** on the calendar and printed list without stale directions or a flyer. The homepage identifies the next active meeting and displays closures during the coming seven days. **Restore date** returns the regular occurrence.
 
 **If you see “Check flyer”**, open the series or affected date and compare the printed name, room, day and time with the new details. The calendar hides a built-in handout that no longer matches. You can publish the correct text immediately. Upload and review a corrected flyer before sharing a new copy. Staff must check the content of their own uploads manually.
 

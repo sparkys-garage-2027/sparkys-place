@@ -49,6 +49,11 @@
   ],
   "redirects": [
     {
+      "source": "/calendar-preview.ics",
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
@@ -143,6 +148,122 @@
       ],
       "destination": "/events/calendar.ics",
       "permanent": false
+    },
+    {
+      "source": "/events/:extra(today|day|[0-9-]+)/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/:extra(today|day|[0-9-]+)/",
+      "has": [
+        {
+          "type": "query",
+          "key": "outlook-ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/month/:year(\\d{4})-:month(\\d{2})/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/month/:year(\\d{4})-:month(\\d{2})/",
+      "has": [
+        {
+          "type": "query",
+          "key": "outlook-ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/list/page/:page(\\d+)/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/list/page/:page(\\d+)/",
+      "has": [
+        {
+          "type": "query",
+          "key": "outlook-ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/list/",
+      "has": [
+        {
+          "type": "query",
+          "key": "eventDisplay",
+          "value": "past"
+        }
+      ],
+      "destination": "/past-events/",
+      "permanent": true
+    },
+    {
+      "source": "/events/",
+      "has": [
+        {
+          "type": "query",
+          "key": "eventDisplay",
+          "value": "past"
+        }
+      ],
+      "destination": "/past-events/",
+      "permanent": true
+    },
+    {
+      "source": "/organizer/messengers-of-recovery/",
+      "destination": "/past-events/",
+      "permanent": true
+    },
+    {
+      "source": "/venue/costa-mesa-alano-club/",
+      "destination": "/event/lynn-house-fundraiser/",
+      "permanent": true
+    },
+    {
+      "source": "/events/month/:year(\\d{4})-:month(\\d{2})/",
+      "destination": "/events/month/?date=:year-:month-01",
+      "permanent": true
+    },
+    {
+      "source": "/events/list/page/:page(\\d+)/",
+      "destination": "/past-events/",
+      "permanent": true
     },
     {
       "source": "/feed/",

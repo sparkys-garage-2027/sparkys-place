@@ -2,6 +2,7 @@
 import { Phone, Mail, MapPin, Clock3, ArrowUpRight, ArrowRight, Send } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
 import Intro from '../../components/Intro.astro';
+import CrisisSupport from '../../components/CrisisSupport.astro';
 import { site } from '../../data/site';
 import { buildMode } from '../../lib/hosting';
 const mode = buildMode(process.env);
@@ -20,7 +21,10 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
         {' '}
         or call <a href={site.phoneLink}>{site.phone}</a>
       </span>
-      . <a href="#after-hours">Need help after hours?</a>
+      . <a href="#after-hours">Need help after hours?</a>{' '}
+      <a lang="es" href="#ayuda">
+        Ayuda en español
+      </a>
     </p>
   </Intro>
   <section class="wrap section two-col contact">
@@ -62,15 +66,15 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           Show Google map
         </button>
       </div>
-      <section class="outside" id="after-hours" tabindex="-1">
-        <h3>After-hours support</h3>
-        <p>
-          Call the{' '}
-          <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a> at{' '}
-          <a href="tel:+18004993008">800-499-3008</a> for 24-hour help finding support in English or Spanish.
-          If you’re in immediate danger, call 911.
-        </p>
-      </section>
+      <div id="after-hours" tabindex="-1">
+        <CrisisSupport>
+          <p>
+            For local care in English or Spanish, call the{' '}
+            <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a> at{' '}
+            <a href="tel:+18004993008">800-499-3008</a> any time.
+          </p>
+        </CrisisSupport>
+      </div>
     </div>
     <div class="message" id="write" tabindex="-1">
       <h2>Send us a message</h2>
@@ -308,16 +312,10 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
   .mobile-call {
     display: none;
   }
-  .outside {
-    border-left: 3px solid var(--accent);
-    padding-left: 18px;
+  #after-hours {
     margin-top: 20px;
   }
-  .outside h3 {
-    font-size: 1.25rem;
-    margin-bottom: 8px;
-  }
-  .outside a[href^='tel'] {
+  #after-hours a[href^='tel'] {
     font-weight: 740;
     display: inline-block;
     max-width: 100%;
@@ -351,9 +349,6 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
     }
     .message {
       padding: 16px;
-    }
-    .outside {
-      padding-left: 12px;
     }
   }
 </style>

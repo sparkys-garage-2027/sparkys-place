@@ -122,6 +122,7 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   ).toEqual({ series: 5, published: 5, flyers: 5 });
   await visitor.goto('/events/day/?date=2030-01-08');
   await expect(first).toHaveAttribute('href', flyer!);
+  await expect(visitor.locator('#calendar-content .canceled')).toHaveCount(0);
   const manage = record.getByRole('button', { name: 'Manage dates' });
   await manage.click();
   const target = page.locator('#dates-list .record').first();
@@ -130,8 +131,13 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   await page.locator('#publish').click();
   await expect(record).toBeVisible();
   await day();
-  await expect(visitor.locator('#calendar-content .meeting')).toHaveCount(1);
-  await expect(visitor.locator('#calendar-content .meeting')).toContainText('Riverside Fireside Chat');
+  await expect(visitor.locator('#calendar-content .meeting:not(.canceled)')).toHaveCount(1);
+  await expect(visitor.locator('#calendar-content .meeting:not(.canceled)')).toContainText(
+    'Riverside Fireside Chat',
+  );
+  await expect(visitor.locator('#calendar-content .canceled')).toContainText('Canceled');
+  await expect(visitor.locator('#calendar-content .canceled')).toContainText('Community meeting');
+  await expect(visitor.locator('#calendar-content .canceled a')).toHaveCount(0);
   await expect(first).toHaveCount(0);
   await manage.click();
   await target.getByRole('button', { name: 'Restore date' }).click();
@@ -201,7 +207,7 @@ test('Visitors can find a meeting, filter privately, print, subscribe and add a 
   await page.locator('.subscribe summary').click();
   await expect(page.locator('.subscribe-apple')).toHaveAttribute(
     'href',
-    'webcal://127.0.0.1:4174/events/calendar.ics',
+    'webcal://sparkys-place.vercel.app/events/calendar.ics',
   );
   const subscription = await page.request.get('/events/calendar.ics');
   expect(await subscription.text()).toContain('STATUS:CONFIRMED');

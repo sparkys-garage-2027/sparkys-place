@@ -3,7 +3,7 @@ import { expand, sortEvents, type Occurrence, type Series, saturday } from './sc
 
 export const legacy: Occurrence[] = history;
 const past = legacy.filter((event) => event.id !== saturday.id);
-export function allEvents(series: Series[], from: string, to: string) {
-  const dates = expand(series, from, to);
+export function allEvents(series: Series[], from: string, to: string, includeCancelled = false) {
+  const dates = expand(series, from, to, includeCancelled);
   return dates.concat(past.filter((e) => (e.endDate || e.date) >= from && e.date <= to)).sort(sortEvents);
 }

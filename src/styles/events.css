@@ -688,6 +688,25 @@ main:has(> .calendar-page) .intro h1,
 .meeting-time {
   font-variant-numeric: tabular-nums;
 }
+.meeting.canceled .meeting-time,
+.grid-link.canceled span,
+.server-event.canceled h3,
+.schedule-note.canceled {
+  color: var(--orange);
+  font-weight: 750;
+}
+.schedule-note {
+  margin: 1rem 0;
+  color: var(--muted);
+  text-wrap: pretty;
+  break-after: avoid;
+}
+.schedule-note a {
+  color: var(--orange);
+  font-weight: 700;
+  display: inline-block;
+  max-width: 100%;
+}
 #calendar .arrow {
   background: none;
   border: none;

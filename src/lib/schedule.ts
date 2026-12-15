@@ -1,4 +1,4 @@
-import { venue } from '../data/site.js';
+import { site, venue } from '../data/site.js';
 import { addDays, wallTime, weekDay, today } from './dates.js';
 
 export type Details = {
@@ -26,6 +26,7 @@ export type Series = Details & {
   until?: string;
   changes: Record<string, Change>;
   published: boolean;
+  tentative?: boolean;
 };
 export type Occurrence = Details & {
   id: string;
@@ -34,6 +35,7 @@ export type Occurrence = Details & {
   slug?: string;
   allDay?: boolean;
   cancelled?: boolean;
+  tentative?: boolean;
 };
 export const saturday: Series = {
   id: 'saturday-open-recovery',
@@ -65,7 +67,7 @@ export const tuesday: Series = {
   id: 'open-na-tuesday',
   title: 'Full Throttle Recovery Group',
   description:
-    'Open Narcotics Anonymous (NA) meeting. Children are welcome. Wheelchair accessible. Call 951-324-1032 to confirm the end time.',
+    'Open Narcotics Anonymous (NA) meeting. Children are welcome. Wheelchair accessible. Questions? Call 951-324-1032.',
   location: venue,
   startDate: '2026-12-15',
   days: [2],
@@ -79,7 +81,7 @@ export const wednesday: Series = {
   id: 'open-na-wednesday',
   title: 'NA Book Study',
   description:
-    'Open NA meeting. The book study covers “It Works: How and Why” and the Twelve Steps. Topics rotate. Call 951-324-1032 to confirm this week’s format and end time. Children are welcome. Wheelchair accessible.',
+    'Open NA meeting with Full Throttle Recovery Group. Topics rotate and may include “It Works: How and Why” and the Twelve Steps. Children are welcome. Wheelchair accessible.',
   location: venue,
   startDate: '2026-12-16',
   days: [3],
@@ -90,6 +92,13 @@ export const wednesday: Series = {
   published: true,
 };
 export const initialSchedule: Series[] = [monday, tuesday, wednesday, saturday];
+
+export function publicDescription(event: Occurrence) {
+  if (!event.tentative || event.cancelled) return event.description;
+  return ['Tentative. Call ' + site.phone + ' to confirm the schedule.', event.description]
+    .filter(Boolean)
+    .join(' ');
+}
 // Keep previously saved links and subscription identifiers stable after the split.
 export const openNAChild = (date: string): string => (weekDay(date) === 3 ? wednesday.id : tuesday.id);
 export const isCancelled = (c?: Change): c is { cancelled: true } => !!c && 'cancelled' in c && c.cancelled;
@@ -139,6 +148,7 @@ export function occurrence(s: Series, date: string): Occurrence {
     startTime,
     endTime,
     flyer,
+    ...(s.tentative ? { tentative: true } : {}),
     ...(cancelled ? {} : change),
     cancelled,
   };

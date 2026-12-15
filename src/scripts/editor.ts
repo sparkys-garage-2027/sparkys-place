@@ -80,6 +80,8 @@ export function setupEditor() {
     field('startDate').disabled = !!day;
     field('until').value = s.until || '';
     dayChecks.forEach((c) => (c.checked = s.days.includes(Number(c.value))));
+    field('tentative').checked = !!s.tentative;
+    byId('tentative-control').hidden = !!day;
     repeat.checked = !!s.days.length;
     byId('repeat-controls').hidden = !!day;
     byId('start-date').hidden = !!day;
@@ -160,7 +162,7 @@ export function setupEditor() {
     for (const entry of entries) {
       const s = entry.record;
       const description = [
-        s.published ? 'Published' : 'Hidden',
+        s.published ? (s.tentative ? 'Published · Tentative' : 'Published') : 'Hidden',
         seriesSummary(s),
         timeLabel(s.startTime, s.endTime),
         s.days.length
@@ -259,6 +261,11 @@ export function setupEditor() {
               (record.until ? ' through ' + dateLabel(record.until) : ''),
       ),
       node('p', '', timeLabel(event.startTime, event.endTime) + ' Pacific'),
+      node(
+        'p',
+        '',
+        record.tentative ? 'Tentative · Visitors will be asked to call to confirm.' : 'Confirmed',
+      ),
       node('p', '', event.location),
       node('p', '', event.description),
     );
@@ -366,6 +373,7 @@ export function setupEditor() {
       if (Object.keys(change).length) record.changes[single] = change;
       else delete record.changes[single];
     } else {
+      record.tentative = field('tentative').checked;
       record.startDate = field('startDate').value;
       record.days = repeat.checked ? dayChecks.filter((c) => c.checked).map((c) => Number(c.value)) : [];
       record.until = (repeat.checked && field('until').value) || undefined;

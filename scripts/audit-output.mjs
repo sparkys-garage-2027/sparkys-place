@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import assert from 'node:assert/strict';
+import { publicationIssue } from './publication.mjs';
 
 const root = 'dist';
 const site = new URL(process.env.PUBLIC_SITE_URL || 'https://sparkys-place.vercel.app');
@@ -14,6 +15,12 @@ assert.ok(
 );
 for (const day of ['monday', 'tuesday', 'wednesday', 'saturday', 'open-na']) {
   const pdf = readFileSync(join(root, 'flyers', day + '.pdf'));
+  const metadata = pdf.toString('utf8');
+  assert.ok(
+    metadata.includes('<xmp:CreatorTool>Sparky’s Place calendar</xmp:CreatorTool>') &&
+      metadata.includes('<pdf:Producer>Sparky’s Place</pdf:Producer>'),
+    day + ' publication credit',
+  );
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', day + ' flyer');
   assert.ok(pdf.length < 320_000 && pdf.length > 10_000, day + ' flyer size');
 }
@@ -95,7 +102,7 @@ function inspectPage(file, data, base) {
 }
 let checked = 0;
 function check(link, file, base) {
-  if (/^(?:tel|mailto|webcal|data):/.test(link)) return;
+  if (/^(?:tel|sms|mailto|webcal|data):/.test(link)) return;
   const target = new URL(link.replaceAll('&amp;', '&'), base);
   if (target.origin !== site.origin || special.has(target.pathname)) return;
   const filePath = resolve(target.pathname);
@@ -109,8 +116,10 @@ function check(link, file, base) {
   checked++;
 }
 for (const file of files) {
-  if (!/\.(?:html|svg|js|css|ics|xml|txt|json)$/.test(file)) continue;
+  if (!/\.(?:html|svg|js|css|ics|xml|txt|json|map)$/.test(file)) continue;
   const data = read(file);
+  const issue = publicationIssue(data, file);
+  if (issue) problems.push(issue + ' in ' + file);
   const base = new URL(relative(root, file).replace(/index\.html$/, ''), site);
   if (dependencies.test(data) || (!branded && original.test(data))) problems.push('Legacy host in ' + file);
   if (/SPARKYS_(?:SECRET|SETUP_HASH)|BLOB_READ_WRITE_TOKEN|RESEND_API_KEY|424[-.]207[-.]7478/.test(data))

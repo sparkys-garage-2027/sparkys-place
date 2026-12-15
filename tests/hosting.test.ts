@@ -47,6 +47,8 @@ test('Feeds and saved image sizes resolve to reviewed pages on both hosts', () =
   for (const [source, target] of [
     ['/feed/', '/events/list/'],
     ['/comments/feed/', '/events/list/'],
+    ['/organizer/messengers-of-recovery/', '/past-events/'],
+    ['/venue/costa-mesa-alano-club/', '/event/lynn-house-fundraiser/'],
     ['/events/feed/', '/events/list/'],
     ['/wp-content/uploads/2026/05/Bingo-May-23-222x300.png', '/event/bingo-night/'],
     ['/wp-content/uploads/2026/06/FIRESIDE-FLYER-1-1-232x300.png', '/event/fireside-aa-meeting-14/'],
@@ -141,4 +143,56 @@ test('a failed native contact on the mirror offers the same help, even if the pr
     assert.equal(res.headers.get('location'), '/contact/#delivery-help');
     assert.match(res.headers.get('cache-control')!, /no-store/);
   }
+});
+
+test('Hosted calendar previews always lead to current staff edits', () => {
+  const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  assert.deepEqual(
+    redirects.find((r: { source: string }) => r.source === '/calendar-preview.ics'),
+    { source: '/calendar-preview.ics', destination: '/events/calendar.ics', permanent: false },
+  );
+  assert.ok(
+    readFileSync('netlify.toml', 'utf8').includes(
+      'from = "/calendar-preview.ics"\n  to = "/events/calendar.ics"\n  status = 302\n  force = true',
+    ),
+  );
+});
+
+test('Dated calendar, older archive and feed links retain the visitor intent on both hosts', () => {
+  const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const mirror = readFileSync('netlify.toml', 'utf8');
+  const dated = redirects.findIndex(
+    (r: { source: string; has?: unknown }) => r.source.startsWith('/events/month/:year') && !r.has,
+  );
+  assert.equal(redirects[dated]?.destination, '/events/month/?date=:year-:month-01');
+  const pages = redirects.findIndex(
+    (r: { source: string; has?: unknown }) => r.source.startsWith('/events/list/page/') && !r.has,
+  );
+  assert.equal(redirects[pages]?.destination, '/past-events/');
+  for (const path of ['/events/list/', '/events/']) {
+    const rule = redirects.find(
+      (r: { source: string; has?: { key: string }[] }) =>
+        r.source === path && r.has?.[0]?.key === 'eventDisplay',
+    );
+    assert.equal(rule.destination, '/past-events/');
+    assert.ok(
+      mirror.includes('from = "' + path + '"\n  query = {eventDisplay = "past"}\n  to = "/past-events/"'),
+    );
+  }
+  for (const query of ['ical', 'outlook-ical']) {
+    const feed = redirects.findIndex(
+      (r: { destination: string; source: string; has?: { key: string }[] }) =>
+        r.source.startsWith('/events/month/:year') &&
+        r.destination === '/events/calendar.ics' &&
+        r.has?.[0]?.key === query,
+    );
+    assert.ok(feed >= 0 && feed < dated);
+    assert.ok(
+      mirror.includes(
+        'from = "/events/month/:period/"\n  query = {' + query + ' = "1"}\n  to = "/events/calendar.ics"',
+      ),
+    );
+  }
+  assert.ok(mirror.includes('from = "/events/month/:period/"\n  to = "/events/month/?period=:period"'));
+  assert.ok(mirror.includes('from = "/events/list/page/:page/"\n  to = "/past-events/"'));
 });

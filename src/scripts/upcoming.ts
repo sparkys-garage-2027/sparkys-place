@@ -1,4 +1,4 @@
-import { eventList, loadSchedule, problem, nextDisplayChange } from './events';
+import { scheduleNote, node, eventList, loadSchedule, problem, nextDisplayChange } from './events';
 import { eventPath, expand, hasEnded, initialSchedule, type Occurrence } from '../lib/schedule';
 import { addDays, clockLabel, dateLabel, today, weekDay } from '../lib/dates';
 
@@ -25,7 +25,7 @@ export function startUpcoming() {
     const when = (meeting ? 'Next meeting' : 'Up next') + ' · ' + day + start;
     const room = first.location.match(/\bSuite [A-Za-z0-9-]+\b/i)?.[0];
     next.textContent = when + (room ? ' · ' + room : '');
-    group.textContent = first.title;
+    group.textContent = (first.tentative ? 'Tentative · ' : '') + first.title;
     context.textContent = ' · Pacific time' + (first.location ? ' · ' + first.location : '');
     link.href = eventPath(first);
   }
@@ -40,6 +40,13 @@ export function startUpcoming() {
       const day = today(now);
       const seen = new Set<string>();
       const entries: Occurrence[] = [];
+      const notices = document.createDocumentFragment();
+      for (const e of expand(records, day, addDays(day, 6), true)) {
+        if (!e.cancelled || hasEnded(e, now)) continue;
+        notices.append(
+          node('p', 'schedule-note canceled', 'Canceled · ' + dateLabel(e.date) + ' · ' + e.title),
+        );
+      }
       for (const event of expand(records, day, addDays(day, 365))) {
         const key = event.id + ':' + weekDay(event.date);
         if (seen.has(key) || hasEnded(event, now)) continue;
@@ -50,6 +57,7 @@ export function startUpcoming() {
 
       present(entries[0]);
       box.replaceChildren(
+        notices,
         eventList(
           entries,
           'No upcoming dates are posted. Please call us to confirm the next meeting.',
@@ -57,6 +65,7 @@ export function startUpcoming() {
         ),
       );
 
+      if (entries.length) box.append(scheduleNote(entries, now));
       timer = window.setTimeout(
         () => {
           if (!document.hidden) void refresh();
