@@ -424,13 +424,15 @@ test('a one-time, shortened or rescheduled legacy series gains no unintended dat
   }
 });
 
-test('corrupt or mismatched meeting records fail closed instead of showing defaults', async (t) => {
+test('a corrupt or mismatched legacy record blocks both fallbacks but leaves separate meetings intact', async () => {
   const { store, get } = harness();
-  t.mock.method(console, 'error', () => {});
   const key = keyFor(combinedNA.id);
   for (const bad of [{ ...combinedNA, days: [9] }, { ...combinedNA, published: 'false' }, tuesday]) {
     await store.write(key, encode(bad), store.files.get(key)?.revision ?? null);
-    for (const action of ['calendar', 'feed']) assert.equal((await get(action)).status, 503);
+    assert.deepEqual(await (await get('calendar')).json(), { series: [monday, saturday] });
+    const feed = await get('feed');
+    assert.equal(feed.status, 200);
+    assert.doesNotMatch(await feed.text(), /UID:open-na-|Full Throttle|NA Book Study/);
   }
 });
 

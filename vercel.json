@@ -636,6 +636,11 @@
       "permanent": true
     },
     {
+      "source": "/hello-world/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/home-2/",
       "destination": "/",
       "permanent": true

@@ -36,22 +36,26 @@ The manager selected the schedule source. No separate call to the nonprofit is r
 ## Release checklist
 
 - [x] Apply the manager’s selected source to all four meeting times and keep the two weekday NA listings separate.
-- [ ] At handoff, verify the public phone, center hours, access details, Wednesday’s current format and physical directions with staff. Record any exceptions privately.
+- [ ] At handoff, record the nonprofit owner’s check separately. Confirm Monday’s Riverside Fireside Chat, 7–8 PM in Suite 10-C, and who covers it. Check Tuesday’s Full Throttle Recovery Group and Wednesday’s NA Book Study, 7–8 PM in Suite 10-E, including the current study topic. Check Saturday’s Share Your Disease, 8–9 PM in Suite 10-E. Confirm all four still meet weekly. Record any changes privately and update each affected series and flyer together.
+- [ ] Verify the public phone, center hours, visitor access, costs and any registration requirements with staff.
 - [x] In a test environment, change a flyer once, cancel one date and verify the next date remains intact. Compare the calendar, printed list and calendar download across a daylight saving change.
 - [x] Navigate by keyboard and at 200% zoom. Check that a visitor can call or get directions without loading the map. Keep calendar searches out of shared links.
 - [x] Test contact delivery with synthetic details and verify staff-only access. Check that public flyers contain no private information.
 - [x] Check all nine support resources, the donation destination, social profiles and the job referral handoff. Test landing pages without making a payment or applying for a job.
-- [ ] Confirm the referral method and verify attribution with Arena before setting the dedicated URL. Until then, the site directs people to ask Arena for referral instructions.
+- [ ] Obtain Arena’s written terms, confirm the referral method and verify attribution before setting the dedicated URL. Until then, the site directs people to ask Arena for referral instructions.
+- [ ] Open Zeffy on the owner’s phone and verify the recipient, gift amount and optional contribution control. Leave the transaction unfinished. Verify receipt and tax wording with the nonprofit before making additional claims.
 - [ ] Verify the site manager’s sign-in and real contact delivery with approved synthetic data. Confirm the monitored inbox and staff response process. Check alert receipt independently if enabled.
 
 ## Independent review
 
 [Issue 6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7737125159) documents the review of the prior release. This follow-up preserves the previous calendar subscription paths, sends the retired RSS links to the readable events list, maps saved thumbnail filenames and checks the cutover order. Some old image paths previously returned 403. The provider’s cause was unverified. Check each final redirect without weakening site protection.
 
+The [final independent review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7741036446) informed a second pass. The main menu now opens the next dates. Month remains available. Canceled dates remain visible. The tests cover everyday searches, Pacific dates, printed contrast with backgrounds enabled, focus after a tab change, forced colors, persistent form errors and delayed calendar loading. A damaged stored record is isolated and reported to staff, and a partial schedule cannot be exported as a backup. The [launch guide](LAUNCH.md) covers hosting eligibility, usage alerts, certificate testing, rollback and recovery custody.
+
 The staff workflow tests exercise separate sign-ins, password rotation, logout, simultaneous calendar saves, retired combined edits, protected reads, alert failures and offline restoration. Verify the private setup concern with the person who created the account. No account or recovery information belongs in a public issue.
 
 ## Test scope
 
-The [December 15 experience review](EXPERIENCE.md) records an earlier snapshot. The [test evidence](qa/verification.md) distinguishes local browser runs and historical HTTP counts from the ongoing checks. Chromium covers the integrated workflows and automated accessibility checks. Firefox and WebKit share the selected visitor, calendar, contact and staff privacy scenarios. Physical devices, real email receipt, payments, production staff sign-in and an employer-confirmed referral still require separate verification.
+The [December 15 experience review](EXPERIENCE.md) records an earlier snapshot. The [test evidence](qa/verification.md) links the release jobs and explains how to repeat the live checks. Chromium covers the integrated workflows and automated accessibility checks. Firefox and WebKit share the selected visitor, calendar, contact and staff privacy scenarios. Physical devices, real email receipt, payments, production staff sign-in and an employer-confirmed referral still require separate verification.
 
 The build output and live HTTP response checks replace missing bundled findability helper scripts in this environment. They do not measure search ranking, provide a legal accessibility certification or replace a human review of future flyer uploads.

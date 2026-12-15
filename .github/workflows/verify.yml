@@ -1,11 +1,13 @@
 name: Verify site
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: verify-${{ github.event.pull_request.number }}
+  group: verify-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   site:

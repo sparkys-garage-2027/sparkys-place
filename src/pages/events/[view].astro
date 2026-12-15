@@ -108,10 +108,17 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
       {view === 'list' ? (
         <template id="live-dates"></template>
       ) : (
-        <p class="note">
-          <a href="/events/list/#calendar">Read upcoming dates and times</a> or call{' '}
-          <a href={site.phoneLink}>{site.phone}</a> for schedule changes.
-        </p>
+        <div class:list={{ 'month-pending': view === 'month' }}>
+          {view === 'month' && (
+            <p class="loading-label" role="status">
+              Loading the calendar…
+            </p>
+          )}
+          <p class="note">
+            <a href="/events/list/#calendar">Read upcoming dates and times</a> or call{' '}
+            <a href={site.phoneLink}>{site.phone}</a> for schedule changes.
+          </p>
+        </div>
       )}
     </div>
     <div class="cal-bottom">

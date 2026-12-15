@@ -52,7 +52,10 @@ test('A meeting rolls off an open homepage at its local end time', async ({ page
   await page.clock.install({ time: new Date('2026-12-20T04:59:50Z') });
   await page.goto('/');
   await expect(page.locator('#next-date')).toContainText('Sat, Dec 19');
+  await page.locator('#upcoming h3 a').first().focus();
   await page.clock.fastForward(15000);
+  await expect(page.locator('#meetings-title')).toBeFocused();
+  await expect(page.locator('#upcoming-status')).toHaveText('Upcoming meetings updated.');
   await expect(page.locator('#next-date')).toContainText('Mon, Dec 21');
   await expect(page.locator('.soonest')).toContainText('Suite 10-C');
   await expect(page.locator('#upcoming h3').first()).toContainText('Riverside Fireside Chat');
@@ -66,7 +69,8 @@ test('The small-screen menu opens even if the JavaScript bundle fails to load', 
   if (!(await nav.isVisible())) await page.getByRole('button', { name: 'Open navigation' }).click();
   await expect(nav).toBeVisible();
   await nav.getByRole('link', { name: 'Meetings & events' }).click();
-  await expect(page).toHaveURL(/events\/month/);
+  await expect(page).toHaveURL(/events\/list\/#calendar$/);
+  await expect(page.locator('.server-event').first()).toBeVisible();
 });
 
 test('Visitors can tell the two NA groups, AA and open recovery apart before opening a flyer', async ({
@@ -109,4 +113,67 @@ test('An open list removes an ended meeting while a specific date keeps it as pa
   await page.goto('/events/day/?date=2026-12-19');
   await expect(first).toContainText('Past');
   await expect(first).toContainText('Share Your Disease');
+});
+
+test('Skip to content lands on main and the next Tab reaches Find a meeting', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('a.skip[href="#content"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Find a meeting', exact: true }).first()).toBeFocused();
+});
+
+test('The mobile calendar menu leads with upcoming dates and still offers Month', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-15T19:45:00-08:00'));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Meetings & events' })
+    .click();
+  await expect(page).toHaveURL(/events\/list\/#calendar$/);
+  const first = page.locator('#calendar-content article.meeting').first();
+  await expect(first).toContainText('Full Throttle Recovery Group');
+  await expect(first).toBeInViewport();
+  await expect(page.locator('#calendar-content .past')).toHaveCount(0);
+  await expect(page.locator('#main-menu [aria-current]')).toHaveText('Meetings & events');
+  await page.locator('a[data-switch="month"]').click();
+  await expect(page.locator('#calendar')).toHaveAttribute('data-view', 'month');
+});
+
+test('Returning to the same meetings keeps focus and avoids a repeated live announcement', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-15T10:00:00-08:00'));
+  await page.goto('/');
+  const first = page.locator('#upcoming h3 a').first();
+  await first.focus();
+  await expect(page.locator('#upcoming')).not.toHaveAttribute('aria-live');
+  const status = page.locator('#upcoming-status[role=status]');
+  await expect(status).toBeEmpty();
+  const refresh = async () => {
+    const refreshed = page.waitForResponse((r) => r.url().includes('action=calendar'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const response = await refreshed;
+    // Only successful schedule responses are read by the page.
+    if (response.ok()) await response.finished();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    );
+  };
+  await refresh();
+  await expect(first).toBeFocused();
+  await expect(status).toBeEmpty();
+  await page.route('**/*action=calendar', (route) => route.fulfill({ status: 503, body: '' }));
+  await refresh();
+  await expect(status).toContainText('Could not refresh');
+  await expect(page.locator('#meetings-title')).toBeFocused();
+  await page.unroute('**/*action=calendar');
+  await refresh();
+  await expect(status).toHaveText('Upcoming meetings updated.');
+  await expect(first).toContainText('Full Throttle Recovery Group');
 });

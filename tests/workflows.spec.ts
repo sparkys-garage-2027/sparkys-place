@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { rehearse } from '../scripts/rehearse-calendar';
 import { site } from '../src/data/site';
+import { partnerReferral } from '../src/lib/arena';
 
 async function staffShot(page: Page, selector: string, name: string) {
   if (process.env.STAFF_GUIDE === '1') {
@@ -231,11 +232,18 @@ test('Donations, jobs, directions, family resources and first-visit questions ar
   await faq.locator('a').click();
   await expect(page.locator('#group-2')).toContainText('Al-Anon');
   await page.locator('#main-menu a[href="/jobs/"]').click();
-  await expect(page.getByRole('main')).toContainText('dedicated referral link is coming soon');
+  const referral = partnerReferral(process.env.PUBLIC_ARENA_REFERRAL_URL);
+  if (referral) {
+    await expect(page.getByRole('link', { name: 'Apply through Arena' })).toHaveAttribute('href', referral);
+  } else {
+    await expect(page.getByRole('main')).toContainText('dedicated referral link is coming soon');
+  }
   await expect(page.getByRole('link', { name: /Call Arena/ })).toHaveAttribute('href', 'tel:+19093421244');
   const apply = page.locator('a[href="https://arena.talent-trekker.com/talent-trekker/registration"]');
   await expect(apply).toBeHidden();
-  await page.getByText('Already have instructions from Arena?').click();
+  await page
+    .getByText(referral ? 'Prefer the general application?' : 'Already have instructions from Arena?')
+    .click();
   await expect(apply).toBeVisible();
   await expect(apply).toHaveAttribute('rel', 'noreferrer');
   await expect(page.getByRole('main')).toContainText('doesn’t automatically credit');

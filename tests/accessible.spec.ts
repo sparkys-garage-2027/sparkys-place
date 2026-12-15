@@ -110,3 +110,18 @@ test('Navigation fits with WCAG 1.4.12 text spacing overrides', async ({ page })
     });
   }
 });
+
+test('The phone glyph follows the visitor’s system link color in high contrast', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme });
+    await page.goto('/');
+    const glyph = page.locator('.nav-phone svg');
+    await expect(glyph).toBeInViewport();
+    const [stroke, link] = await glyph.evaluate((svg) => [
+      getComputedStyle(svg).stroke,
+      getComputedStyle(svg.closest('a')!).color,
+    ]);
+    expect(stroke).toBe(link);
+  }
+});

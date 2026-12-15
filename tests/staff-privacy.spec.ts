@@ -173,3 +173,56 @@ test('Staff can confirm a series from a source listing without re-entering dates
   await expect(page.locator('#staff-state')).toContainText('Saved');
   expect(payload).toEqual({ ...saturday, tentative: false });
 });
+
+test('A damaged meeting is identified privately, blocks backups and clears on repair or sign-out', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await workspace(page);
+  let damaged = true;
+  const filename = 'series/hidden-fixture.json';
+  await page.route(
+    (url) => url.searchParams.get('action') === 'editor',
+    (route) =>
+      route.fulfill({
+        json: {
+          entries: [{ record: saturday, revision: null }],
+          noticeConfigured: false,
+          unreadable: damaged ? [filename] : [],
+        },
+      }),
+  );
+  await page.locator('#show-schedule').click();
+  const warning = page.locator('#record-list [role="alert"]');
+  await expect(warning).toContainText(filename);
+  await expect(warning).toContainText('site manager');
+  await expect(page.locator('#export-calendar')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Edit series' })).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  damaged = false;
+  await page.locator('#show-schedule').click();
+  await expect(warning).toHaveCount(0);
+  await expect(page.locator('#export-calendar')).toBeEnabled();
+  damaged = true;
+  await page.locator('#show-schedule').click();
+  await expect(warning).toContainText(filename);
+  await page.locator('#logout').click();
+  await expect(page.locator('#record-list')).toBeEmpty();
+});
+
+test('The staff export rechecks the server before downloading a backup', async ({ page }) => {
+  await workspace(page);
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await page.route(
+    (url) => url.searchParams.get('action') === 'backup',
+    (route) =>
+      route.fulfill({
+        status: 409,
+        json: { error: 'Backup paused. Select Calendar to see which meeting files need repair.' },
+      }),
+  );
+  await page.locator('#export-calendar').click();
+  await expect(page.locator('#staff-state')).toContainText('Backup paused.');
+  expect(downloads).toBe(0);
+});

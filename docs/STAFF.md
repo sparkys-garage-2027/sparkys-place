@@ -31,7 +31,7 @@ Each row has its own **Edit series**, **Manage dates** and **View flyer**. A reg
 
 ## Confirm a schedule
 
-Josh selected the Messengers of Recovery directory for the four weekly times. Monday, Tuesday and Wednesday run 7–8 PM. Saturday runs 8–9 PM. The NA meetings share a group name but have separate entries and flyers. Check the Wednesday topic with the organizer before announcing a specific book.
+The site manager selected the Messengers of Recovery directory for the four weekly times. Monday, Tuesday and Wednesday run 7–8 PM. Saturday runs 8–9 PM. The NA meetings share a group name but have separate entries and flyers. Check the Wednesday topic with the organizer before announcing a specific book.
 
 1. If the organizer is still deciding on a date or time, select **Mark as tentative** when editing the series. Visitors will see the label and a phone number. Calendar downloads will carry that status. Leave this box clear for an established schedule.
 2. After confirmation, choose **Edit series** for the specific meeting. Check the name, day, start, end, room and format. Update or remove any conflicting handout. Clear **Mark as tentative**, then choose **Preview dates** and **Publish series**. Keep any private notes outside the public description.
@@ -62,11 +62,15 @@ This example shows the same meeting on Mondays and Tuesdays with a final date. T
 | End a series and keep past dates | Set **Repeat through** to the final meeting date. Restore later exceptions first if prompted. |
 | Hide the whole listing | Select **Unpublish** and confirm. To show it again, select **Publish**. |
 
-When the site reports that someone else saved the meeting, return to **Calendar** and read the current version before reapplying your change. Review the printed schedule or use **Add to calendar** to subscribe. Subscriptions refresh on the calendar provider’s own schedule. A downloaded file is a snapshot.
+When the site reports that someone else saved the meeting, return to **Calendar** and read the current version before reapplying your change. Review the printed schedule or use **Add to calendar** to subscribe. Subscriptions refresh on the calendar provider’s own schedule. A downloaded file is a snapshot. Keep the existing subscription address and [staff bookmark](https://sparkys-place.vercel.app/admin/) even when the public website changes domains.
 
 ## Save your calendar
 
 On **Calendar**, choose **Download calendar data** after a schedule change. Save the dated JSON file in the nonprofit’s private storage. It includes hidden events, recurring times, exceptions, cancellations and flyer links. Messages and passwords are excluded. Keep original flyer files separately. A maintainer can use this data to rebuild your calendar if needed. The public calendar download is for visitors who want a copy of the dates.
+
+**If the calendar warns about a file**, the other meetings can still appear, but the download is paused. Keep the last good copy. Share the affected filename privately with the site manager. Avoid creating a replacement series while the manager recovers the original. Select **Calendar** again after repair, check the dates and download a complete backup.
+
+At handoff, name a backup custodian and alternate. Keep the last good copy, original flyers and a dated log of restores in nonprofit-controlled private storage. A maintainer can [check a copy offline](LAUNCH.md#data-and-access).
 
 ## Read and answer messages
 

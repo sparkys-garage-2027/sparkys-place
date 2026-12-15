@@ -2,7 +2,7 @@
 
 The Riverside recovery community website runs on Astro, TypeScript and a small serverless API. The site serves its own pages, artwork, fonts, logo, calendar and historical flyers. WordPress, WP Engine and Elementor licenses are unnecessary.
 
-[Website](https://sparkys-place.vercel.app/) · [Meeting calendar](https://sparkys-place.vercel.app/events/month/) · [Staff workspace](https://sparkys-place.vercel.app/admin/) · [Staff guide](docs/STAFF.md)
+[Website](https://sparkys-place.vercel.app/) · [Upcoming dates](https://sparkys-place.vercel.app/events/list/#calendar) · [Monthly calendar](https://sparkys-place.vercel.app/events/month/) · [Staff workspace](https://sparkys-place.vercel.app/admin/) · [Staff guide](docs/STAFF.md)
 
 ## For maintainers
 
@@ -39,5 +39,7 @@ See the [verification notes](docs/qa/verification.md) for the browser projects a
 - The public crest is in `public/images/`. At build time `src/build/meeting-flyers.ts` generates one printable PDF per meeting and preserves the earlier two-night flyer URL. Each meeting can have its own replacement flyer in the staff calendar. See the [brand guide](docs/BRAND.md), [design review](design-qa.md) and [font and icon notices](public/notices.txt). Fonts are bundled locally from Fontsource.
 - The 30-day schedule at `/events/list/` uses `api/schedule.ts` and `netlify/functions/schedule.mts`. Both insert published dates into the Astro template from `scripts/pack-schedule.mjs`. The contact page and calendar retain phone fallbacks.
 - The API lives in `api/site.ts` and `src/server/`. Tests cover private access, form handling, recurring meetings, daylight saving, competing changes, accessibility and mobile navigation.
+
+Keep the Vercel project address working after a domain change. Existing calendar subscriptions, the links in downloaded events and the staff workspace use it. A site-wide redirect on that address can break those services. Follow the [launch checklist](docs/LAUNCH.md) for a change of public address.
 
 The Git repository holds source and public content. Protect live data, admin credentials and private backups separately.

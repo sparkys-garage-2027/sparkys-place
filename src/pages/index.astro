@@ -71,13 +71,14 @@ import '../styles/events.css';
     <div class="section-head">
       <div>
         <div class="eyebrow">Riverside · Pacific time</div>
-        <h2 id="meetings-title">Upcoming meetings &amp; events</h2>
+        <h2 id="meetings-title" tabindex="-1">Upcoming meetings &amp; events</h2>
       </div>
       <a class="arrow" href="/events/month/">
         View full calendar <ArrowRight size={21} aria-hidden="true" />
       </a>
     </div>
-    <div id="upcoming" class="event-list" aria-live="polite">
+    <p id="upcoming-status" class="sr-only" role="status" aria-atomic="true"></p>
+    <div id="upcoming" class="event-list">
       <p>
         See our <a href="/events/list/">meeting schedule</a> or call <a href={site.phoneLink}>{site.phone}</a>{' '}
         for the next meeting.

@@ -12,18 +12,8 @@ import {
 } from '../lib/dates';
 import { eventPath, hasEnded, seriesSummary, type Series, type Occurrence } from '../lib/schedule';
 import { allEvents } from '../lib/history';
+import { calendarSearch } from '../lib/calendar-search';
 import { loadSchedule, scheduleNote, node, anchor, problem, eventList, nextDisplayChange } from './events';
-
-const weekdayNames = new Map<string, number>([
-  ['tues', 2],
-  ['weds', 3],
-  ['thur', 4],
-  ['thurs', 4],
-]);
-weekdays.forEach((day, index) => {
-  const name = day.toLowerCase();
-  for (const label of [name, name + 's', name.slice(0, 3)]) weekdayNames.set(label, index);
-});
 
 // Keep an implicit "today" distinct from a chosen date, which includes ended meetings.
 function requestedDate(params: URLSearchParams) {
@@ -67,11 +57,26 @@ export async function startCalendar() {
     series = await loadSchedule();
   } catch {
     // Keep the server's schedule available if the interactive refresh fails.
-    if (content.querySelector('.server-list')) content.prepend(problem());
-    else content.replaceChildren(problem());
+    const readable = content.querySelector('.server-list');
     document
       .querySelectorAll<HTMLButtonElement | HTMLInputElement>('.calendar-page input,.calendar-page button')
-      .forEach((e) => (e.disabled = true));
+      .forEach((e) => {
+        if (!readable || e.id !== 'print-schedule') e.disabled = true;
+      });
+    const notice = problem();
+    notice.setAttribute('role', 'alert');
+    if (readable) content.prepend(notice);
+    else {
+      const recovery = node('div', 'calendar-recovery');
+      const actions = node('div', 'actions');
+      const retry = node('button', 'btn small outline', 'Try again');
+      retry.type = 'button';
+      retry.onclick = () => location.reload();
+      actions.append(retry);
+      if (view !== 'list') actions.append(anchor(href('list'), 'See upcoming dates', 'arrow'));
+      recovery.append(notice, actions);
+      content.replaceChildren(recovery);
+    }
     return;
   }
 
@@ -155,19 +160,13 @@ export async function startCalendar() {
         : view === 'day'
           ? dateLabel(selected)
           : dateLabel(from, sameYear ? short : withYear) + ' – ' + dateLabel(to, withYear);
-    const term = search.value.trim().toLowerCase().replace(/\s+/g, ' ');
-    const day = weekdayNames.get(term.replace(/^every /, '').replace(/\.$/, ''));
+    const term = search.value.trim();
     const visible = allEvents(
       series,
       view === 'month' ? addDays(from, -weekDay(from)) : from,
       view === 'month' ? addDays(to, 6 - weekDay(to)) : to,
       true,
-    ).filter((e) => {
-      if (!term) return true;
-      // A series can meet twice a week. A weekday query should match only that day's dates.
-      if (day !== undefined) return weekDay(e.date) === day;
-      return [e.title, e.description, e.location, summaries.get(e.id)].join(' ').toLowerCase().includes(term);
-    });
+    ).filter(calendarSearch(term, now, summaries));
     const upcomingOnly = view === 'list' && !requested;
     const events = visible.filter(
       (e) => e.date <= to && (e.endDate || e.date) >= from && (!upcomingOnly || !hasEnded(e, now)),

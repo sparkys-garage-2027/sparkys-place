@@ -1002,3 +1002,10 @@ fieldset {
     display: none;
   }
 }
+@media (forced-colors: active) {
+  .nav-phone svg {
+    /* Keep the icon legible even when the number is visually hidden. */
+    color: LinkText;
+    stroke: currentColor;
+  }
+}
