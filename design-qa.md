@@ -4,12 +4,12 @@ Reviewed December 15, 2026. The reference is the nonprofit’s public homepage a
 
 ## Comparison evidence
 
-The Chromium captures show the signed-out home page at the top, with fonts and images loaded, navigation closed and Tuesday, Wednesday and Saturday listed. All dimensions below are pixels. The screenshots use the same density within each pair. The full-page capture includes content below the viewport.
+The Chromium captures show the signed-out home page at the top, with fonts and images loaded, navigation closed and Monday, Tuesday, Wednesday and Saturday listed separately. All dimensions below are pixels. The screenshots use the same density within each pair. The full-page capture includes content below the viewport.
 
 | Layout | CSS viewport, original and rebuild | Device scale | Original full capture | Rebuild full capture |
 | --- | --- | --- | --- | --- |
-| Desktop | 1440 × 920 for both | 0.50 | 720 × 2768 | [720 × 2572](docs/qa/updated-1440.jpg) |
-| Phone | 390 × 844 for both | 0.75 | 293 × 5946 | [293 × 5522](docs/qa/updated-390.jpg) |
+| Desktop | 1440 × 920 for both | 0.50 | 720 × 2768 | [720 × 2677](docs/qa/updated-1440.jpg) |
+| Phone | 390 × 844 for both | 0.75 | 293 × 5946 | [293 × 5787](docs/qa/updated-390.jpg) |
 
 The full pages preserve the original sequence of community support, mission, eight values, vision and closing contact band. The rebuild adds a live meeting listing, links for job seekers and donors, and first-visit questions. Shorter paragraphs, fewer large gaps and a consolidated daily hours line account for the change in height.
 
@@ -18,7 +18,7 @@ The full pages preserve the original sequence of community support, mission, eig
 | Priority | Area and earlier evidence | Why it mattered | Change and verification |
 | --- | --- | --- | --- |
 | P1, resolved | The first draft used green panels and illustrations in the opening. The reference placed a large crest on white with orange type. | The organization was harder to recognize. | Restored the original PNG, orange, black, gold and cream. The desktop comparison now shows the crest on the right, the original message on the left and both actions above the first black section. The phone view shows the full crest before the message. |
-| P1, resolved | Six archived graphics and the Saturday PDF conflicted with the nonprofit’s imagery requirements. | Saved links could expose unwanted promotions. | Withdrew the six images, kept event information in text and replaced the [Saturday handout](public/flyers/saturday.pdf). Inspected its single printed page, selectable text, meeting time, suite and contact details. The build tests check retired files, words and all 62 original event paths. |
+| P1, resolved | Six archived graphics and the Saturday PDF conflicted with the nonprofit’s imagery requirements. | Saved links could expose unwanted promotions. | Withdrew the six images, kept event information in text and replaced the [Saturday handout](https://sparkys-place.vercel.app/flyers/saturday.pdf). Inspected its single printed page, selectable text, meeting time, suite and contact details. The build tests check retired files, words and all 62 original event paths. |
 | P2, resolved | The original desktop headline broke into five lines. The mobile header stacked the menu and phone under the crest. | Visitors had to scroll farther to reach a meeting or ask for help. | Compact phone controls, a two-line headline and direct meeting and contact actions. Checked the first viewport at 320, 390, 760, 1101 and 1440 widths, then matched the two support headings on desktop. |
 | P2, resolved | The original footer repeated identical hours seven times and lacked direct job and donation links. | Practical details were hard to scan. | Compared both phone footers. The new footer presents one hours line, address, directions, phone, email, social links and the requested destinations. |
 | P1, resolved | At a 390 × 844 viewport, the first meeting originally started 1,370 CSS pixels down the replacement homepage. | A visitor could miss the next available meeting or land on an earlier date. | The first screen now links the next meeting directly to its details. The main meeting button leads to upcoming dates. The server delivers the next 30 days of public information with directions and flyers even when scripts are disabled. |

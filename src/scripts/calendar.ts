@@ -10,9 +10,20 @@ import {
   weekdays,
   clockLabel,
 } from '../lib/dates';
-import { eventPath, hasEnded, type Series, type Occurrence } from '../lib/schedule';
+import { eventPath, hasEnded, seriesSummary, type Series, type Occurrence } from '../lib/schedule';
 import { allEvents } from '../lib/history';
 import { loadSchedule, node, anchor, problem, eventList } from './events';
+
+const weekdayNames = new Map<string, number>([
+  ['tues', 2],
+  ['weds', 3],
+  ['thur', 4],
+  ['thurs', 4],
+]);
+weekdays.forEach((day, index) => {
+  const name = day.toLowerCase();
+  for (const label of [name, name + 's', name.slice(0, 3)]) weekdayNames.set(label, index);
+});
 
 export async function startCalendar() {
   const content = document.querySelector<HTMLElement>('#calendar-content')!;
@@ -63,6 +74,8 @@ export async function startCalendar() {
     return;
   }
 
+  const summaries = new Map(series.map((record) => [record.id, seriesSummary(record)]));
+
   function monthGrid(from: string, to: string, events: Occurrence[], now: Date) {
     const grid = node('div', 'month');
     for (const d of weekdays) grid.append(node('div', 'weekday', d.slice(0, 3)));
@@ -94,7 +107,7 @@ export async function startCalendar() {
           const time = (past ? 'Past · ' : '') + (entry.allDay ? 'All day' : clockLabel(entry.startTime));
           event.classList.toggle('past', past);
           event.append(
-            node('span', '', time),
+            node('span', '', time + (entry.location.includes('Suite 10-C') && !past ? ' · 10-C' : '')),
             ' ' + entry.title,
             node('span', 'sr-only', ' on ' + dateLabel(d)),
           );
@@ -122,12 +135,18 @@ export async function startCalendar() {
         : view === 'day'
           ? dateLabel(selected)
           : dateLabel(from, short) + ' – ' + dateLabel(to, { ...short, year: 'numeric' });
-    const term = search.value.trim().toLowerCase();
+    const term = search.value.trim().toLowerCase().replace(/\s+/g, ' ');
+    const day = weekdayNames.get(term.replace(/^every /, '').replace(/\.$/, ''));
     const visible = allEvents(
       series,
       view === 'month' ? addDays(from, -weekDay(from)) : from,
       view === 'month' ? addDays(to, 6 - weekDay(to)) : to,
-    ).filter((e) => !term || [e.title, e.description, e.location].join(' ').toLowerCase().includes(term));
+    ).filter((e) => {
+      if (!term) return true;
+      // A series can meet twice a week. A weekday query should match only that day's dates.
+      if (day !== undefined) return weekDay(e.date) === day;
+      return [e.title, e.description, e.location, summaries.get(e.id)].join(' ').toLowerCase().includes(term);
+    });
     const upcomingOnly = view === 'list' && !explicitDate;
     const events = visible.filter(
       (e) => e.date <= to && (e.endDate || e.date) >= from && (!upcomingOnly || !hasEnded(e, now)),
@@ -161,6 +180,9 @@ export async function startCalendar() {
     if (!events.length && !term) {
       const next = allEvents(series, addDays(to, 1), addDays(to, 366))[0];
       if (next) list.append(anchor(eventPath(next), 'Next event · ' + dateLabel(next.date) + ' →', 'arrow'));
+    }
+    if (!events.length) {
+      list.querySelector('.empty')?.append(' ', anchor('/resources/', 'Find other meetings in Resources'));
     }
     content.append(list);
     document

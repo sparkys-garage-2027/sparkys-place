@@ -47,13 +47,17 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           <a href={'mailto:' + site.email}>{site.email}</a>
         </div>
       </div>
+      <p>
+        Coming for a meeting? Check the <a href="/events/list/">schedule</a> for the room. Suite 10-C is next
+        door to Sparky’s Place.
+      </p>
       <section class="outside">
         <h3>Looking for help after hours?</h3>
         <p>
           Call the{' '}
-          <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a>
-          at <a href="tel:+18004993008">800-499-3008</a> for 24-hour help finding support in English or
-          Spanish. If you’re in immediate danger, call 911.
+          <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a> at{' '}
+          <a href="tel:+18004993008">800-499-3008</a> for 24-hour help finding support in English or Spanish.
+          If you’re in immediate danger, call 911.
         </p>
       </section>
       <div id="map">

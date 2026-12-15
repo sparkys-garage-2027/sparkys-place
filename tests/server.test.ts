@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { handout } from '../src/build/meeting-flyers';
 import { test } from 'node:test';
-import { maxFile, type Editable } from '../src/lib/model';
-import { expand, saturday, initialSchedule, openNA } from '../src/lib/schedule';
-import { decrypt, digest } from '../src/server/auth';
+import { maxFile, revisionSchema, type Editable } from '../src/lib/model';
+import {
+  expand,
+  initialSchedule,
+  monday,
+  tuesday,
+  wednesday,
+  saturday,
+  type Series,
+} from '../src/lib/schedule';
+import { decrypt, digest, encrypt } from '../src/server/auth';
 import { previewResponse, service } from '../src/server/service';
+import { encode, keyFor, schedule } from '../src/server/storage';
+import { privateStore } from '../src/server/vercel-store';
 import { fixtures } from './support';
 
 // Exercise the same Web Request handler as production, with a fresh store per test.
@@ -72,6 +82,8 @@ test('only the owner can initialize once, sign in, rotate a password and sign ou
   const login = sessionCookie(await post('login', { password: next }));
   const logout = await post('logout', {}, login);
   assert.match(logout.headers.get('set-cookie')!, /Max-Age=0/);
+  assert.equal((await get('editor', login)).status, 401);
+  assert.equal((await get('editor', changed)).status, 200);
   assert.equal((await get('editor', logout.headers.get('set-cookie')!.split(';')[0])).status, 401);
 });
 
@@ -79,7 +91,7 @@ test('staff cookies expire after eight hours', async (t) => {
   const { get, setup } = harness();
   const cookie = await setup();
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
-  t.mock.timers.tick(8 * 60 * 60 * 1000 + 1);
+  t.mock.timers.tick(8 * 60 * 60 * 1000);
   assert.equal((await get('inbox', cookie)).status, 401);
 });
 
@@ -152,9 +164,9 @@ test('series replacement preserves exceptions, rejects stale writers and can unp
   const edited = await read();
   assert.ok(edited.revision);
   const published = await (await get('calendar')).json();
-  assert.deepEqual(published.series, [record, openNA]);
+  assert.deepEqual(published.series, [monday, tuesday, wednesday, record]);
   assert.deepEqual(
-    expand([published.series[0]], '2026-12-19', '2027-01-09').map((e) => e.startTime),
+    expand([published.series.at(-1)], '2026-12-19', '2027-01-09').map((e) => e.startTime),
     ['20:00', '19:30', '20:00'],
   );
   const results = await Promise.all(
@@ -170,7 +182,7 @@ test('series replacement preserves exceptions, rejects stale writers and can unp
     ),
   );
   assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
-  assert.deepEqual(await (await get('calendar')).json(), { series: [openNA] });
+  assert.deepEqual(await (await get('calendar')).json(), { series: [monday, tuesday, wednesday] });
   assert.equal((await read()).record.published, false);
 });
 
@@ -230,7 +242,7 @@ test('upload validates size, signature and MIME type, then serves a single publi
       },
       body: new Uint8Array(body),
     });
-  const bytes = await readFile(new URL('../public/flyers/saturday.pdf', import.meta.url));
+  const bytes = await handout('/flyers/saturday.pdf');
   assert.equal((await upload(bytes, 'application/pdf', undefined, false)).status, 400);
   assert.equal((await upload(bytes, 'image/png')).status, 415);
   assert.equal((await upload(new Uint8Array(32), 'application/pdf')).status, 415);
@@ -297,14 +309,193 @@ test('a message stops being visible at 30 days even while provider deletion is p
   assert.deepEqual(await store.list('messages/'), []);
 });
 
-test('Staff can hide both NA weekdays without removing Saturday or restoring them after a refresh', async () => {
-  const { get, post, setup } = harness();
+const combinedNA: Series = {
+  ...tuesday,
+  id: 'open-na',
+  title: 'Open NA Meeting',
+  description:
+    'An open Narcotics Anonymous meeting. Children are welcome. The meeting is wheelchair accessible.',
+  flyer: '/flyers/open-na.pdf',
+  days: [2, 3],
+  startDate: '2026-12-15',
+};
+
+test('saved NA dates split without changing the original file or publishing hidden staff edits', async () => {
+  const { store, get, post, setup } = harness();
   const cookie = await setup();
-  assert.equal(
-    (await post('save', { record: { ...openNA, published: false }, revision: null }, cookie)).status,
-    200,
+  const legacy = {
+    ...combinedNA,
+    published: false,
+    startTime: '18:45',
+    location: 'Updated meeting room',
+    until: '2027-02-24',
+    changes: {
+      '2026-12-22': { cancelled: true },
+      '2026-12-23': { title: 'Holiday meeting', flyer: '/flyers/open-na.pdf' },
+    },
+  };
+  const key = keyFor(legacy.id);
+  await store.write(key, encode(legacy), null);
+  const original = store.files.get(key)!;
+  const editor = async () => (await (await get('editor', cookie)).json()).entries as Editable[];
+  const entries = await editor();
+  assert.deepEqual(
+    entries.map((entry) => entry.record.id),
+    initialSchedule.map((s) => s.id),
   );
-  assert.deepEqual(await (await get('calendar')).json(), { series: [saturday] });
-  assert.doesNotMatch(await (await get('feed')).text(), /SUMMARY:Open NA Meeting/);
-  assert.deepEqual(await (await get('calendar')).json(), { series: [saturday] });
+  for (const [day, date] of [
+    [tuesday, '2026-12-22'],
+    [wednesday, '2026-12-23'],
+  ] as const) {
+    const entry = entries.find((e) => e.record.id === day.id)!;
+    assert.equal(entry.revision, null);
+    assert.deepEqual(entry.record, {
+      ...legacy,
+      id: day.id,
+      title: day.title,
+      description: day.description,
+      flyer: day.flyer,
+      days: day.days,
+      changes: { [date]: legacy.changes[date] },
+    });
+  }
+  assert.deepEqual(await (await get('calendar')).json(), { series: [monday, saturday] });
+  assert.equal((await post('save', { record: legacy, revision: original.revision }, cookie)).status, 409);
+  assert.equal((await post('save', { record: legacy, revision: null }, cookie)).status, 409);
+  assert.deepEqual(await store.list('series/'), [key]);
+  assert.deepEqual(store.files.get(key), original);
+});
+
+test('NA child saves are independent and stale writes cannot restore an unpublished meeting', async () => {
+  const { store, get, post, setup } = harness();
+  const cookie = await setup();
+  const legacy = {
+    ...combinedNA,
+    title: 'Staff title',
+    description: 'Staff notes',
+    flyer: '/flyers/saturday.pdf',
+  };
+  await store.write(keyFor(legacy.id), encode(legacy), null);
+  const read = async (day: Series) => (await schedule(store)).find((entry) => entry.record.id === day.id)!;
+  const tue = await read(tuesday);
+  const wed = await read(wednesday);
+  for (const day of [tue, wed]) {
+    assert.equal(day.record.title, legacy.title);
+    assert.equal(day.record.description, legacy.description);
+    assert.equal(day.record.flyer, legacy.flyer);
+    assert.equal(day.revision, null);
+  }
+  const save = (entry: Editable, changes: Partial<Series>) =>
+    post('save', { ...entry, record: { ...entry.record, ...changes } }, cookie);
+  const results = await Promise.all([
+    save(tue, { published: false }),
+    save(wed, { title: 'New Wednesday title' }),
+  ]);
+  assert.deepEqual(
+    results.map((r) => r.status),
+    [200, 200],
+  );
+  assert.equal((await save(tue, { published: true })).status, 409);
+  const live = await read(wednesday);
+  assert.ok(live.revision);
+  assert.deepEqual(await (await get('calendar')).json(), { series: [monday, live.record, saturday] });
+  assert.equal(live.record.title, 'New Wednesday title');
+  assert.equal((await save(live, { published: false })).status, 200);
+  assert.equal((await save(live, { published: true })).status, 409);
+  assert.deepEqual(await (await get('calendar')).json(), { series: [monday, saturday] });
+  assert.equal((await read(tuesday)).record.published, false);
+});
+
+test('a one-time, shortened or rescheduled legacy series gains no unintended dates', async () => {
+  for (const overrides of [
+    { days: [], startDate: '2026-12-16' },
+    { days: [2] },
+    { days: [3, 5] },
+    { until: '2026-12-15' },
+  ]) {
+    const { store } = fixtures();
+    const record = { ...combinedNA, ...overrides };
+    await store.write(keyFor(record.id), encode(record), null);
+    const children = (await schedule(store))
+      .map((e) => e.record)
+      .filter((s) => s.id === tuesday.id || s.id === wednesday.id);
+    const dates = (series: Series[]) => expand(series, '2026-12-15', '2027-01-15').map((e) => e.date);
+    assert.deepEqual(dates(children), dates([record]));
+  }
+});
+
+test('corrupt or mismatched meeting records fail closed instead of showing defaults', async (t) => {
+  const { store, get } = harness();
+  t.mock.method(console, 'error', () => {});
+  const key = keyFor(combinedNA.id);
+  for (const bad of [{ ...combinedNA, days: [9] }, { ...combinedNA, published: 'false' }, tuesday]) {
+    await store.write(key, encode(bad), store.files.get(key)?.revision ?? null);
+    for (const action of ['calendar', 'feed']) assert.equal((await get(action)).status, 503);
+  }
+});
+
+test('calendar and private storage reject blank or ambiguous revisions before any overwrite', async (t) => {
+  const { setup, post, store } = harness();
+  const cookie = await setup();
+  const record = initialSchedule[0]!;
+  const write = t.mock.method(store, 'write');
+  // Even a regression must never pass real credentials to the SDK during a test.
+  t.mock.property(process, 'env', {});
+  for (const revision of ['', ' ', '\t', '\u00a0', '""', '*', 'a,b', 'a\r\nb']) {
+    assert.equal((await post('save', { record, revision }, cookie)).status, 400);
+    assert.equal(await privateStore.write('series/fixture.json', new Uint8Array(), revision), false);
+  }
+  assert.equal(write.mock.callCount(), 0);
+  const tag = '"AbC-123"';
+  assert.equal(revisionSchema.parse(tag), tag);
+  assert.equal((await post('save', { record, revision: null }, cookie)).status, 200);
+  assert.equal((await post('save', { record, revision: null }, cookie)).status, 409);
+});
+
+test('first sign-in accepts a distinct 14-character password and only one racing setup', async () => {
+  const { code, get, post } = harness();
+  for (const password of [' '.repeat(14), code])
+    assert.equal((await post('setup', { code, password })).status, 401);
+  const password = randomUUID().slice(0, 14);
+  const attempts = await Promise.all([post('setup', { code, password }), post('setup', { code, password })]);
+  assert.deepEqual(attempts.map((res) => res.status).sort(), [200, 401]);
+  assert.equal((await get('editor', sessionCookie(attempts.find((res) => res.ok)!))).status, 200);
+  assert.equal((await post('login', { password })).status, 200);
+});
+
+test('an existing encrypted owner can log in and sign out independently on two browsers', async (t) => {
+  const { setup, keys, store, get, post, password } = harness();
+  await setup();
+  const path = 'staff/owner.bin';
+  const owner = store.files.get(path)!;
+  const { salt, hashed } = decrypt<{ salt: string; hashed: string }>(keys, path, owner.bytes);
+  assert.ok(await store.write(path, encrypt(keys, path, { salt, hashed }), owner.revision));
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const login = async () => sessionCookie(await post('login', { password }));
+  const [a, b] = await Promise.all([login(), login()]);
+  assert.notEqual(a, b);
+  const state = decrypt(keys, path, store.files.get(path)!.bytes);
+  for (const cookie of [a, b]) {
+    assert.equal((await get('editor', cookie)).status, 200);
+    assert.ok(!JSON.stringify(state).includes(cookie.split('=')[1]!));
+  }
+  const [logout, c] = await Promise.all([post('logout', {}, a), login()]);
+  assert.equal(logout.status, 200);
+  assert.equal((await get('editor', a)).status, 401);
+  assert.equal((await post('logout', {}, a)).status, 200);
+  for (const cookie of [b, c]) assert.equal((await get('editor', cookie)).status, 200);
+  const replacement = sessionCookie(await post('login', { password }, b));
+  assert.equal((await get('editor', b)).status, 401);
+  for (const cookie of [replacement, c]) assert.equal((await get('editor', cookie)).status, 200);
+});
+
+test('only one concurrent password change wins and it revokes all old sessions', async () => {
+  const { setup, password, post, get } = harness();
+  const a = await setup();
+  const b = sessionCookie(await post('login', { password }));
+  const change = (cookie: string) => post('change', { current: password, password: randomUUID() }, cookie);
+  const attempts = await Promise.all([change(a), change(b)]);
+  assert.deepEqual(attempts.map((res) => res.status).sort(), [200, 401]);
+  for (const cookie of [a, b]) assert.equal((await get('editor', cookie)).status, 401);
+  assert.equal((await get('editor', sessionCookie(attempts.find((res) => res.ok)!))).status, 200);
 });

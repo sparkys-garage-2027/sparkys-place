@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { legacy } from '../src/lib/history';
 import { messageSchema, neutralEventText, seriesSchema } from '../src/lib/model';
 import { saturday, initialSchedule } from '../src/lib/schedule';
+import { handoutPaths, handout } from '../src/build/meeting-flyers';
 import { retiredFlyer } from '../src/server/retired';
 
 const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -57,7 +58,7 @@ test('Visitor pages use neutral names, imagery, icons and colors', () => {
   }
 });
 
-test('Public media excludes retired art and flyers without a reviewed calendar entry', () => {
+test('Public media excludes retired art and flyers without a reviewed calendar entry', async () => {
   const media = readdirSync('public', { recursive: true, withFileTypes: true })
     .filter((entry) => !entry.isDirectory())
     .map((entry) => (entry.parentPath + '/' + entry.name).replaceAll('\\', '/').slice('public'.length));
@@ -69,16 +70,28 @@ test('Public media excludes retired art and flyers without a reviewed calendar e
   const referenced = new Set(
     [...initialSchedule, ...legacy].flatMap(({ flyer }) => (flyer?.startsWith('/flyers/') ? [flyer] : [])),
   );
-  assert.deepEqual(new Set(media.filter((path) => path.startsWith('/flyers/'))), referenced);
+  // Keep the old download working for subscriptions issued before the two days were separated.
+  referenced.add('/flyers/open-na.pdf');
+  assert.deepEqual(
+    new Set([...handoutPaths, ...media.filter((path) => path.startsWith('/flyers/'))]),
+    referenced,
+  );
   assert.ok(retiredFlyer('a5969f63be1c3b936d467730d21778a286ca76ec21904ac303d94d67aa7edc2c.pdf'));
-  for (const file of referenced)
-    assert.ok(!retiredFlyer(digest('public' + file)), 'Retired media in ' + file);
+  for (const file of referenced) {
+    const bytes = handoutPaths.includes(file) ? await handout(file) : readFileSync('public' + file);
+    if (handoutPaths.includes(file)) {
+      assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+      assert.ok(bytes.length < 320_000, 'Oversized print file ' + file);
+    }
+    assert.ok(!retiredFlyer(createHash('sha256').update(bytes).digest('hex')), 'Retired media in ' + file);
+  }
 });
 
 test('Public event wording is checked on series and individual dates', () => {
   for (const edit of [
     { title: 'Saturday Full Throttle Recovery' },
     { title: 'Community bike raffle' },
+    { title: 'Full Throttle Recovery Group bike night' },
     { description: 'Join us for a MOTORCYCLE rally.' },
     { changes: { '2026-12-19': { title: 'Full–Throttle' } } },
     { changes: { '2026-12-19': { description: 'Biker night and poker run' } } },
@@ -87,6 +100,7 @@ test('Public event wording is checked on series and individual dates', () => {
     assert.ok(!result.success, JSON.stringify(edit));
     assert.match(result.error.issues[0]!.message, /describe the meeting/i);
   }
+  for (const entry of initialSchedule) assert.ok(seriesSchema.safeParse(entry).success, entry.id);
   const visit = {
     ...saturday,
     title: 'Food drive and community trip',

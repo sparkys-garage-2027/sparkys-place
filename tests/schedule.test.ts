@@ -12,8 +12,11 @@ import {
 } from '../src/lib/dates';
 import {
   expand,
+  changedDetails,
   saturday,
-  openNA,
+  monday,
+  tuesday,
+  wednesday,
   initialSchedule,
   hasEnded,
   eventPath,
@@ -140,24 +143,57 @@ test('The November archive and six later calendar links stay distinct from activ
   assert.equal(expand([saturday], '2026-11-30', '2026-11-30').length, 0);
 });
 
-test('Only Suite 10-E recurs and both NA days use one flyer throughout the year', () => {
-  const next = allEvents(initialSchedule, '2026-12-14', '2026-12-20');
+test('Four independent Riverside schedules have their own weekly recurrence, room and flyer', () => {
+  const next = allEvents(initialSchedule, '2026-12-15', '2026-12-21');
   assert.deepEqual(
     next.map((e) => [e.date, e.title, e.startTime, e.endTime, e.flyer]),
     [
-      ['2026-12-15', 'Open NA Meeting', '19:00', '20:00', '/flyers/open-na.pdf'],
-      ['2026-12-16', 'Open NA Meeting', '19:00', '20:00', '/flyers/open-na.pdf'],
+      ['2026-12-15', 'Full Throttle Recovery Group', '19:00', '20:00', '/flyers/tuesday.pdf'],
+      ['2026-12-16', 'NA Book Study', '19:00', '20:00', '/flyers/wednesday.pdf'],
       ['2026-12-19', 'Share Your Disease', '20:00', '21:00', '/flyers/saturday.pdf'],
+      ['2026-12-21', 'Riverside Fireside Chat', '19:00', '20:00', '/flyers/monday.pdf'],
     ],
   );
+  assert.match(wednesday.description, /It Works: How and Why/);
+  assert.match(monday.description, /AA/);
+  assert.match(tuesday.description, /NA/);
   const year = expand(initialSchedule, '2027-01-01', '2027-12-31');
-  assert.equal(year.length, 156);
-  assert.ok(year.every((e) => e.location.includes('Suite 10-E')));
-  assert.equal(year.filter((e) => e.id === openNA.id && e.flyer === openNA.flyer).length, 104);
+  assert.equal(year.length, 208);
+  assert.equal(new Set(initialSchedule.map((s) => s.flyer)).size, 4);
+  for (const series of initialSchedule) {
+    const dates = year.filter((e) => e.id === series.id);
+    assert.equal(dates.length, 52);
+    assert.ok(
+      dates.every(
+        (e) =>
+          e.location.includes(series === monday ? 'Suite 10-C' : 'Suite 10-E') &&
+          e.flyer === series.flyer &&
+          weekDay(e.date) === series.days[0],
+      ),
+    );
+  }
+  const subscription = calendarFile(next);
+  for (const date of ['2026-12-15', '2026-12-16'])
+    assert.ok(subscription.includes('UID:open-na-' + date + '@sparkys-place.com'));
+  assert.match(subscription, /Suite 10-C/);
+  assert.match(subscription, /Suite 10-E/);
   for (const date of ['2026-12-05', '2026-12-12']) {
     const old = allEvents(initialSchedule, date, date);
     assert.equal(old.length, 1);
     assert.equal(old[0]?.endTime, '21:30');
     assert.equal(old[0]?.flyer, undefined);
   }
+});
+
+test('One-date time changes preserve later corrections to the regular room and title', () => {
+  const date = '2026-12-16';
+  const changes = { [date]: changedDetails(wednesday, { ...wednesday, startTime: '19:15' }) };
+  assert.deepEqual(changes[date], { startTime: '19:15' });
+  const result = occurrence(
+    { ...wednesday, title: 'Updated book study', location: 'New room', changes },
+    date,
+  );
+  assert.equal(result.startTime, '19:15');
+  assert.equal(result.location, 'New room');
+  assert.equal(result.title, 'Updated book study');
 });

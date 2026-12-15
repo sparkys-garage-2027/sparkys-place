@@ -96,19 +96,35 @@ test('Search metadata connects the visible venue, public number, verified social
   assert.equal(place.openingHoursSpecification.dayOfWeek.length, 7);
   assert.doesNotMatch(jsonLd(pageGraph('/jobs/', '</script>', 'x')), /<\/script>|JobPosting/);
 });
-test('Arena accepts only an approved partner destination and rejects generic or untrusted links', () => {
+test('Arena referral activation requires both a configured URL and an exact approval', () => {
   assert.equal(partnerReferral(''), null);
   const testURL = arena.registration + '?source=local-test-only';
-  assert.equal(partnerReferral(testURL), testURL);
+  assert.equal(partnerReferral(undefined, testURL), null);
+  assert.equal(partnerReferral(testURL, testURL), testURL);
+  assert.throws(() => partnerReferral(testURL), /must match/);
+  assert.throws(() => partnerReferral(testURL + '&extra=1', testURL), /must match/);
+  assert.throws(() => partnerReferral(testURL.replace('local', 'other'), testURL), /must match/);
+  assert.throws(() => partnerReferral(arena.registration + '?source='), /must match/);
+  assert.throws(() => partnerReferral(arena.locations + '?other=1'), /must match/);
+});
+
+test('Even a matching Arena configuration must use a safe, specific campaign destination', () => {
   for (const invalid of [
     arena.registration,
+    arena.registration + '?source=',
+    arena.registration + '?source=%20',
     arena.registration + '/#apply',
     arena.locations,
+    arena.locations + '?other=1',
     'https://www.arenastaffing.net/jobseekers',
+    'https://arena.talent-trekker.com/',
     'https://arena.talent-trekker.com.example.org/',
     'http://arenastaffing.net/apply',
     'https://x@arenastaffing.net/apply',
+    'https://arenastaffing.net:8443/apply',
+    'https://arenastaffing.net/apply#fragment',
     'javascript:alert(1)',
+    'invalid',
   ])
-    assert.throws(() => partnerReferral(invalid));
+    assert.throws(() => partnerReferral(invalid, invalid));
 });

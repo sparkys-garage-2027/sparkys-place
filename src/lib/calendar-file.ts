@@ -1,6 +1,6 @@
 import { site } from '../data/site.js';
 import { addDays, today, wallTime } from './dates.js';
-import { eventPath, expand, type Occurrence, type Series } from './schedule.js';
+import { eventPath, expand, openNAChild, type Occurrence, type Series } from './schedule.js';
 
 const stamp = (time: Date) => time.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
 const escapeText = (s: string) =>
@@ -54,7 +54,7 @@ export function calendarFile(events: Occurrence[], now = new Date()) {
     const dtype = e.allDay ? ';VALUE=DATE' : '';
     lines.push(
       'BEGIN:VEVENT',
-      'UID:' + e.id + '-' + e.date + '@sparkys-place.com',
+      'UID:' + (e.id === openNAChild(e.date) ? 'open-na' : e.id) + '-' + e.date + '@sparkys-place.com',
       'DTSTAMP:' + stamp(now),
       'DTSTART' + dtype + ':' + start,
     );

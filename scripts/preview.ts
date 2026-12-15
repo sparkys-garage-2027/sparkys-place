@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import sirv from 'sirv';
 import { publicList } from '../src/server/public-list';
@@ -23,8 +24,11 @@ createServer(async (req, res) => {
   const url = new URL(req.url || '/', base);
   if (url.pathname === '/events/list/' || url.pathname === '/events/list') {
     const calendar = new Request(new URL('/api/site/?action=calendar', base));
-    const response = await publicList(new Request(url, { method: req.method }), async () =>
-      test ? service(calendar, runtime) : previewResponse(calendar),
+    const response = await publicList(
+      new Request(url, { method: req.method }),
+      async () => (test ? service(calendar, runtime) : previewResponse(calendar)),
+      // A local rebuild changes the script hashes even when the preview server is still running.
+      await readFile('generated/schedule.html', 'utf8').catch(() => ''),
     );
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));

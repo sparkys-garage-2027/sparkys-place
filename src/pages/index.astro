@@ -166,7 +166,7 @@ import '../styles/events.css';
 </Site>
 <script>
   import { loadSchedule, eventList, problem } from '../scripts/events';
-  import { eventPath, expand, hasEnded } from '../lib/schedule';
+  import { initialSchedule, eventPath, expand, hasEnded } from '../lib/schedule';
   import { today, addDays, dateLabel, clockLabel, weekDay } from '../lib/dates';
   const box = document.querySelector<HTMLElement>('#upcoming')!;
   const next = document.querySelector<HTMLAnchorElement>('#next-date')!;
@@ -187,16 +187,33 @@ import '../styles/events.css';
           seen.add(key);
           return true;
         })
-        .slice(0, 3);
+        .slice(0, 4);
       const first = entries[0];
       if (first) {
         const day = dateLabel(first.date, { weekday: 'short', month: 'short', day: 'numeric' });
         const label =
-          first.id === 'saturday-open-recovery' || first.title.toLowerCase().includes('meeting')
+          initialSchedule.some((s) => s.id === first.id) || first.title.toLowerCase().includes('meeting')
             ? 'Next meeting'
             : 'Up next';
-        next.textContent = label + ' · ' + day + ' at ' + clockLabel(first.startTime);
-        next.setAttribute('aria-label', next.textContent + ' Pacific, ' + first.title);
+        next.textContent =
+          label +
+          ' · ' +
+          day +
+          ' at ' +
+          clockLabel(first.startTime) +
+          (first.location.includes('Suite 10-C') ? ' · Suite 10-C' : '');
+        next.setAttribute(
+          'aria-label',
+          label +
+            ' · ' +
+            day +
+            ' at ' +
+            clockLabel(first.startTime) +
+            ' Pacific, ' +
+            first.title +
+            ', ' +
+            first.location,
+        );
         next.href = eventPath(first);
       } else resetNext();
       box.replaceChildren(

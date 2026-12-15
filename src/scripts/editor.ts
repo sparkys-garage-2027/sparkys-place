@@ -1,6 +1,14 @@
 import { node, anchor } from './events';
 import { call, byId, input, report, say, show, action } from './staff-api';
-import { type Series, type Details, expand, occurrence, seriesSummary, isCancelled } from '../lib/schedule';
+import {
+  type Series,
+  type Details,
+  changedDetails,
+  expand,
+  occurrence,
+  seriesSummary,
+  isCancelled,
+} from '../lib/schedule';
 import { fileType, seriesSchema, type Editable, mediaTypes } from '../lib/model';
 import { today, addDays, weekDay, dateLabel, timeLabel } from '../lib/dates';
 import { venue } from '../data/site';
@@ -178,7 +186,15 @@ export function setupEditor() {
           s.published ? 'danger' : 'btn small',
         ),
       );
-      list.append(row(s.title, description, ...controls));
+      const card = row(s.title, description, ...controls);
+      const where = node('p', 'record-location', s.location);
+      if (s.flyer) {
+        const flyer = flyerLink(s.flyer, 'View flyer');
+        flyer.setAttribute('aria-label', 'View flyer for ' + s.title + ' (opens in new tab)');
+        where.append(flyer);
+      }
+      card.firstElementChild!.append(where);
+      list.append(card);
     }
   }
   async function loadEditor() {
@@ -325,7 +341,9 @@ export function setupEditor() {
     if (single) {
       const previous = record.changes[single];
       if (previous && !isCancelled(previous) && previous.flyer) details.flyer = previous.flyer;
-      record.changes[single] = details;
+      const change = changedDetails(record, details);
+      if (Object.keys(change).length) record.changes[single] = change;
+      else delete record.changes[single];
     } else {
       record.startDate = field('startDate').value;
       record.days = repeat.checked ? dayChecks.filter((c) => c.checked).map((c) => Number(c.value)) : [];
