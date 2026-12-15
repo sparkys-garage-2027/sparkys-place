@@ -1,0 +1,183 @@
+.staff {
+  max-width: 960px;
+}
+.staff h1 {
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+}
+.staff h2 {
+  font-size: clamp(1.72rem, 3vw, 2.2rem);
+}
+.staff h3 {
+  font-size: 1.4rem;
+}
+.staff p {
+  margin-block: 0.6em;
+}
+.staff-head,
+.record,
+.staff #staff-nav,
+.staff .check,
+.staff .day-checks label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.staff-head,
+.record {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#staff-state:empty {
+  margin: 0;
+}
+#staff-state:not(:empty) {
+  padding: 15px 20px;
+  background: var(--light);
+  border-radius: 10px;
+  margin-top: 22px;
+  font-weight: 580;
+}
+#staff-state.error:not(:empty) {
+  background: #fbe4de;
+}
+#staff-nav {
+  margin: 28px 0 36px;
+  border-bottom: 1px solid var(--rule);
+  gap: 24px;
+  flex-wrap: wrap;
+}
+#staff-nav button {
+  font-weight: 710;
+  padding: 12px 0;
+  border-bottom: 3px solid transparent;
+  color: var(--ink);
+}
+#staff-nav button[aria-current] {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.staff #credentials {
+  max-width: 550px;
+}
+.admin-panel,
+#handoff {
+  margin-top: 32px;
+  border: 1px solid var(--rule);
+  background: white;
+  padding: clamp(19px, 3.5vw, 44px);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 23px;
+}
+.staff .section-head {
+  margin-bottom: 1em;
+}
+.staff .record,
+.message-card {
+  padding-block: 25px;
+  border-bottom: 1px solid var(--rule);
+}
+.staff .record:first-child,
+#messages {
+  border-top: 1px solid var(--rule);
+  margin-top: 22px;
+}
+.staff .record p {
+  font-size: 0.97rem;
+  margin-bottom: 0;
+}
+.staff :is(p, h2, h3, strong) {
+  overflow-wrap: anywhere;
+}
+.staff #recurrence {
+  padding: 18px;
+  background: var(--light);
+  margin-block: 22px 0;
+  border-radius: 12px;
+}
+.staff #recurrence legend {
+  background: var(--light);
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.day-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.staff .day-checks label,
+.staff .check {
+  cursor: pointer;
+  font-weight: 620;
+  min-height: 35px;
+}
+.staff input[type='checkbox'] {
+  margin: 0;
+}
+.staff :is(input, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+.staff .small-copy {
+  font-size: 0.91rem;
+}
+#summary ul {
+  padding-left: 1.2em;
+}
+#summary p,
+.message-text {
+  white-space: pre-line;
+}
+#dates label {
+  display: block;
+  margin: 22px 0;
+  width: min(100%, 270px);
+}
+.staff .arrow {
+  justify-self: start;
+}
+.staff .actions {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.staff .danger {
+  color: #932c0d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 40px;
+}
+.message-card summary {
+  font-weight: 690;
+  cursor: pointer;
+}
+.message-card .message-text {
+  background: var(--light);
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+@media (max-width: 620px) {
+  .staff #staff-nav {
+    gap: 14px;
+  }
+  .staff nav button {
+    font-size: 0.92rem;
+  }
+  .staff .btn {
+    padding-inline: 16px;
+  }
+  #editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .staff .record {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .staff .record > div {
+    width: 100%;
+  }
+  .staff input[type='file'] {
+    font-size: 0.84rem;
+    padding-inline: 7px;
+  }
+}

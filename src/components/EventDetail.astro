@@ -1,0 +1,146 @@
+---
+import '../styles/events.css';
+import { ArrowLeft, Clock3, MapPin, CalendarDays, ArrowUpRight, Download } from '@lucide/astro';
+import { dateLabel, timeLabel } from '../lib/dates';
+import type { Occurrence } from '../lib/schedule';
+import { site } from '../data/site';
+interface Props {
+  event?: Occurrence;
+}
+const { event: e } = Astro.props;
+---
+
+<section class="wrap detail" id="details" data-id={e?.id} data-date={e?.date}>
+  <a class="arrow back" href="/events/month/" id="back">
+    <ArrowLeft aria-hidden="true" size="20" />
+    Meeting calendar
+  </a>
+  <div id="event-status" role="status"></div>
+  <div class="eyebrow" id="detail-type">
+    {e?.slug && e.id.startsWith('wp-') ? 'Past event' : 'Sparky’s Place'}
+  </div>
+  <h1 id="event-title">{e?.title || 'Meeting details'}</h1>
+  <div id="event-info" hidden={!e}>
+    <div class="facts">
+      <p>
+        <CalendarDays size="22" aria-hidden="true" />
+        <span id="event-date">
+          {e && dateLabel(e.date)}
+          {e?.endDate ? ' – ' + dateLabel(e.endDate) : ''}
+        </span>
+      </p>
+      <p>
+        <Clock3 size="22" aria-hidden="true" />
+        <span id="event-time">
+          {e?.allDay ? 'All day' : e && timeLabel(e.startTime, e.endTime) + ' Pacific'}
+        </span>
+      </p>
+      <p id="where" hidden={!e?.location}>
+        <MapPin size="22" aria-hidden="true" />
+        <span id="event-location">{e?.location}</span>
+      </p>
+    </div>
+    <p id="event-description" class="description">
+      {e?.description}
+    </p>
+    <div class="actions">
+      <a
+        id="event-flyer"
+        href={e?.flyer}
+        hidden={!e?.flyer}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn"
+      >
+        {e?.slug && e.id.startsWith('wp-') ? 'Original flyer' : 'View flyer'}
+        <ArrowUpRight size="18" aria-hidden="true" />
+      </a>
+      <a href={site.maps} id="event-directions" class="btn outline" hidden>
+        Get directions <ArrowUpRight aria-hidden="true" size="18" />
+      </a>
+      <a id="event-google" class="arrow" hidden target="_blank" rel="noopener noreferrer">
+        Google Calendar
+        <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+      <a id="event-export" download="sparkys-place.ics" hidden class="arrow">
+        <Download size={18} aria-hidden="true" />
+        Download .ics
+      </a>
+    </div>
+  </div>
+  {!e && (
+    <noscript>
+      <p>
+        Please enable JavaScript for live meeting details or call <a href={site.phoneLink}>{site.phone}</a>.
+      </p>
+    </noscript>
+  )}
+</section>
+<script>
+  import { validDate, dateLabel, timeLabel } from '../lib/dates';
+  import { hasEnded, onDate, occurrence } from '../lib/schedule';
+  import { site, venue } from '../data/site';
+  import { loadSchedule, problem } from '../scripts/events';
+  import { calendarFile, googleEvent } from '../lib/calendar-file';
+  const detail = document.querySelector<HTMLElement>('#details')!;
+  const params = new URLSearchParams(location.search);
+  const id = detail.dataset.id || params.get('id');
+  const date = detail.dataset.date || params.get('date') || '';
+  const title = document.querySelector<HTMLElement>('#event-title')!;
+  const info = document.querySelector<HTMLElement>('#event-info')!;
+  const status = document.querySelector<HTMLElement>('#event-status')!;
+  const link = (key: string) => document.querySelector<HTMLAnchorElement>('#event-' + key)!;
+  function unavailable(message: string) {
+    info.hidden = true;
+    title.textContent = message;
+    status.replaceChildren(problem('Please call us to confirm meeting times.'));
+  }
+  async function render() {
+    if (!validDate(date) || !id) {
+      unavailable('Event unavailable');
+      return;
+    }
+    document.querySelector<HTMLAnchorElement>('#back')!.href = '/events/month/?date=' + date;
+    if (detail.dataset.id?.startsWith('wp-')) return;
+    try {
+      const record = (await loadSchedule()).find((s) => s.id === id);
+      if (!record || !onDate(record, date)) {
+        unavailable('This event is no longer scheduled.');
+        return;
+      }
+      const e = occurrence(record, date);
+      if (e.cancelled) {
+        unavailable('This meeting has been canceled.');
+        return;
+      }
+      const past = hasEnded(e);
+      document.querySelector('#detail-type')!.textContent = past ? 'Past event' : 'Upcoming event';
+      title.textContent = e.title;
+      document.title = e.title + ' | ' + dateLabel(date) + ' | ' + site.name;
+      document.querySelector('#event-date')!.textContent = dateLabel(date);
+      document.querySelector('#event-time')!.textContent = timeLabel(e.startTime, e.endTime) + ' Pacific';
+      document.querySelector<HTMLElement>('#where')!.hidden = !e.location;
+      document.querySelector('#event-location')!.textContent = e.location;
+      document.querySelector('#event-description')!.textContent = e.description;
+      link('flyer').hidden = !e.flyer;
+      if (e.flyer) link('flyer').href = e.flyer;
+      if (!past) {
+        link('directions').hidden = !e.location;
+        link('directions').href =
+          e.location === venue
+            ? site.maps
+            : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(e.location);
+        link('google').hidden = false;
+        link('google').href = googleEvent(e);
+        link('export').hidden = false;
+        link('export').href = URL.createObjectURL(
+          new Blob([calendarFile([e])], { type: 'text/calendar;charset=utf-8' }),
+        );
+      }
+      info.hidden = false;
+    } catch {
+      unavailable('We couldn’t load this event.');
+    }
+  }
+  void render();
+</script>

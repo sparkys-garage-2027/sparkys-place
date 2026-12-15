@@ -1,0 +1,24 @@
+---
+import { UsersRound, Leaf, HandHeart, Sunrise, HeartHandshake, Sprout, Heart, Compass } from '@lucide/astro';
+import { values } from '../data/site';
+const icons = [Heart, Sunrise, Compass, UsersRound, Leaf, Sprout, HeartHandshake, HandHeart];
+---
+
+<section class="values section">
+  <div class="wrap">
+    <div class="eyebrow">What guides us</div>
+    <h2>Our core values</h2>
+    <div class="value-grid">
+      {values.map(([key, desc], i) => {
+        const Icon = icons[i]!;
+        return (
+          <div>
+            <Icon size={32} stroke-width={1.6} aria-hidden="true" />
+            <h3>{key}</h3>
+            <p>{desc}</p>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>

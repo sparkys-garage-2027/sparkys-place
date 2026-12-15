@@ -1,0 +1,27 @@
+# Coordination board
+
+The shared task queue is the [open issues](https://github.com/sparkys-garage-2027/sparkys-place/issues?q=is%3Aissue%20is%3Aopen) and [open pull requests](https://github.com/sparkys-garage-2027/sparkys-place/pulls). Use one issue or draft pull request per task to make a claim visible before a branch merges. Assign the responsible account. Add the individual author or session to the title or first line if several people or tools use the same account.
+
+| Area | Assigned work | Author notes | State |
+| --- | --- | --- | --- |
+| Public site and integration | Codex, `rebuild/nonprofit-site` on `033b07d` | Replaced the temporary page. Preserved logo, mission, event links, resources, donation form and contact information. | Implemented |
+| Visitor experience | Design review and accessibility QA | Checked layout, navigation, meeting search, text spacing and common screen widths. Regression tests in `tests/accessible.spec.ts`. | Reviewed |
+| Content and partnerships | Recovery-site research | Reviewed original flyers and directories. Record of dates held for confirmation in [audit](docs/AUDIT.md). | Reviewed |
+| Calendar, contact and staff sign-in | Codex with hosting review | One data source, separate preview fixtures, encrypted inbox and conditional calendar writes. Tests in `tests/server.test.ts` and `tests/workflows.spec.ts`. | Implemented |
+| Arena activation | Owner and site maintainer | Requires a partner-issued referral URL. See [launch notes](docs/LAUNCH.md). | Waiting for Arena |
+| Domain handover | Domain owner and site maintainer | Keep current DNS and mail settings intact until cutover. | Pending cutover |
+
+## New task entry
+
+Copy these fields into the issue or draft pull request. Update the same entry when work changes hands.
+
+- Task, owner and session
+- State, branch, base commit and start time in UTC
+- Pages, files or services being changed and any shared owners
+- Dependencies, decisions and author notes
+- Tests, visual checks and rollback plan
+- Integrator, final base, tested head, merge commit and deployment verification
+
+## Merge order
+
+Check the live queue before claiming a task or starting integration. Resolve overlapping edits with their author. The integrator takes one request at a time, records the claim, checks the latest remote base and runs `npm run premerge`. When another request lands first, rebuild the pending work from the new main as described in [AGENTS.md](AGENTS.md). Review the combined output again. Retire superseded requests with a link to their replacements.

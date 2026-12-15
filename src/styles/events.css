@@ -1,0 +1,624 @@
+.event-list {
+  border-top: 1px solid var(--rule);
+}
+.event-list > p {
+  margin-block: 20px;
+}
+.meeting {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 36px);
+  border-bottom: 1px solid var(--rule);
+  padding-block: 24px;
+}
+.day-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: #faeada;
+  border-radius: 13px;
+  width: 84px;
+  height: 88px;
+  color: var(--orange);
+  line-height: 1.05;
+  gap: 4px;
+}
+.day-box span {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+.day-box b {
+  font: 580 2.2rem/1 var(--display);
+  color: var(--ink);
+}
+.meeting-body {
+  flex: 1;
+}
+.meeting-body h3 {
+  font-size: clamp(1.32rem, 2vw, 1.65rem);
+  font-weight: 560;
+  line-height: 1.25;
+  margin-block: 5px;
+}
+.meeting-body h3 a {
+  text-decoration: none;
+}
+.meeting-time {
+  color: var(--orange);
+  font-size: 0.92rem;
+  font-weight: 740;
+}
+.meeting-where {
+  color: var(--muted);
+  font-size: 0.97rem;
+}
+.flyer-link {
+  font-size: 0.98rem;
+  font-weight: 670;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.meeting-arrow {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-size: 1.45rem;
+  font-weight: 470;
+  border: 1px solid #c8cdbc;
+  text-decoration: none;
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background 0.15s;
+}
+.meeting-arrow:hover {
+  background: var(--green);
+  color: white;
+}
+.empty {
+  padding: 30px 18px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--light);
+  border-radius: 10px;
+}
+@media (max-width: 760px) {
+  .meeting {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: start;
+    gap: 10px 16px;
+  }
+  .day-box {
+    width: 64px;
+    height: 72px;
+    border-radius: 10px;
+  }
+  .day-box b {
+    font-size: 1.85rem;
+  }
+  .meeting-arrow {
+    display: none;
+  }
+  .meeting-time,
+  .meeting-where {
+    font-size: 0.9rem;
+  }
+  .flyer-link {
+    grid-column: 2;
+    justify-self: start;
+    padding-block: 6px;
+    font-size: 0.92rem;
+  }
+}
+.calendar-page {
+  padding-block: 48px 70px;
+}
+.tools,
+.period,
+.cal-bottom,
+.view-switch,
+.move,
+.jump,
+.subscribe summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tools,
+.period,
+.cal-bottom {
+  justify-content: space-between;
+}
+.tools {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 28px;
+}
+.period {
+  margin-block: 28px;
+  flex-wrap: wrap;
+}
+.period h2 {
+  font-size: clamp(1.55rem, 2.2vw, 2.25rem);
+  text-align: center;
+}
+.move {
+  gap: 8px;
+}
+.jump {
+  font-size: 0.88rem;
+  font-weight: 580;
+}
+.jump span {
+  white-space: nowrap;
+}
+.jump input[type='date'] {
+  margin-top: 0;
+  min-height: 44px;
+  padding-block: 8px;
+  max-width: 163px;
+}
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #a9b2a4;
+  color: var(--ink);
+  background: white;
+  border-radius: 50%;
+}
+.icon-btn:hover {
+  background: var(--light);
+}
+.search {
+  position: relative;
+  max-width: 100%;
+  width: 340px;
+}
+.search svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.search input[type='search'] {
+  padding-left: 46px;
+  margin: 0;
+  border-radius: 26px;
+  min-height: 50px;
+}
+.view-switch {
+  background: var(--light);
+  border-radius: 30px;
+  gap: 0;
+  padding: 4px;
+}
+.view-switch a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.96rem;
+  gap: 8px;
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 26px;
+  text-decoration: none;
+  font-weight: 670;
+  color: var(--ink);
+}
+.view-switch a:hover {
+  background: #eae4d5;
+}
+.view-switch a[aria-current] {
+  background: var(--green);
+  color: white;
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--rule);
+  gap: 1px;
+}
+.weekday {
+  background: var(--green);
+  color: white;
+  text-align: center;
+  font-weight: 630;
+  padding: 11px 0;
+}
+.date-cell {
+  background: white;
+  min-height: 112px;
+  padding: 7px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-direction: column;
+}
+.date-cell.outside {
+  background: #f4f2eb;
+  color: #606a63;
+}
+.day-link {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: 0.99rem;
+  font-weight: 620;
+  text-decoration: none;
+  border-radius: 50%;
+}
+.day-link:hover {
+  background: var(--light);
+}
+.current .day-link {
+  background: var(--orange);
+  color: white;
+}
+.grid-link {
+  font-size: 0.89rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #243e36;
+  font-weight: 710;
+  background: #fce8d0;
+  text-decoration: none;
+  border-left: 3px solid var(--accent);
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.grid-link span {
+  display: block;
+  color: #8d3416;
+  font-size: 0.84rem;
+  margin-bottom: 3px;
+}
+.grid-link:hover {
+  color: #822608;
+  background: #ffdcba;
+}
+.month :focus-visible {
+  outline-offset: 0;
+}
+.mobile-list {
+  display: none;
+}
+.month + .event-list {
+  border: 0;
+  margin-top: 20px;
+}
+#search-summary:not(.sr-only) {
+  margin-block: 10px;
+}
+.cal-bottom {
+  align-items: flex-start;
+  margin-top: 20px;
+}
+.subscribe summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 700;
+  min-height: 52px;
+  list-style: none;
+}
+.subscribe summary::-webkit-details-marker {
+  display: none;
+}
+.subscribe summary::after {
+  content: '+';
+  font-weight: 500;
+  font-size: 1.4rem;
+}
+.subscribe[open] summary::after {
+  content: '−';
+}
+.subscribe div {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--light);
+  border-radius: 10px;
+}
+.detail {
+  max-width: 860px;
+  margin-inline: auto;
+  padding-block: 45px 80px;
+}
+.detail .back {
+  margin-bottom: 35px;
+}
+.detail h1 {
+  font-size: clamp(2.4rem, 4.6vw, 4rem);
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.detail p {
+  font-size: 1.12rem;
+  overflow-wrap: anywhere;
+}
+.detail .description {
+  margin-block: 26px;
+  white-space: pre-line;
+}
+.detail .facts {
+  border-block: 1px solid var(--rule);
+  padding-block: 22px;
+  display: grid;
+  gap: 12px;
+}
+.detail .facts p {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin: 0;
+}
+.facts svg {
+  color: var(--orange);
+  margin-top: 4px;
+}
+.detail .actions {
+  margin-top: 16px;
+}
+.detail .note {
+  margin-bottom: 26px;
+}
+.archive .event-list {
+  margin-top: 32px;
+}
+.archive h2 {
+  font-size: 2rem;
+  margin: 2em 0 1em;
+}
+.archive details {
+  padding-block: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.archive summary {
+  cursor: pointer;
+  font-family: var(--display);
+  font-weight: 540;
+  color: var(--green);
+  font-size: 1.5rem;
+}
+.archive summary span {
+  font: 600 0.92rem var(--body);
+  color: var(--muted);
+  margin-left: 12px;
+}
+.archive .meeting:last-child {
+  border: 0;
+}
+@media (max-width: 950px) {
+  .period h2 {
+    width: 100%;
+    order: -1;
+    text-align: left;
+  }
+  .jump span {
+    display: none;
+  }
+  .date-cell {
+    min-height: 94px;
+    padding: 4px;
+  }
+  .grid-link {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 760px) {
+  .tools {
+    flex-direction: column;
+    gap: 19px;
+    padding-bottom: 22px;
+  }
+  .calendar-page {
+    padding-block: 28px 42px;
+  }
+  .search,
+  .view-switch {
+    width: 100%;
+  }
+  .view-switch a {
+    flex: auto;
+    padding-inline: 10px;
+    font-size: 0.92rem;
+  }
+  .mobile-list {
+    display: block;
+  }
+  .month {
+    border-radius: 9px;
+  }
+  .weekday {
+    font-size: 0.79rem;
+    padding-block: 8px;
+  }
+  .grid-link {
+    display: none;
+  }
+  .date-cell {
+    min-height: 48px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .date-cell.has-events {
+    background: #fbecd9;
+  }
+  .has-events:after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--orange);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .day-link {
+    height: 100%;
+    width: 100%;
+    border-radius: 0;
+    font-size: 0.93rem;
+  }
+  .current.has-events:after {
+    background: white;
+  }
+  .period {
+    gap: 14px 6px;
+    margin-block: 20px;
+  }
+  .move {
+    gap: 5px;
+  }
+  .move .btn.small {
+    padding-inline: 12px;
+    font-size: 0.88rem;
+  }
+  .jump {
+    max-width: calc(100% - 173px);
+    flex: 1;
+  }
+  .jump input[type='date'] {
+    padding-inline: 4px;
+    min-width: 0;
+    width: 100%;
+    font-size: 0.9rem;
+    max-width: 160px;
+    margin-left: auto;
+  }
+  .cal-bottom {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .cal-bottom .arrow,
+  .subscribe summary {
+    font-size: 0.94rem;
+    gap: 7px;
+  }
+  .detail .actions {
+    display: grid;
+    justify-content: stretch;
+  }
+  .detail .btn {
+    justify-content: center;
+  }
+}
+@media (max-width: 360px) {
+  .jump {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+  .jump span {
+    display: block;
+  }
+  .jump input[type='date'] {
+    margin: 0;
+  }
+}
+.meeting-intro {
+  max-width: 64ch;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-block: 8px 6px;
+}
+.meeting-body,
+.record {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.meeting-time {
+  font-variant-numeric: tabular-nums;
+}
+#calendar .arrow {
+  background: none;
+  border: none;
+  min-height: 52px;
+}
+@media print {
+  .top,
+  .footer,
+  .connect,
+  .tools,
+  .move,
+  .jump,
+  .cal-bottom,
+  .month,
+  .meeting-arrow,
+  .flyer-link,
+  .skip,
+  .intro,
+  #search-summary {
+    display: none !important;
+  }
+  @page {
+    margin: 14mm;
+  }
+  body,
+  main,
+  .calendar-page {
+    color: #111 !important;
+    background: white !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  .calendar-page::before {
+    content: 'Sparky’s Place  ·  951-324-1032  ·  Riverside, CA  ·  Pacific time';
+    font-weight: 700;
+    font-size: 12pt;
+    display: block;
+  }
+  .period {
+    margin-block: 12pt !important;
+  }
+  .period h2 {
+    font-size: 18pt !important;
+  }
+  .mobile-list,
+  .event-list {
+    display: block !important;
+    margin-top: 0 !important;
+  }
+  .meeting {
+    display: flex;
+    break-inside: avoid;
+    gap: 18pt;
+    padding: 10pt 0;
+  }
+  .meeting-body h3 {
+    font-size: 13pt;
+  }
+  .meeting-body p,
+  .meeting-time {
+    font-size: 10pt;
+    color: #111;
+  }
+  .day-box {
+    height: auto;
+    width: 38pt;
+  }
+  .day-box span,
+  .day-box b {
+    font-size: 12pt;
+    color: #111;
+  }
+}

@@ -1,0 +1,144 @@
+---
+import Site from '../layouts/Site.astro';
+import Intro from '../components/Intro.astro';
+import Connect from '../components/Connect.astro';
+import { ArrowUpRight } from '@lucide/astro';
+import { resources } from '../data/site';
+const groups = [...new Set(resources.map((r) => r.category))];
+---
+
+<Site
+  title="Recovery resources"
+  description="Local meetings in Riverside, national recovery fellowships, sober living homes and resources for families and friends."
+>
+  <Intro
+    kicker="Find support"
+    title="Recovery resources"
+    description="Find local meetings, connect with others in recovery or get support for someone you love."
+  />
+  <section class="wrap section library">
+    <div class="index">
+      <h2>Support networks</h2>
+      <nav aria-label="Resource categories">
+        {groups.map((g, i) => (
+          <a href={'#group-' + i}>{g}</a>
+        ))}
+      </nav>
+      <p>Resource links open in a new tab.</p>
+    </div>
+    <div>
+      {groups.map((g, i) => (
+        <section class="resource-group" id={'group-' + i}>
+          <h2>{g}</h2>
+          {resources
+            .filter((r) => r.category === g)
+            .map((r) => (
+              <article>
+                <h3>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer">
+                    {r.name}
+                    <ArrowUpRight size="23" aria-hidden="true" />
+                  </a>
+                </h3>
+                <p>{r.description}</p>
+                {r.local && (
+                  <a class="arrow" href={r.local} target="_blank" rel="noopener noreferrer">
+                    {r.label || 'Inland Empire meetings'} <ArrowUpRight size="18" aria-hidden="true" />
+                  </a>
+                )}
+              </article>
+            ))}
+        </section>
+      ))}
+    </div>
+  </section>
+  <Connect />
+</Site>
+<style>
+  .library {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    gap: 8%;
+    align-items: start;
+  }
+  .index {
+    padding: 30px;
+    background: var(--light);
+    border-radius: var(--radius);
+    position: sticky;
+    top: 24px;
+  }
+  .index h2 {
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+  }
+  .index a {
+    display: block;
+    padding: 9px 0;
+    font-weight: 670;
+    color: var(--ink);
+  }
+  .index a:hover {
+    color: var(--orange);
+  }
+  .index p {
+    font-size: 0.91rem;
+    margin-top: 22px;
+    color: var(--muted);
+  }
+  .resource-group + .resource-group {
+    margin-top: 52px;
+  }
+  .resource-group h2 {
+    font-size: clamp(1.9rem, 3vw, 2.7rem);
+    margin-bottom: 10px;
+  }
+  article {
+    padding-block: 25px;
+    border-bottom: 1px solid var(--rule);
+  }
+  article h3 {
+    font-size: clamp(1.16rem, 1.5vw, 1.35rem);
+    font-family: var(--body);
+    font-weight: 720;
+  }
+  article h3 a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--orange);
+  }
+  article h3 a:hover {
+    text-decoration: underline;
+  }
+  article p {
+    margin-top: 10px;
+    font-size: 1.06rem;
+    padding-right: 26px;
+  }
+  article .arrow {
+    min-height: 36px;
+    margin-top: 8px;
+  }
+  @media (max-width: 850px) {
+    .library {
+      display: block;
+    }
+    .index {
+      position: static;
+      margin-bottom: 38px;
+      padding: 20px 26px;
+    }
+    .index p,
+    .index h2 {
+      margin: 4px 0 10px;
+    }
+    .index nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 20px;
+    }
+  }
+</style>

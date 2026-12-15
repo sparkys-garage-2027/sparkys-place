@@ -1,0 +1,281 @@
+---
+import { Phone, Mail, MapPin, Clock3, ArrowUpRight, ArrowRight, Send } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+import Intro from '../../components/Intro.astro';
+import { site } from '../../data/site';
+import { buildMode } from '../../lib/hosting';
+const native = buildMode(process.env) === 'netlify';
+---
+
+<Site
+  title="Contact and directions"
+  description="Call Sparky’s Place at 951-324-1032 or visit 12155 Magnolia Ave, Suite 10-E, Riverside, CA. Open every day from 10 AM to 10 PM."
+>
+  <Intro
+    title="Get in touch"
+    kicker="Contact Sparky’s Place"
+    description="Have a question about a meeting, your first visit or finding support? We’d love to hear from you."
+  />
+  <section class="wrap section two-col contact">
+    <div>
+      <h2>Plan a visit</h2>
+      <div class="facts">
+        <div>
+          <MapPin aria-hidden="true" />
+          <p>
+            {site.street}
+            <br />
+            {site.city}
+            <br />
+            <a href={site.maps} target="_blank" rel="noopener noreferrer" class="inline-arrow">
+              Get directions <ArrowUpRight size="17" aria-hidden="true" />
+            </a>
+          </p>
+        </div>
+        <div>
+          <Clock3 aria-hidden="true" />
+          <p>Open every day, {site.hours}</p>
+        </div>
+        <div>
+          <Phone aria-hidden="true" />
+          <a href={site.phoneLink}>{site.phone}</a>
+        </div>
+        <div>
+          <Mail aria-hidden="true" />
+          <a href={'mailto:' + site.email}>{site.email}</a>
+        </div>
+      </div>
+      <div id="map">
+        <button class="btn small outline" type="button" id="load-map" data-src={site.mapEmbed}>
+          <MapPin size="18" aria-hidden="true" />
+          Show Google map
+        </button>
+        <noscript>
+          <a href={site.maps}>Open directions</a>
+        </noscript>
+      </div>
+      <a class="arrow" href="/events/month/">
+        Find a meeting <ArrowRight size="18" aria-hidden="true" />
+      </a>
+    </div>
+    <div class="message" id="write">
+      <h2>Send us a message</h2>
+      <p>
+        Please leave out medical information and other sensitive details. We don’t monitor this inbox for
+        emergencies.
+      </p>
+      <form
+        id="contact"
+        name="contact"
+        method="post"
+        action={native ? '/contact/sent/' : '/api/site?action=contact'}
+        data-netlify={native ? 'true' : undefined}
+        data-netlify-honeypot={native ? 'company' : undefined}
+        class="form-grid"
+      >
+        {native && <input type="hidden" name="form-name" value="contact" />}
+        <label hidden>
+          Company <input name="company" tabindex="-1" autocomplete="off" />
+        </label>
+        <label class="span">
+          Name
+          <input name="name" required autocomplete="name" maxlength="90" />
+        </label>
+        <label class="span">
+          Email
+          <input name="email" type="email" required autocomplete="email" maxlength="254" />
+        </label>
+        <label class="span">
+          Phone <span>(optional)</span>
+          <input type="tel" name="phone" autocomplete="tel" maxlength="40" />
+        </label>
+        <label class="span">
+          Message<textarea name="message" rows="5" required maxlength="2200"></textarea>
+        </label>
+        <div class="span">
+          <p class="fine">
+            We use your information to respond to your request. <a href="/privacy/">Privacy notice</a>
+          </p>
+          <button type="submit" class="btn">
+            <Send aria-hidden="true" size="18" />
+            <span>Send message</span>
+          </button>
+        </div>
+      </form>
+      <p id="response" role="status" tabindex="-1"></p>
+      <noscript>
+        <p>
+          For email assistance, <a href={'mailto:' + site.email}>open your email app</a>.
+        </p>
+      </noscript>
+    </div>
+  </section>
+  <section class="outside">
+    <div class="wrap">
+      <h2>Looking for help after hours?</h2>
+      <p>
+        Call the{' '}
+        <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a> at{' '}
+        <a href="tel:+18004993008">800-499-3008</a> for 24-hour help finding support in English or Spanish. If
+        you’re in immediate danger, call 911.
+      </p>
+    </div>
+  </section>
+</Site>
+<script>
+  import { site } from '../../data/site';
+  const map = document.querySelector<HTMLButtonElement>('#load-map')!;
+  map.onclick = () => {
+    const frame = document.createElement('iframe');
+    frame.title = 'Directions to Sparky’s Place in Riverside';
+    frame.referrerPolicy = 'no-referrer';
+    frame.src = map.dataset.src!;
+    frame.width = '100%';
+    frame.height = '290';
+    frame.tabIndex = 0;
+    frame.style.border = '0';
+    map.replaceWith(frame);
+    frame.focus();
+  };
+  const form = document.querySelector<HTMLFormElement>('#contact')!;
+  const button = form.querySelector('button')!,
+    status = document.querySelector<HTMLElement>('#response')!;
+  const mode = document.body.dataset.host;
+  if (mode === 'static') {
+    button.querySelector('span')!.textContent = 'Open email draft';
+    status.textContent = 'This preview opens your email app. You can review the message before sending it.';
+  }
+  if (mode !== 'netlify')
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const body = Object.fromEntries(new FormData(form));
+      if (!String(body.name).trim() || !String(body.message).trim()) {
+        status.textContent = 'Please add your name and message.';
+        status.focus();
+        return;
+      }
+      if (mode === 'static') {
+        const msg = [body.message, body.name, body.email, body.phone].filter(Boolean).join('\n');
+        location.href = 'mailto:' + site.email + '?subject=Website%20inquiry&body=' + encodeURIComponent(msg);
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      status.className = '';
+      try {
+        const response = await fetch('/api/site?action=contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(16000),
+        });
+        if (!response.ok || !(await response.json()).ok) throw Error('Submission failed');
+        form.reset();
+        form.hidden = true;
+        status.className = 'note';
+        status.textContent = 'Thank you. Your message has reached the Sparky’s Place inbox.';
+      } catch {
+        status.className = 'error';
+        status.textContent =
+          'We couldn’t confirm delivery. Please try again, call ' +
+          site.phone +
+          ' or email ' +
+          site.email +
+          '.';
+      } finally {
+        button.disabled = false;
+        status.focus();
+      }
+    };
+</script>
+<style>
+  .contact {
+    align-items: start;
+    gap: clamp(38px, 6vw, 95px);
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+  .contact h2 {
+    font-size: clamp(2rem, 3.2vw, 3.2rem);
+  }
+  .facts {
+    margin-block: 34px;
+    display: grid;
+    gap: 24px;
+  }
+  .facts > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    font-size: clamp(1.08rem, 1.35vw, 1.28rem);
+  }
+  .facts svg {
+    color: var(--orange);
+    margin-top: 3px;
+  }
+  .facts a {
+    font-weight: 640;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .facts .inline-arrow {
+    font-size: 1rem;
+    color: var(--orange);
+    margin-top: 8px;
+  }
+  .message {
+    background: var(--light);
+    padding: clamp(23px, 3.4vw, 54px);
+    border-radius: var(--radius);
+  }
+  .message h2 {
+    font-size: clamp(1.82rem, 2.6vw, 2.7rem);
+  }
+  .message > p {
+    margin-block: 16px 0;
+  }
+  .message form {
+    margin-top: 25px;
+  }
+  .fine {
+    font-size: 0.92rem;
+    margin-bottom: 19px;
+  }
+  #map {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 148px;
+    background:
+      linear-gradient(#fff4dd60, #fff0d477),
+      url('/images/riverside-800.webp') center 60% / cover;
+    overflow: hidden;
+    border-radius: var(--radius);
+    margin-bottom: 19px;
+  }
+  #map button {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  #map button:hover {
+    background: var(--ink);
+    color: white;
+  }
+  .outside {
+    background: var(--light);
+    padding-block: 48px;
+  }
+  .outside h2 {
+    font-size: 1.7rem;
+    margin-bottom: 13px;
+  }
+  .outside p {
+    max-width: 78ch;
+    font-size: 1.08rem;
+  }
+  @media (max-width: 840px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

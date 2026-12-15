@@ -1,0 +1,124 @@
+---
+import Site from '../layouts/Site.astro';
+import Sun from '../components/Sun.astro';
+import { BriefcaseBusiness, ArrowUpRight, ArrowRight } from '@lucide/astro';
+const raw = import.meta.env.PUBLIC_ARENA_REFERRAL_URL?.trim();
+// Only deploy a partner-confirmed HTTPS referral address. Never send applicants to an untracked job board.
+const referral = raw ? new URL(raw) : null;
+if (referral && (referral.protocol !== 'https:' || referral.username || referral.password))
+  throw Error('Provide the official HTTPS Arena referral URL.');
+---
+
+<Site
+  title="Looking for a job?"
+  description="Learn about the Sparky’s Place referral partnership with Arena Staffing and how each hour worked supports recovery in Riverside."
+>
+  <section class="wrap jobs section two-col">
+    <div class="prose">
+      <div class="eyebrow">
+        <Sun />
+        Arena Staffing
+      </div>
+      <h1>Looking for a job?</h1>
+      <p>
+        We’re partnering with Arena Staffing to help people in our community find work. Arena connects job
+        seekers with employers in construction, skilled trades, engineering and manufacturing.
+      </p>
+      {referral ? (
+        <div class="actions">
+          <a href={referral.href} class="btn" rel="noreferrer">
+            Get started with Arena <ArrowUpRight size="19" aria-hidden="true" />
+          </a>
+        </div>
+      ) : (
+        <div class="soon">
+          <BriefcaseBusiness size="27" aria-hidden="true" />
+          <div>
+            <h2>Job referrals coming soon</h2>
+            <p>
+              Once Arena opens referrals, you’ll be able to get started here. Please wait for the referral
+              link before sending any application details.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+    <aside>
+      <Sun />
+      <div class="paid-by">Arena donates</div>
+      <h2>
+        <span>$1</span> for every hour worked
+      </h2>
+      <p>
+        When someone is referred through Sparky’s Place, gets hired and works through Arena Staffing, Arena
+        will donate $1 to Sparky’s Place for each hour that person works.
+      </p>
+      <p>For example, 20 hours worked means a $20 donation from Arena to support our recovery community.</p>
+    </aside>
+  </section>
+  <div class="connect">
+    <div class="wrap">
+      <h2>Need support today?</h2>
+      <a href="/resources/" class="arrow">
+        Explore recovery resources <ArrowRight aria-hidden="true" size="20" />
+      </a>
+    </div>
+  </div>
+</Site>
+<style>
+  .jobs {
+    padding-block: clamp(56px, 8vw, 135px);
+  }
+  .soon {
+    display: flex;
+    align-items: flex-start;
+    gap: 19px;
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+  }
+  .soon svg {
+    color: var(--orange);
+  }
+  .soon h2 {
+    font-size: 1.52rem;
+    letter-spacing: -0.025em;
+  }
+  .soon p {
+    font-size: 1.05rem;
+    margin-top: 10px;
+  }
+  aside {
+    background: var(--green);
+    padding: clamp(26px, 4.3vw, 68px);
+    border-radius: var(--radius);
+    color: var(--paper);
+  }
+  aside h2 {
+    color: var(--paper);
+    font-size: clamp(2rem, 2.7vw, 2.8rem);
+    margin-bottom: 28px;
+    letter-spacing: -0.04em;
+  }
+  aside :global(.sun) {
+    color: #ffb36e;
+  }
+  .paid-by {
+    margin-top: 22px;
+    font-weight: 750;
+    font-size: 0.86rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  aside h2 span {
+    display: block;
+    color: #ffb36e;
+    font-weight: 540;
+    font-size: clamp(4.75rem, 8.4vw, 8.8rem);
+    letter-spacing: -0.075em;
+    margin-block: 7px;
+  }
+  aside p {
+    font-size: 1.1rem;
+  }
+</style>

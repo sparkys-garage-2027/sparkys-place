@@ -1,0 +1,20 @@
+---
+import Site from '../../layouts/Site.astro';
+import EventDetail from '../../components/EventDetail.astro';
+import Connect from '../../components/Connect.astro';
+import { legacy } from '../../lib/history';
+import { dateLabel } from '../../lib/dates';
+export function getStaticPaths() {
+  return legacy.map((event) => ({ params: { slug: event.slug! }, props: { event } }));
+}
+const { event } = Astro.props;
+---
+
+<Site
+  title={event.title + ' | ' + dateLabel(event.date)}
+  description={event.title + ' on ' + dateLabel(event.date) + ' from the Sparky’s Place calendar.'}
+  noindex
+>
+  <EventDetail event={event} />
+  <Connect />
+</Site>

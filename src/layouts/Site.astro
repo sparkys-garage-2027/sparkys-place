@@ -1,0 +1,102 @@
+---
+import { buildMode } from '../lib/hosting';
+const mode = buildMode(process.env);
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/fraunces/standard.css';
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  canonical?: string;
+}
+const { title, description, noindex = false, canonical = Astro.url.pathname } = Astro.props;
+const absolute = new URL(canonical, site.url).href;
+const pageTitle =
+  (Astro.url.pathname === '/' ? '' : title + ' | ') +
+  site.name +
+  (Astro.url.pathname === '/' ? ' — Recovery Community in Riverside, CA' : '');
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  '@id': site.url + '/#organization',
+  name: site.name,
+  url: site.url,
+  telephone: '+19513241032',
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.street,
+    addressLocality: 'Riverside',
+    addressRegion: 'CA',
+    postalCode: '92503',
+    addressCountry: 'US',
+  },
+  logo: site.url + '/images/sparkys-place.png',
+  sameAs: [site.facebook, site.instagram],
+  location: {
+    '@type': 'Place',
+    name: site.name,
+    hasMap: site.maps,
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '10:00',
+      closes: '22:00',
+    },
+  },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="same-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e3933" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {Astro.url.pathname !== '/404/' && <link rel="canonical" href={absolute} />}
+    <link rel="icon" href="/images/crest.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/images/crest.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute} />
+    <meta property="og:image" content={site.url + '/images/riverside-1586.webp'} />
+    <meta
+      property="og:image:alt"
+      content="Illustration of four friends looking out over Riverside at sunset."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script is:inline>
+      if (
+        location.pathname !== '/admin/' &&
+        /^#(?:invite_token|recovery_token|confirmation_token|access_token|email_change_token)=/.test(
+          location.hash,
+        )
+      ) {
+        location.replace('/admin/' + location.hash);
+      }
+    </script>
+    <slot name="head" />
+  </head>
+  <body data-host={mode}>
+    <a href="#content" class="skip">
+      Skip to content
+    </a>
+    <Header />
+    <main id="content">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

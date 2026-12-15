@@ -1,0 +1,198 @@
+---
+import Site from '../layouts/Site.astro';
+import FirstVisit from '../components/FirstVisit.astro';
+import Sun from '../components/Sun.astro';
+
+import Connect from '../components/Connect.astro';
+import CommunityArt from '../components/CommunityArt.astro';
+import {
+  ArrowRight,
+  CalendarDays,
+  Phone,
+  Clock3,
+  MapPin,
+  ArrowUpRight,
+  Heart,
+  BriefcaseBusiness,
+  BookOpen,
+} from '@lucide/astro';
+import { site } from '../data/site';
+import '../styles/home.css';
+import '../styles/events.css';
+---
+
+<Site
+  title="Home"
+  description="Find recovery meetings, local support and community at Sparky’s Place in Riverside, California. Open daily from 10 AM to 10 PM."
+>
+  <section class="hero">
+    <div class="hero-art">
+      <img
+        src="/images/riverside-1586.webp"
+        srcset="/images/riverside-800.webp 800w, /images/riverside-1586.webp 1586w"
+        width="1586"
+        height="992"
+        sizes="(max-width: 760px) 115vw, 65vw"
+        fetchpriority="high"
+        alt="Illustration of four friends looking out over Riverside at sunset."
+      />
+    </div>
+    <div class="wrap">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <Sun />
+          Recovery <i></i> Unity <i></i> Service
+        </div>
+        <h1>
+          Rebuild your life
+          <br /> at <span>Sparky’s Place.</span>
+        </h1>
+        <p>
+          A safe, supportive community for people in recovery and their families in Riverside, California.
+        </p>
+        <div class="actions">
+          <a class="btn" href="/events/month/">
+            <CalendarDays size={20} aria-hidden="true" />
+            Find a meeting
+          </a>
+          <a class="btn outline" href="/contact/">
+            Get help today <ArrowRight size={19} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="dark-band" aria-label="Plan a visit">
+    <div class="wrap quick-info">
+      <a href={site.maps}>
+        <MapPin aria-hidden="true" size={39} stroke-width={1.55} />
+        <div>
+          <h2>
+            Visit us <ArrowUpRight size="15" aria-hidden="true" />
+          </h2>
+          <p>
+            {site.street} <br />
+            {site.city}
+          </p>
+        </div>
+      </a>
+      <div>
+        <Clock3 aria-hidden="true" size={39} stroke-width={1.55} />
+        <div>
+          <h2>Open every day</h2>
+          <p>
+            Monday – Sunday
+            <br />
+            {site.hours}
+          </p>
+        </div>
+      </div>
+      <a href={site.phoneLink}>
+        <Phone aria-hidden="true" size={36} stroke-width={1.55} />
+        <div>
+          <h2>Call us</h2>
+          <p class="band-phone">{site.phone}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+  <section class="wrap section upcoming">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Join us</div>
+        <h2>Upcoming meetings &amp; events</h2>
+      </div>
+      <a class="arrow" href="/events/month/">
+        View full calendar <ArrowRight size={21} aria-hidden="true" />
+      </a>
+    </div>
+    <div id="upcoming" class="event-list" aria-live="polite">
+      <p>
+        See our <a href="/events/list/">meeting schedule</a> or call <a href={site.phoneLink}>{site.phone}</a>{' '}
+        for the next meeting.
+      </p>
+    </div>
+  </section>
+  <section class="mission">
+    <div class="wrap section two-col">
+      <CommunityArt />
+      <div class="prose">
+        <div class="eyebrow">Our mission</div>
+        <h2>Recovery starts with a place to belong.</h2>
+        <p>
+          Sparky’s Place is a nonprofit recovery community in Riverside. We welcome people recovering from
+          drug and alcohol addiction, along with the families and friends who support them.
+        </p>
+        <p>
+          Through meetings, community events and local partnerships, we help people build lasting connections
+          and find their way forward.
+        </p>
+        <a class="arrow" href="/about/">
+          Learn more about us <ArrowRight size={21} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section pathways">
+    <div>
+      <BookOpen aria-hidden="true" size="34" />
+      <h2>Recovery resources</h2>
+      <p>Find a fellowship, a local meeting or support for a family member.</p>
+      <a href="/resources/" class="arrow">
+        Browse resources <ArrowRight aria-hidden="true" size="19" />
+      </a>
+    </div>
+    <div>
+      <BriefcaseBusiness aria-hidden="true" size="34" />
+      <h2>Looking for a job?</h2>
+      <p>Learn how our partnership with Arena Staffing works.</p>
+      <a href="/jobs/" class="arrow">
+        Explore the partnership <ArrowRight aria-hidden="true" size="19" />
+      </a>
+    </div>
+    <div>
+      <Heart aria-hidden="true" size="34" />
+      <h2>Support our work</h2>
+      <p>Help keep Sparky’s Place open for meetings and community events.</p>
+      <a href="/donations/" class="arrow">
+        How to donate <ArrowRight aria-hidden="true" size="19" />
+      </a>
+    </div>
+  </section>
+  <FirstVisit />
+  <Connect />
+</Site>
+<script>
+  import { loadSchedule, eventList, problem } from '../scripts/events';
+  import { expand, hasEnded } from '../lib/schedule';
+  import { today, addDays } from '../lib/dates';
+  const box = document.querySelector<HTMLElement>('#upcoming')!;
+  const refresh = async () => {
+    const day = today();
+    try {
+      const records = await loadSchedule();
+      const seen = new Set<string>();
+      const entries = expand(records, day, addDays(day, 365))
+        .filter((e) => {
+          if (seen.has(e.id) || hasEnded(e)) return false;
+          seen.add(e.id);
+          return true;
+        })
+        .slice(0, 3);
+      box.replaceChildren(
+        eventList(
+          entries,
+          'No upcoming dates are posted. Please call us to confirm the next meeting.',
+          records,
+        ),
+      );
+    } catch {
+      box.replaceChildren(problem());
+    }
+  };
+  void refresh();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void refresh();
+  });
+</script>

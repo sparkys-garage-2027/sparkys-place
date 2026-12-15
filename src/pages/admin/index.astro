@@ -1,0 +1,199 @@
+---
+import { CalendarPlus, ArrowLeft, ArrowUpRight, LogOut } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+import { weekdays } from '../../lib/dates';
+import { venue } from '../../data/site';
+import { primary } from '../../lib/hosting';
+import '../../styles/admin.css';
+---
+
+<Site title="Staff sign in" description="Manage the Sparky’s Place meeting calendar and staff inbox." noindex>
+  <section class="wrap staff section">
+    <div class="staff-head">
+      <div>
+        <div class="eyebrow">Staff only</div>
+        <h1>Staff workspace</h1>
+      </div>
+      <button type="button" class="btn outline small" hidden id="logout">
+        Sign out <LogOut size="18" aria-hidden="true" />
+      </button>
+    </div>
+    <p id="staff-state" role="status" tabindex="-1">
+      Checking sign-in…
+    </p>
+    <noscript>Enable JavaScript to sign in.</noscript>
+    <section hidden id="handoff">
+      <h2>Manage Sparky’s Place</h2>
+      <p>The calendar and inbox share one staff sign-in on the main website.</p>
+      <a class="btn" href={primary + '/admin/'}>
+        Open staff sign-in
+      </a>
+    </section>
+    <form class="admin-panel" hidden id="credentials" autocomplete="on">
+      <h2 id="login-title">Sign in</h2>
+      <label id="email-label" hidden>
+        Email
+        <input name="email" type="email" autocomplete="username" />
+      </label>
+      <label id="code-label" hidden>
+        One-time setup code
+        <input name="code" type="password" autocomplete="one-time-code" />
+      </label>
+      <label id="old-label" hidden>
+        Current password
+        <input name="current" type="password" autocomplete="current-password" />
+      </label>
+      <label>
+        <strong id="pw-label">Password</strong>
+        <input type="password" name="password" required maxlength="150" autocomplete="current-password" />
+      </label>
+      <label id="verify-label" hidden>
+        Confirm new password
+        <input name="verify" type="password" maxlength="150" autocomplete="new-password" />
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit" id="login-button">
+          Sign in
+        </button>
+        <button id="login-cancel" type="button" class="arrow" hidden>
+          Back
+        </button>
+      </div>
+    </form>
+    <nav id="staff-nav" aria-label="Staff pages" hidden>
+      <button id="show-schedule">Calendar</button>
+      <button id="show-inbox">Inbox</button>
+      <button id="show-password">Change password</button>
+    </nav>
+    <div id="records" hidden>
+      <div class="section-head">
+        <h2>Meetings &amp; events</h2>
+        <button id="new-record" class="btn small">
+          <CalendarPlus size="19" aria-hidden="true" />
+          Add meeting or event
+        </button>
+      </div>
+      <p>Set up one meeting, choose its weekdays and upload a flyer once. Times are local to Riverside.</p>
+      <div id="record-list"></div>
+      <a href="/events/month/" class="arrow" target="_blank" rel="noopener">
+        Open public calendar <ArrowUpRight size="18" aria-hidden="true" />
+      </a>
+    </div>
+    <section id="dates" hidden>
+      <button class="staff-back arrow">
+        <ArrowLeft size="18" aria-hidden="true" />
+        All meetings
+      </button>
+      <h2 id="dates-title">Manage dates</h2>
+      <p>Choose a date to make a one-time change, cancel a meeting or restore the regular schedule.</p>
+      <label>
+        Show dates from
+        <input type="date" id="dates-from" min="2000-01-01" max="2099-12-31" />
+      </label>
+      <div id="dates-list"></div>
+      <button class="arrow" id="more-dates">
+        Later dates →
+      </button>
+    </section>
+    <form class="admin-panel" id="editor" hidden>
+      <button type="button" class="staff-back arrow">
+        <ArrowLeft size="18" aria-hidden="true" />
+        All meetings
+      </button>
+      <h2 id="editor-title">New meeting or event</h2>
+      <p id="edit-scope"></p>
+      <div class="form-grid">
+        <label class="span">
+          Meeting or event name
+          <input name="title" minlength="2" maxlength="100" required />
+        </label>
+        <label class="span">
+          Location
+          <input name="location" value={venue} minlength="2" maxlength="250" required />
+        </label>
+        <label class="span">
+          Description <span>(optional)</span>
+          <textarea name="description" rows="3" maxlength="1400"></textarea>
+        </label>
+        <label class="span" id="start-date">
+          First date
+          <input type="date" name="startDate" min="2000-01-01" max="2099-12-31" required />
+        </label>
+        <label>
+          Starts <span>(Pacific)</span>
+          <input name="startTime" type="time" required />
+        </label>
+        <label>
+          Ends <span>(optional)</span>
+          <input name="endTime" type="time" />
+        </label>
+        <fieldset class="span" id="repeat-controls">
+          <legend class="sr-only">Repeating schedule</legend>
+          <label class="check">
+            <input type="checkbox" name="repeat" />
+            Repeat every week
+          </label>
+          <fieldset id="recurrence" hidden>
+            <legend>Repeat on</legend>
+            <div class="day-checks">
+              {weekdays.map((d, index) => (
+                <label>
+                  <input type="checkbox" name="weekday" value={index} />
+                  {d}
+                </label>
+              ))}
+            </div>
+            <label>
+              Repeat through <span>(leave blank for no end date)</span>
+              <input type="date" name="until" min="2000-01-01" max="2099-12-31" />
+            </label>
+          </fieldset>
+        </fieldset>
+        <div class="span">
+          <label>
+            Public flyer <span>(PDF, PNG, JPG or WebP, up to 4 MB)</span>
+            <input type="file" name="upload" accept="application/pdf,image/png,image/jpeg,image/webp" />
+          </label>
+          <p id="current-file"></p>
+          <p class="small-copy">
+            Use a flyer approved for public display. Enter the time and location above so everyone can read
+            them without opening it.
+          </p>
+        </div>
+        <label class="check span" id="remove-file">
+          <input type="checkbox" name="remove" />
+          Remove current flyer
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn">
+          Preview dates
+        </button>
+        <button class="staff-back arrow" type="button">
+          Discard changes
+        </button>
+      </div>
+    </form>
+    <div class="admin-panel" id="review" hidden>
+      <h2 id="review-title">Review before publishing</h2>
+      <div id="summary"></div>
+      <div class="actions">
+        <button class="btn" id="publish">
+          Publish
+        </button>
+        <button class="arrow" id="return-editor">
+          Back to editing
+        </button>
+      </div>
+    </div>
+    <div id="inbox" hidden>
+      <h2>Visitor messages</h2>
+      <p>Messages expire after 30 days. Open a message to read, reply by email or delete it.</p>
+      <div id="messages"></div>
+    </div>
+  </section>
+</Site>
+<script>
+  import { startStaff } from '../../scripts/staff';
+  void startStaff();
+</script>

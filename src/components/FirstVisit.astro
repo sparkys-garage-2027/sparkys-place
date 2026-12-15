@@ -1,0 +1,99 @@
+---
+import { Plus, ArrowRight } from '@lucide/astro';
+import { site } from '../data/site';
+---
+
+<section class="wrap first-visit" aria-labelledby="visit-title" id="first-visit">
+  <div>
+    <div class="eyebrow">Your first visit</div>
+    <h2 id="visit-title">Before you come by</h2>
+    <a class="arrow" href="/contact/">
+      Contact us <ArrowRight size="19" aria-hidden="true" />
+    </a>
+  </div>
+  <div>
+    <details>
+      <summary>
+        How do I find a meeting?
+        <Plus size="21" aria-hidden="true" />
+      </summary>
+      <p>
+        Choose a date on the <a href="/events/month/">meeting calendar</a>, then select a meeting to see its
+        time, location and flyer. All times are local to Riverside. For help choosing a group, call{' '}
+        <a href={site.phoneLink}>{site.phone}</a>.
+      </p>
+    </details>
+    <details>
+      <summary>
+        Can I bring a friend or family member?
+        <Plus size="21" aria-hidden="true" />
+      </summary>
+      <p>
+        Friends and family are welcome at open meetings. Check the meeting details or call us before you visit
+        if you’re unsure. We also have <a href="/resources/#group-2">support resources for families</a>.
+      </p>
+    </details>
+    <details>
+      <summary>
+        Where is Sparky’s Place?
+        <Plus size="21" aria-hidden="true" />
+      </summary>
+      <p>
+        We’re at {site.street}, {site.city}. The center is open daily from 10 AM to 10 PM.{' '}
+        <a href={site.maps}>Get directions in Google Maps</a>.
+      </p>
+    </details>
+  </div>
+</section>
+<style>
+  .first-visit {
+    display: grid;
+    grid-template-columns: 4fr 6fr;
+    gap: 8%;
+    border-top: 1px solid var(--rule);
+    padding-block: clamp(48px, 5vw, 86px);
+  }
+  .first-visit h2 {
+    margin-block: 14px;
+    font-size: clamp(2rem, 3vw, 3rem);
+  }
+  details {
+    border-bottom: 1px solid var(--rule);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    cursor: pointer;
+    padding: 20px 0;
+    font-weight: 680;
+    font-size: clamp(1.08rem, 1.34vw, 1.28rem);
+    color: var(--ink);
+    line-height: 1.4;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg,
+  summary:hover {
+    color: var(--orange);
+  }
+  details[open] svg {
+    transform: rotate(45deg);
+  }
+  details p {
+    padding: 0 28px 24px 0;
+    max-width: 66ch;
+    font-size: 1.045rem;
+  }
+  @media (max-width: 760px) {
+    .first-visit {
+      display: block;
+    }
+    .first-visit .arrow {
+      margin-bottom: 12px;
+    }
+  }
+</style>

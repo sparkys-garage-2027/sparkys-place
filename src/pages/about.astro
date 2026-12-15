@@ -1,0 +1,93 @@
+---
+import Site from '../layouts/Site.astro';
+import Connect from '../components/Connect.astro';
+import Values from '../components/Values.astro';
+import CommunityArt from '../components/CommunityArt.astro';
+import Sun from '../components/Sun.astro';
+import { ArrowRight, CalendarDays } from '@lucide/astro';
+---
+
+<Site
+  title="About us"
+  description="Learn about the Riverside nonprofit bringing people and families together for recovery from drug and alcohol addiction."
+>
+  <section class="wrap two-col section">
+    <div class="prose">
+      <div class="eyebrow">
+        <Sun />
+        Our story
+      </div>
+      <h1>About Sparky’s Place</h1>
+      <p>Recovery is possible. Everyone deserves the opportunity to heal, rebuild and thrive.</p>
+      <p>
+        Here in Riverside, California, Sparky’s Place brings together people affected by drug and alcohol
+        addiction. Our nonprofit offers a place to find encouragement, whether you’re coming for yourself or
+        someone you love.
+      </p>
+      <div class="actions">
+        <a href="/events/month/" class="btn">
+          <CalendarDays aria-hidden="true" size="19" />
+          Find a meeting
+        </a>
+        <a href="/contact/" class="arrow">
+          Visit us
+          <ArrowRight aria-hidden="true" size="20" />
+        </a>
+      </div>
+    </div>
+    <CommunityArt />
+  </section>
+  <section class="story section">
+    <div class="wrap two-col">
+      <div class="prose">
+        <div class="eyebrow">Our mission</div>
+        <h2>Building strong foundations</h2>
+        <p>
+          We offer a safe, compassionate environment where people can build a life in recovery through hope,
+          accountability and community connection.
+        </p>
+        <p>
+          Through peer meetings, outreach and partnerships in Riverside, we help individuals and families find
+          practical support for long-term sobriety.
+        </p>
+      </div>
+      <div class="prose">
+        <div class="eyebrow">Our vision</div>
+        <h2>A healthier Riverside</h2>
+        <p>
+          We envision a community where everyone affected by addiction can find support, a sense of purpose
+          and the resources to lead a stable, fulfilling life.
+        </p>
+        <p>
+          Every person who walks through our doors deserves dignity and respect, whatever their past
+          circumstances.
+        </p>
+        <a class="arrow" href="/resources/">
+          Explore recovery resources
+          <ArrowRight aria-hidden="true" size="20" />
+        </a>
+      </div>
+    </div>
+  </section>
+  <Values />
+  <Connect />
+</Site>
+<style>
+  .story {
+    background: var(--green);
+  }
+  .story .two-col {
+    align-items: start;
+  }
+  .story h2,
+  .story p {
+    color: var(--paper);
+  }
+  .story .arrow,
+  .story .eyebrow {
+    color: var(--pale);
+  }
+  .story a:focus-visible {
+    outline-color: white;
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import { ArrowRight, Phone } from '@lucide/astro';
+import { site } from '../data/site';
+---
+
+<section class="connect">
+  <div class="wrap">
+    <div>
+      <h2>Talk with someone at Sparky’s Place</h2>
+      <p>Call us if you have a question or need help finding a meeting.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href={site.phoneLink}>
+        <Phone size={18} aria-hidden="true" />
+        {site.phone}
+      </a>
+      <a class="arrow" href="/contact/">
+        Contact us <ArrowRight aria-hidden="true" size="20" />
+      </a>
+    </div>
+  </div>
+</section>
