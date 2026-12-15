@@ -11,6 +11,10 @@ The shared task queue is the [open issues](https://github.com/sparkys-garage-202
 | Arena activation | Owner and site maintainer | Requires a partner-issued referral URL. See [launch notes](docs/LAUNCH.md). | Waiting for Arena |
 | Domain handover | Domain owner and site maintainer | Keep current DNS and mail settings intact until cutover. | Pending cutover |
 
+### Calendar delivery
+
+Codex prepared `fix/calendar-delivery` from `a26d86c`. Production checks showed the homepage overrode an old feed rewrite and the mirror needed the canonical Vercel API path. The change covers subscription redirects, form delivery with or without JavaScript and browser and service tests. Verify both the direct and legacy calendar addresses. Netlify’s default URL is pinned to an earlier deployment. Use the per-deployment address to test the mirror before publishing.
+
 ## New task entry
 
 Copy these fields into the issue or draft pull request. Update the same entry when work changes hands.

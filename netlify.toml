@@ -20,14 +20,10 @@
 [[redirects]]
   from = "/"
   query = {ical = "1"}
-  to = "/api/site?action=feed"
-  status = 200
+  to = "/events/calendar.ics"
+  status = 302
   force = true
 
-[[redirects]]
-  from = "/events/calendar.ics"
-  to = "/api/site?action=feed"
-  status = 200
 [[redirects]]
   from = "/events/"
   to = "/events/month/"
@@ -68,3 +64,13 @@
   from = "/assets/riverside.webp"
   to = "/images/riverside-1586.webp"
   status = 301
+
+[[redirects]]
+  from = "/events/today/"
+  to = "/events/day/"
+  status = 302
+  force = true
+[[redirects]]
+  from = "/events/:period/"
+  to = "/events/month/?period=:period"
+  status = 302

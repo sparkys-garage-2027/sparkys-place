@@ -41,7 +41,7 @@ for (const [path, ready] of routes) {
   test(`Accessible and responsive layout on ${path}`, async ({ page }) => {
     if (path === '/admin/') {
       // Test sign-in independently of whether the shared fixture still needs first-time setup.
-      await page.route('**/api/site?action=session', (route) =>
+      await page.route('**/api/site/?action=session', (route) =>
         route.fulfill({ json: { signedIn: false, setup: false, provider: 'owner' } }),
       );
     }

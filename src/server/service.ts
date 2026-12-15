@@ -156,6 +156,17 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
       return fail(429, 'Please wait one minute and try again.');
     if (op === 'contact' || op === 'setup' || op === 'login' || op === 'change') {
       if (!keys || identity) return blocked();
+      if (
+        op === 'contact' &&
+        req.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')
+      ) {
+        const raw = await req.text();
+        if (raw.length > 65536) return bad();
+        const result = await contact(Object.fromEntries(new URLSearchParams(raw)), env);
+        return result.ok
+          ? new Response(null, { status: 303, headers: { ...noCache, location: '/contact/sent/' } })
+          : result;
+      }
       const body = await readBody(req);
       if (!body) return bad();
       if (op === 'contact') return contact(body, env);

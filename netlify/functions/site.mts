@@ -1,6 +1,6 @@
 import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
-import type { Config } from '@netlify/functions';
+import type { Config, Context } from '@netlify/functions';
 import { primary } from '../../src/lib/hosting';
 import { previewResponse, service, sameOrigin } from '../../src/server/service';
 import type { Bucket } from '../../src/server/storage';
@@ -9,16 +9,19 @@ import type { Bucket } from '../../src/server/storage';
 async function mirror(req: Request) {
   const url = new URL(req.url);
   const action = url.searchParams.get('action') || 'calendar';
+  const kind = req.headers.get('content-type')?.split(';')[0]?.trim();
+  const htmlForm = kind === 'application/x-www-form-urlencoded';
   const contact =
     action === 'contact' &&
     req.method === 'POST' &&
     sameOrigin(req) &&
-    req.headers.get('content-type')?.startsWith('application/json');
+    (kind === 'application/json' || htmlForm);
   if (!contact && (req.method !== 'GET' || !['calendar', 'feed', 'flyer'].includes(action)))
     return new Response(null, { status: 403 });
-  const input = contact ? await req.text() : undefined;
-  if (input && input.length > 16000) return new Response(null, { status: 413 });
-  const target = new URL('/api/site', primary);
+  const raw = contact ? await req.text() : undefined;
+  if (raw && raw.length > 65536) return new Response(null, { status: 413 });
+  const input = htmlForm && contact ? JSON.stringify(Object.fromEntries(new URLSearchParams(raw))) : raw;
+  const target = new URL('/api/site/', primary);
   target.searchParams.set('action', action);
   if (action === 'flyer') target.searchParams.set('file', url.searchParams.get('file') || '');
   const res = await fetch(target, {
@@ -27,6 +30,12 @@ async function mirror(req: Request) {
     headers: contact ? { 'Content-Type': 'application/json', Origin: primary } : {},
     redirect: 'error',
   });
+  if (contact && htmlForm && res.ok) {
+    return new Response(null, {
+      status: 303,
+      headers: { location: '/contact/sent/', 'cache-control': 'private, no-store' },
+    });
+  }
   const headers = new Headers();
   for (const h of [
     'content-type',
@@ -40,8 +49,14 @@ async function mirror(req: Request) {
   }
   return new Response(res.body, { status: res.status, headers });
 }
-export default async (req: Request) => {
-  if (process.env.CONTEXT !== 'production') return previewResponse(req);
+export default async (req: Request, context: { deploy: Pick<Context['deploy'], 'context'> }) => {
+  // Netlify exposes the deployment context to functions separately from its build environment.
+  const current = new URL(req.url);
+  if (current.pathname === '/events/calendar.ics') {
+    current.search = '?action=feed';
+    req = new Request(current, req);
+  }
+  if (context.deploy.context !== 'production') return previewResponse(req);
   if (process.env.SPARKYS_NETLIFY_STANDALONE !== '1') return mirror(req);
   const blobs = getStore({ name: 'place-meetings-v1', consistency: 'strong' });
   const store: Bucket = {
@@ -66,4 +81,4 @@ export default async (req: Request) => {
     identity: async () => !!(await getUser())?.roles?.includes('calendar-editor'),
   });
 };
-export const config: Config = { path: '/api/site' };
+export const config: Config = { path: ['/api/site', '/events/calendar.ics'] };
