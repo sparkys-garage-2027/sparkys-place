@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #9. Never merge this branch. Updated 2026-12-15 15:43 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #10. Never merge this branch. Updated 2026-12-15 15:47 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -16,13 +16,16 @@
 | Independent site review and fixes | Codex Cloud and specialists | release/visitor-experience from 7738ace | [Merged #8 at f362bfd](https://github.com/sparkys-garage-2027/sparkys-place/pull/8) | 216 live checks passed. [Author notes](notes/experience.md) | Per-host verification and owner handoff |
 | DNS, outbound alerts and partner credit | Site manager with owner and partner confirmation | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
 | Public copy and release files | Release captain SP-2026-12-15-P | release/public-copy-and-assets from f362bfd | [Merged #9 at ab49cf8](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) · 227 public checks passed | [Author notes](notes/public-release.md) · [Review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | No conflicting PR |
-| Netlify calendar links | Release captain SP-2026-12-15-M | fix/mirror-calendar-links from ab49cf8 | [PR #10](https://github.com/sparkys-garage-2027/sparkys-place/pull/10) · CI in progress | [Author notes](notes/mirror.md) · [#9 follow-up](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) | Keep Vercel primary and preserve publishing lock |
+| Netlify calendar links | Release captain SP-2026-12-15-M | fix/mirror-calendar-links from ab49cf8 | [Merged #10 at c889ee8](https://github.com/sparkys-garage-2027/sparkys-place/pull/10) · 227 checks on each build | [Author notes](notes/mirror.md) · [#9 follow-up](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) | Keep Vercel primary and preserve publishing lock |
 
 ## Merge queue
 
-1. Public release review from f362bfd. Reproduce external review findings on the latest main. Serialize subsequent changes and check for conflicts before merging.
+1. No open integration. Both providers built c889ee8. Netlify’s public alias remains locked on the original placeholder. Verify the latest production permalink before any promotion.
+2. Check the [second audit](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7740731006) for accessibility results and reproduce them against current main before claiming work.
 
 ## Owner decisions
+
+- Dec 15, 2026, 15:25 UTC. Josh chose the [Messengers of Recovery directory](https://messengersofrecovery.com/meetings) for the regular Riverside schedule. Monday, Tuesday and Wednesday run 7–8 PM. Saturday runs 8–9 PM. Keep Tuesday and Wednesday independent. Record holiday exceptions separately. This is a project decision and does not represent direct confirmation from the nonprofit.
 
 - Dec 15, 2026. Updated 13:57 UTC. Include Riverside Fireside Chat at the neighboring Suite 10-C on Monday. Keep Tuesday NA, Wednesday NA book study and Saturday in 10-E. The four meetings have separate names, series and flyers. This supersedes the earlier 10-E-only scope. No other locations.
 

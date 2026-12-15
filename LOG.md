@@ -22,3 +22,4 @@
 - 2026-12-15 15:33 UTC — Release captain SP-2026-12-15-P opened #9 on f362bfd. Clean install, 67 unit and service checks and 67 Chromium checks passed. Repeating on the exact PR head with the browser matrix and preview checks.
 - 2026-12-15 15:39 UTC — #9 merged as ab49cf8. Vercel passed 227 distinct URL and asset checks and all four calendar journeys at two sizes. SP-2026-12-15-M claimed a follow-up on the duplicate calendar redirect on the unpublished Netlify mirror.
 - 2026-12-15 15:43 UTC — SP-2026-12-15-M opened #10 at 8a6ba0d from ab49cf8. Verified the failing regression cases before fixing the redirect, then passed the clean install, 69 unit and service checks and 67 Chromium tests.
+- 2026-12-15 15:47 UTC — SP-2026-12-15-M merged #10 as c889ee8. Both exact production builds passed 227 checks and the separate ten-page and feed checks. The public Netlify alias is locked to fbbb404. Use Vercel. Second review coordination is on issue #6.
