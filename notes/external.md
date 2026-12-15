@@ -4,7 +4,7 @@
 
 - GoDaddy registration and DNS remain in place. Preserve existing mail service and unrelated records. No domain switch has been made.
 - A dedicated tracking URL or confirmed process must come from Arena. General applications cannot guarantee attribution.
-- Staff inbox and public calendar operate through Vercel. A verified notification sender is optional. Keep the private setup code under the owner’s control.
+- Staff inbox and public calendar operate through Vercel. The sending subdomain is pending verification. An optional staff alert needs the three sender records, restricted key and verification of actual receipt. Use the existing workspace. See docs/LAUNCH.md on main. Keep the private setup code under the owner’s control.
 - Check the Netlify published revision separately. It was pinned to an older release.
 
 Handoff prompt

@@ -8,3 +8,4 @@
 - 2026-12-15 13:05 UTC — Codex Cloud integrated the three reviewed patches. Separate owners and test scope recorded in notes/release.md. No production edits during testing.
 - 2026-12-15 13:20 UTC — Codex Cloud merged #4, head 72a4d8e on 08df944, merge 9880ab8. Claimed calendar/riverside-weekly for the new owner-supplied directory, using that fresh base.
 - 2026-12-15 13:31 UTC — Codex Cloud verified the previous deployment, opened #5 from 9880ab8, and reserved issue #6 for an independent read-only reviewer. Reviewers post their assignments and consolidated public-safe findings there.
+- 2026-12-15 13:34 UTC — Codex Cloud merged #5 at be2cce2 from ff3c133 on 9880ab8. Verified the current Vercel production alias including 168 responses and 13 browser routes at four widths. The new Netlify build passed six checks. Its public alias is still pinned to an older release. Independent audit CC-AUDIT-20261215-C recorded its work on #6.
