@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #5. Never merge this branch. Updated 2026-12-15 13:49 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #5. Never merge this branch. Updated 2026-12-15 13:51 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@
 
 ## Merge queue
 
-1. Validate and integrate the scoped audit response on be2cce2. Contributors work from the same base. See notes/audit.md.
+1. Validate and integrate the scoped audit response on be2cce2. Contributors work from the same base. Vercel deployment is disabled for this bookkeeping branch. See notes/audit.md.
 
 ## Owner decisions
 

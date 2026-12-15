@@ -417,5 +417,10 @@
       "source": "/events/calendar.ics",
       "destination": "/api/site?action=feed"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "coordination": false
+    }
+  }
 }
