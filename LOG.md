@@ -16,3 +16,4 @@
 - 2026-12-15 14:24 UTC — Release captain claimed the independent audit and implementation from 7738ace. Scoped assignments recorded in notes/experience.md. No open changes on the same files.
 - 2026-12-15 14:49 UTC — Codex Cloud opened #8 at 1412653 from 7738ace. The local suite passed 61 service and content tests and 60 Chromium workflows. Firefox and WebKit each passed 40 targeted checks. Independent Claude review on #6 remains read-only.
 - 2026-12-15 14:53 UTC — Codex Cloud verified merge #8 f362bfd on the primary Vercel alias. All 216 HTTP checks, 16 browser routes at four widths, four meetings and the 210-date feed passed. Matching Netlify deployment ready, public alias still locked to fbbb404. See notes/experience.md for handoff.
+- 2026-12-15 15:11 UTC — Release captain SP-2026-12-15-P claimed public copy and metadata, including verification of additional findings from issue #6 as they arrive. Base f362bfd. No open requests.
