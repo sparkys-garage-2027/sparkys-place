@@ -9,3 +9,5 @@ Add one weekly Tuesday and Wednesday NA series in Suite 10-E, 7 to 8 PM, plus th
 Handoff prompt
 
 Read the live board and fetch main. Check whether the release is already merged and verified. Follow the owner-supplied schedule and confirm that hidden or edited records keep precedence over the initial content. Test the exact branch head, merge only on the current main and check the public deployment. Leave operational access and billing to the owner.
+
+#5 pairs the Tuesday and Wednesday dates with one shared record. The supplied directory shows 8 PM ends and regional sources give 8:30 PM. Retain the owner confirmation item. Head ff3c133 passed the local integration suite, Chromium, WebKit and both host previews.

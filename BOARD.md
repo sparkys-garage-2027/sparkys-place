@@ -1,21 +1,23 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #4. Never merge this branch. Updated 2026-12-15 13:20 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #4. Never merge this branch. Updated 2026-12-15 13:31 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
 | Original crest and calendar | Codex Cloud | design/original-crest, 645ead8 | Merged #3 at 08df944 | Verified 160 Vercel checks | None |
-| Visitor readiness, search and Arena | Release captain | release/visitor-readiness from 08df944 | Merged #4 at 9880ab8 | Verify the published revision | No stale redeploys |
-| Suite 10-E weekly meetings | Release captain | calendar/riverside-weekly from 9880ab8 | Claimed | Add Tue/Wed and update Saturday, revise alert setup notes | Owner-supplied public directory |
-| Contact service and inbox | Hosting reviewer | service/inbox on 08df944 | Merged #4 | Verify the inbox in a clean build | No provider change |
-| Calendar interaction | Accessibility reviewer | ux/calendar from 08df944 | Merged #4 | Check keyboard, dates and 200% text | No calendar storage edits |
-| Mobile layout and information | Design reviewer | ux/visitor from 08df944 | Merged #4 | Verify narrow layouts and directions | Keep original crest |
+| Visitor readiness, search and Arena | Release captain | release/visitor-readiness from 08df944 | Merged #4 at 9880ab8 | Verified 167 live checks | No stale redeploys |
+| Suite 10-E weekly meetings | Release captain | calendar/riverside-weekly from 9880ab8 | [In review #5](https://github.com/sparkys-garage-2027/sparkys-place/pull/5) | Recheck ff3c133 and 9880ab8 before merge | Owner-supplied public directory |
+| Contact service and inbox | Hosting reviewer | service/inbox on 08df944 | Merged #4 | Isolated inbox fixtures passed | No provider change |
+| Calendar interaction | Accessibility reviewer | ux/calendar from 08df944 | Merged #4 | Keyboard, dates and large text passed | No calendar storage edits |
+| Mobile layout and information | Design reviewer | ux/visitor from 08df944 | Merged #4 | Verified 320 to 1440 px | Keep original crest |
 | Website and user research | Design, QA, research reviewers | Read only on 08df944 | Reviewed | Findings sent to captain | No production writes |
+| Independent website audit | Claude Code audit lead | Read-only on current main | [Ready for reviewer #6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | Post one assignment note and one report on the issue | Check existing comments first |
 | DNS, outbound alerts and partner credit | Nonprofit owner and maintainers | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
 
 ## Merge queue
 
-1. Verify the #4 deployment. Then deliver the current schedule with print materials and corrected sending-domain notes. See notes/calendar.md.
+1. Integrate #5 and verify both hosted builds. See notes/calendar.md.
+2. The independent review in [issue #6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) can run in parallel. No code edits or deployments in that review. Any later implementation needs its own scoped claim on current main.
 
 ## Owner decisions
 
