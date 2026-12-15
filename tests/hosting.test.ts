@@ -91,9 +91,15 @@ test('Netlify sends public traffic directly to the canonical Vercel endpoint and
   assert.equal(seen[1]?.headers.get('origin'), primary);
   await netlify(new Request(base + '/events/calendar.ics'), runtime);
   assert.equal(seen[2]?.url, primary + '/api/site/?action=feed');
+  const headersOnly = await netlify(new Request(base + '/events/calendar.ics', { method: 'HEAD' }), runtime);
+  assert.equal(headersOnly.status, 200);
+  assert.equal(headersOnly.body, null);
+  assert.equal(seen[3]?.method, 'HEAD');
+  assert.equal(seen[3]?.url, primary + '/api/site/?action=feed');
+  assert.equal((await send('inbox', { method: 'HEAD' })).status, 403);
   runtime.deploy.context = 'deploy-preview';
   assert.equal((await send('contact', form)).status, 403);
-  assert.equal(seen.length, 3);
+  assert.equal(seen.length, 4);
 });
 
 test('The former home and saved crest links resolve on each host', () => {
@@ -109,5 +115,30 @@ test('The former home and saved crest links resolve on each host', () => {
     assert.equal(redirect.destination, target);
     assert.equal(redirect.permanent, true);
     assert.ok(netlify.includes('from = "' + route + '"\n  to = "' + target + '"\n  status = 301'));
+  }
+});
+
+test('a failed native contact on the mirror offers the same help, even if the primary is unreachable', async (t) => {
+  t.mock.property(process, 'env', {});
+  const base = 'https://mirror.example';
+  const submit = () =>
+    netlify(
+      new Request(base + '/api/site?action=contact', {
+        method: 'POST',
+        headers: { origin: base, accept: 'text/html' },
+        body: new URLSearchParams({ message: '   ' }),
+      }),
+      { deploy: { context: 'production' } },
+    );
+  let offline = false;
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (offline) throw new Error('offline');
+    return new Response(null, { status: 429 });
+  });
+  for (offline of [false, true]) {
+    const res = await submit();
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('location'), '/contact/#delivery-help');
+    assert.match(res.headers.get('cache-control')!, /no-store/);
   }
 });

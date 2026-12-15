@@ -1,4 +1,4 @@
-import { call, byId, input, report, say, show, action } from './staff-api';
+import { call, byId, input, report, say, show, action, lockWorkspace } from './staff-api';
 import { anchor, node } from './events';
 import type { Message } from '../lib/model';
 import { setupEditor } from './editor';
@@ -63,9 +63,11 @@ export async function startStaff() {
   byId('show-inbox').onclick = async () => {
     show('inbox');
     const list = byId('messages');
-    list.replaceChildren(node('p', '', 'Loading messages…'));
+    const loading = node('p', '', 'Loading messages…');
+    list.replaceChildren(loading);
     try {
       const { ids } = await call<{ ids: string[] }>('inbox');
+      if (!loading.isConnected) return;
       list.replaceChildren();
       if (!ids.length) list.append(node('p', 'note', 'Your inbox is empty.'));
       for (const id of ids) {
@@ -79,24 +81,33 @@ export async function startStaff() {
             timeStyle: 'short',
           }) + ' Pacific',
         );
+        const received = label.textContent;
         const body = node('div');
         card.append(label, body);
         card.ontoggle = async () => {
-          if (!card.open || body.hasChildNodes()) return;
+          label.textContent = received;
+          body.replaceChildren();
+          if (!card.open) return;
+          const pending = node('p', '', 'Loading message…');
+          body.append(pending);
           try {
             const data = await call<Message>('message&id=' + encodeURIComponent(id));
+            // A collapse, another open or leaving the inbox invalidates this response.
+            if (!card.open || !pending.isConnected) return;
+            pending.remove();
             const remove = action(
               'Delete message',
               async () => {
                 if (!confirm('Delete this message permanently?')) return;
                 await call('delete-message', { id });
+                if (!card.isConnected) return;
                 card.remove();
                 if (!list.children.length) list.append(node('p', 'note', 'Your inbox is empty.'));
                 say('Message deleted.');
               },
               'danger',
             );
-            label.textContent = data.name + ' · ' + label.textContent;
+            label.textContent = data.name + ' · ' + received;
             body.append(
               node('p', '', [data.email, data.phone].filter(Boolean).join(' · ')),
               node('p', 'message-text', data.message),
@@ -105,22 +116,36 @@ export async function startStaff() {
             controls.append(anchor('mailto:' + data.email, 'Reply by email', 'btn small'), remove);
             body.append(controls);
           } catch (error) {
+            if (!pending.isConnected) return;
+            pending.textContent = 'Close and reopen this message to try again.';
             report(error);
           }
         };
         list.append(card);
       }
     } catch (error) {
+      if (!loading.isConnected) return;
+      loading.textContent = 'Select Inbox to try again.';
       report(error);
     }
   };
-  byId('logout').onclick = async () => {
+  // Do not restore an old private screen from the browser's back/forward cache.
+  window.addEventListener('pagehide', lockWorkspace);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) location.reload();
+  });
+  const logout = byId<HTMLButtonElement>('logout');
+  logout.onclick = async () => {
+    lockWorkspace();
+    logout.disabled = true;
+    say('Signing out…');
     try {
       if (provider) await provider.logout();
       else await call('logout', {});
       location.replace('/admin/');
-    } catch (e) {
-      report(e);
+    } catch {
+      logout.disabled = false;
+      say('We couldn’t confirm sign-out. Check your connection and select Sign out again.', true);
     }
   };
   form.onsubmit = async (e) => {

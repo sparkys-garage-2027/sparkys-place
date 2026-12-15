@@ -499,3 +499,52 @@ test('only one concurrent password change wins and it revokes all old sessions',
   for (const cookie of [a, b]) assert.equal((await get('editor', cookie)).status, 401);
   assert.equal((await get('editor', sessionCookie(attempts.find((res) => res.ok)!))).status, 200);
 });
+
+test('an upload conflict only succeeds when the same flyer is already intact', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { store, send, setup } = harness();
+  const cookie = await setup();
+  const flyer = await handout('/flyers/saturday.pdf');
+  const name = digest(flyer) + '.pdf';
+  await store.write('flyers/' + name, new Uint8Array([0, 1, 2]), null);
+  const response = await send('upload', {
+    method: 'POST',
+    headers: { cookie, origin, 'content-type': 'application/pdf', 'x-flyer-reviewed': 'yes' },
+    body: new Uint8Array(flyer),
+  });
+  assert.equal(response.status, 503);
+  assert.equal('path' in (await response.json()), false);
+});
+
+test('only the public subscription feed supports HEAD, with GET headers and no meeting body', async () => {
+  const { send } = harness();
+  const preview = (action: string, options: RequestInit) =>
+    previewResponse(new Request(origin + '/api/site?action=' + action, options));
+  for (const request of [send, preview]) {
+    const get = await request('feed', { method: 'GET' });
+    const head = await request('feed', { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.deepEqual([...head.headers], [...get.headers]);
+    assert.equal(head.body, null);
+    for (const action of ['calendar', 'editor', 'session', 'inbox', 'message', 'save', 'contact'])
+      assert.equal((await request(action, { method: 'HEAD' })).ok, false);
+  }
+});
+
+test('a missing public flyer cannot be attached to a series or individual date', async () => {
+  const { post, get, setup, store } = harness();
+  const cookie = await setup();
+  const bytes = await handout('/flyers/saturday.pdf');
+  const name = digest(bytes) + '.pdf';
+  const flyer = '/api/site?action=flyer&file=' + name;
+  const record = { ...saturday, changes: { [saturday.startDate]: { flyer } } };
+  for (const invalid of [{ ...saturday, flyer }, record])
+    assert.equal((await post('save', { record: invalid, revision: null }, cookie)).status, 400);
+  assert.deepEqual((await (await get('calendar')).json()).series, initialSchedule);
+  await store.write('flyers/' + name, bytes, null);
+  assert.equal((await post('save', { record, revision: null }, cookie)).status, 200);
+  const saved = (await schedule(store)).find((e) => e.record.id === saturday.id)!;
+  await store.remove('flyers/' + name);
+  const hidden = { ...saved, record: { ...record, published: false } };
+  assert.equal((await post('save', hidden, cookie)).status, 200);
+});

@@ -2,7 +2,7 @@ import { getStore } from '@netlify/blobs';
 import { getUser } from '@netlify/identity';
 import type { Config, Context } from '@netlify/functions';
 import { primary } from '../../src/lib/hosting';
-import { previewResponse, service, sameOrigin } from '../../src/server/service';
+import { contactFallback, previewResponse, service, sameOrigin, unavailable } from '../../src/server/service';
 import type { Bucket } from '../../src/server/storage';
 
 // Netlify mirrors the public calendar by default. Never proxy sign-in, sessions or staff data.
@@ -16,8 +16,10 @@ async function mirror(req: Request) {
     req.method === 'POST' &&
     sameOrigin(req) &&
     (kind === 'application/json' || htmlForm);
-  if (!contact && (req.method !== 'GET' || !['calendar', 'feed', 'flyer'].includes(action)))
-    return new Response(null, { status: 403 });
+  const publicRead =
+    (req.method === 'GET' && ['calendar', 'feed', 'flyer'].includes(action)) ||
+    (req.method === 'HEAD' && action === 'feed');
+  if (!contact && !publicRead) return new Response(null, { status: 403 });
   const raw = contact ? await req.text() : undefined;
   if (raw && raw.length > 65536) return new Response(null, { status: 413 });
   const input = htmlForm && contact ? JSON.stringify(Object.fromEntries(new URLSearchParams(raw))) : raw;
@@ -47,7 +49,7 @@ async function mirror(req: Request) {
     const value = res.headers.get(h);
     if (value) headers.set(h, value);
   }
-  return new Response(res.body, { status: res.status, headers });
+  return new Response(req.method === 'HEAD' ? null : res.body, { status: res.status, headers });
 }
 export default async (req: Request, context: { deploy: Pick<Context['deploy'], 'context'> }) => {
   // Netlify exposes the deployment context to functions separately from its build environment.
@@ -57,7 +59,13 @@ export default async (req: Request, context: { deploy: Pick<Context['deploy'], '
     req = new Request(current, req);
   }
   if (context.deploy.context !== 'production') return previewResponse(req);
-  if (process.env.SPARKYS_NETLIFY_STANDALONE !== '1') return mirror(req);
+  if (process.env.SPARKYS_NETLIFY_STANDALONE !== '1') {
+    try {
+      return contactFallback(req, await mirror(req));
+    } catch {
+      return contactFallback(req, unavailable());
+    }
+  }
   const blobs = getStore({ name: 'place-meetings-v1', consistency: 'strong' });
   const store: Bucket = {
     async read(key) {

@@ -117,6 +117,15 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
     note.prepend(anchor('/events/list/#calendar', 'See upcoming meetings'), '. ');
     status.replaceChildren(note);
   }
+  function renderDescription(text: string) {
+    // Only the center's own verified number becomes a call link. Keep all other entered text literal.
+    const description = document.querySelector('#event-description')!;
+    description.replaceChildren();
+    for (const [i, part] of text.split(site.phone).entries()) {
+      if (i) description.append(anchor(site.phoneLink, site.phone, 'call-center'));
+      description.append(part);
+    }
+  }
   async function render() {
     if (!validDate(date) || !id) {
       unavailable('Event unavailable');
@@ -161,7 +170,7 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
       document.querySelector('#event-time')!.textContent = timeLabel(e.startTime, e.endTime) + ' Pacific';
       document.querySelector<HTMLElement>('#where')!.hidden = !e.location;
       document.querySelector('#event-location')!.textContent = e.location;
-      document.querySelector('#event-description')!.textContent = e.description;
+      renderDescription(e.description);
       link('flyer').hidden = !e.flyer;
       if (e.flyer) link('flyer').href = e.flyer;
       if (!past) {

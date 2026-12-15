@@ -3,6 +3,8 @@ import { buildMode } from '../lib/hosting';
 const mode = buildMode(process.env);
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/archivo/standard.css';
+import headingFont from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import bodyFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import '../styles/base.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -31,6 +33,8 @@ const schema = pageGraph(canonical, pageTitle, description);
     <meta name="referrer" content="same-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#e9612c" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={absolute} />}
@@ -68,7 +72,7 @@ const schema = pageGraph(canonical, pageTitle, description);
     <a href="#content" class="skip">
       Skip to content
     </a>
-    <Header />
+    {Astro.slots.has('header') ? <slot name="header" /> : <Header />}
     <main id="content">
       <slot />
     </main>

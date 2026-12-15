@@ -24,8 +24,8 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
         <div class="partner-route">
           <h2>Get started with Arena</h2>
           <p>
-            Apply directly with Arena. Ask Arena to confirm that it has recorded your referral from Sparky’s
-            Place.
+            This application identifies Sparky’s Place as your referral source. Ask Arena to confirm your
+            referral when you apply.
           </p>
           <a href={referral} class="btn" rel="noreferrer">
             Apply through Arena <ArrowUpRight size="19" aria-hidden="true" />
@@ -35,12 +35,9 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
         <div class="soon">
           <h2>How to get a referral</h2>
           <p>
-            Our dedicated referral link is coming soon. For now, call Arena’s Inland Empire office before
-            applying and ask how to record your referral.
+            Our dedicated referral link is coming soon. Call Arena’s Inland Empire office before you apply.
           </p>
-          <blockquote>
-            “Sparky’s Place referred me. What should I enter on the application so you can give them credit?”
-          </blockquote>
+          <blockquote>“Sparky’s Place referred me. How do I list them on my application?”</blockquote>
           <a class="btn" href={arena.phoneLink}>
             <Phone size="18" aria-hidden="true" /> Call Arena at {arena.phone}
           </a>
@@ -55,8 +52,8 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
               Already have instructions from Arena? <ChevronDown size="21" aria-hidden="true" />
             </summary>
             <p>
-              Use the referral details Arena gave you. The general application doesn’t automatically credit
-              Sparky’s Place.
+              Use the referral details Arena gave you on its Talent Trekker form. The general application
+              doesn’t automatically credit Sparky’s Place.
             </p>
             <a href={arena.registration} class="arrow" rel="noreferrer">
               Open Arena’s application <ArrowUpRight size="18" aria-hidden="true" />
@@ -79,8 +76,8 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
       <div class="privacy">
         <h3>Your information</h3>
         <p>
-          Sparky’s Place doesn’t collect job applications. Share employment documents only through Arena’s
-          secure application. Please leave private health information out of your referral.
+          Sparky’s Place doesn’t collect applications. Share employment documents only through Arena’s
+          application. You don’t need to share your health or recovery history to request a referral.
         </p>
       </div>
     </aside>
@@ -220,7 +217,7 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
     font-size: 1rem;
     margin-top: 10px;
   }
-  @media (max-width: 760px) {
+  @container page (max-width: 47.5em) {
     .jobs {
       padding-block: 35px 50px;
     }
@@ -235,6 +232,20 @@ const referral = partnerReferral(import.meta.env.PUBLIC_ARENA_REFERRAL_URL);
     blockquote {
       font-size: 1rem;
       padding-left: 14px;
+    }
+  }
+  @container page (max-width: 19em) {
+    .jobs h1 {
+      font-size: 1.65rem;
+    }
+    aside {
+      padding: 20px;
+    }
+    aside h2 {
+      font-size: 1.3rem;
+    }
+    .privacy h3 {
+      font-size: 1.16rem;
     }
   }
 </style>

@@ -1,16 +1,24 @@
 ---
 interface Props {
   priority?: boolean;
+  compact?: boolean;
 }
-const { priority = false } = Astro.props;
+const { priority = false, compact = false } = Astro.props;
+const width = compact ? 158 : 640;
 ---
 
-<img
-  class="place-crest"
-  width="640"
-  height="640"
-  src="/images/sparkys-place.png"
-  alt="Sparky’s Place · Recovery, Unity, Service"
-  loading={priority ? 'eager' : 'lazy'}
-  fetchpriority={priority ? 'high' : 'auto'}
-/>
+<picture class:list={[{ 'place-crest': !compact }]}>
+  <source
+    type="image/avif"
+    srcset="/images/crest-224.avif 224w, /images/crest-400.avif 400w, /images/crest-640.avif 640w"
+    sizes={compact ? '158px' : '(max-width:760px) clamp(165px,49vw,258px), min(40vw,520px)'}
+  />
+  <img
+    width={width}
+    height={width}
+    src="/images/sparkys-place.png"
+    alt={compact ? 'Sparky’s Place' : 'Sparky’s Place · Recovery, Unity, Service'}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+  />
+</picture>

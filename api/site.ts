@@ -1,5 +1,5 @@
 import { primary, primaryProject } from '../src/lib/hosting.js';
-import { previewResponse, service, unavailable } from '../src/server/service.js';
+import { contactFallback, previewResponse, service, unavailable } from '../src/server/service.js';
 import { privateStore } from '../src/server/vercel-store.js';
 
 function staffOrigin() {
@@ -55,7 +55,7 @@ export default {
       !/^[a-f0-9]{64}$/.test(setupHash)
     ) {
       console.error('Production configuration unavailable.');
-      return unavailable();
+      return contactFallback(req, unavailable());
     }
     return service(req, { store: privateStore, keys: { secret, setupHash }, sendNotice: noticeSender(req) });
   },

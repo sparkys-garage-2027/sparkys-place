@@ -1,6 +1,7 @@
+import { tzScan } from '@date-fns/tz';
 import { z } from 'zod';
-import { addDays, validDate, weekDay } from './dates.js';
-import { isCancelled, onDate, type Series } from './schedule.js';
+import { addDays, firstOfMonth, today, validDate, weekDay, zone } from './dates.js';
+import { isCancelled, occurrence, onDate, type Series } from './schedule.js';
 
 const day = z.string().refine(validDate, 'Enter a valid date.');
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a valid local time.');
@@ -78,7 +79,36 @@ export const revisionSchema = z
   .max(255)
   .regex(/^[!-~]+$/)
   .refine((tag) => tag !== '*' && tag !== '""' && !tag.includes(','));
-export const saveSchema = z.strictObject({ record: seriesSchema, revision: revisionSchema.nullable() });
+// Validate writes separately so a legacy entry cannot block the entire calendar on read.
+// In Riverside the skipped hour is 02:00–02:59. Use the time zone database for its dates.
+export const saveSchema = z
+  .strictObject({ record: seriesSchema, revision: revisionSchema.nullable() })
+  .superRefine(({ record }, ctx) => {
+    const inSkippedHour = (entry: { startTime?: string; endTime?: string }) =>
+      entry.startTime?.startsWith('02:') || entry.endTime?.startsWith('02:');
+    if (
+      !inSkippedHour(record) &&
+      !Object.values(record.changes).some((c) => !isCancelled(c) && inSkippedHour(c))
+    )
+      return;
+    const last = record.days.length ? record.until || '2099-12-31' : record.startDate;
+    if (!validDate(record.startDate) || !validDate(last)) return;
+    const start = new Date(firstOfMonth(record.startDate));
+    const end = new Date(addDays(last, 1));
+    for (const jump of tzScan(zone, { start, end })) {
+      if (jump.change <= 0) continue;
+      const day = today(jump.date);
+      if (!onDate(record, day)) continue;
+      const event = occurrence(record, day);
+      if (event.cancelled || !inSkippedHour(event)) continue;
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          'Clocks skip from 2 AM to 3 AM in Riverside on ' + day + '. Choose a different meeting time.',
+      });
+      return;
+    }
+  });
 export const messageSchema = z.strictObject({
   name: z.string().trim().min(1).max(90),
   email: z.string().trim().max(254).pipe(z.email()),

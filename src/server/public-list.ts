@@ -44,7 +44,11 @@ export function scheduleMarkup(series: Series[], now = new Date(), day?: string)
       safe(event.date) +
       '">' +
       dateLabel(event.date) +
-      '</time> · ' +
+      '</time>' +
+      (event.endDate && event.endDate !== event.date
+        ? ' – <time datetime="' + safe(event.endDate) + '">' + dateLabel(event.endDate) + '</time>'
+        : '') +
+      ' · ' +
       (event.allDay ? 'All day' : timeLabel(event.startTime, event.endTime) + ' Pacific') +
       '</strong></p>' +
       (event.description ? '<p>' + safe(event.description) + '</p>' : '') +

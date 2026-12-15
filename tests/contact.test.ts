@@ -117,3 +117,28 @@ test('a storage failure returns an error without sending a notification', async 
   assert.deepEqual(logs, [['Site service failed.']]);
   assert.equal(notices.length, 0);
 });
+
+test('native form errors return to safe contact options without reflecting a draft or changing JSON errors', async (t) => {
+  const { env, store, notices, send } = production(t);
+  const post = (origin = primary) =>
+    api.fetch(
+      new Request(primary + '/api/site/?action=contact', {
+        method: 'POST',
+        headers: { origin, accept: 'text/html, application/xhtml+xml' },
+        body: new URLSearchParams({ ...form, message: '   ' }),
+      }),
+    );
+  const expectHelp = (res: Response) => {
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('location'), '/contact/#delivery-help');
+    assert.match(res.headers.get('cache-control')!, /no-store/);
+    assert.equal(res.body, null);
+  };
+  expectHelp(await post());
+  assert.equal((await post('https://other.example')).status, 403);
+  assert.equal((await send('contact', { ...form, message: '' })).status, 400);
+  delete env.BLOB_READ_WRITE_TOKEN;
+  expectHelp(await post());
+  assert.equal(store.files.size, 0);
+  assert.equal(notices.length, 0);
+});

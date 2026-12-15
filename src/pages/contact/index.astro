@@ -13,11 +13,16 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
   title="Contact and directions in Riverside"
   description="Call Sparky’s Place at 951-324-1032 or visit 12155 Magnolia Ave, Suite 10-E, Riverside, CA. Open every day from 10 AM to 10 PM."
 >
-  <Intro
-    title="Get in touch"
-    kicker="Contact Sparky’s Place"
-    description="Have a question about a meeting, your first visit or finding support? We’d love to hear from you."
-  />
+  <Intro title="Get in touch" kicker="Contact Sparky’s Place">
+    <p class="lede">
+      Have a question about your first visit or a meeting? <a href="#write">Send us a message</a>
+      <span class="mobile-call">
+        {' '}
+        or call <a href={site.phoneLink}>{site.phone}</a>
+      </span>
+      . <a href="#after-hours">Need help after hours?</a>
+    </p>
+  </Intro>
   <section class="wrap section two-col contact">
     <div>
       <h2>Plan a visit</h2>
@@ -38,7 +43,7 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           <Clock3 aria-hidden="true" />
           <p>Open every day, {site.hours}</p>
         </div>
-        <div>
+        <div class="visit-phone">
           <Phone aria-hidden="true" />
           <a href={site.phoneLink}>{site.phone}</a>
         </div>
@@ -47,12 +52,18 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           <a href={'mailto:' + site.email}>{site.email}</a>
         </div>
       </div>
-      <p>
-        Coming for a meeting? Check the <a href="/events/list/">schedule</a> for the room. Suite 10-C is next
-        door to Sparky’s Place.
-      </p>
-      <section class="outside">
-        <h3>Looking for help after hours?</h3>
+      <p>Check your meeting room before you arrive. Suite 10-C is next door to Sparky’s Place.</p>
+      <div class="visit-links">
+        <a class="arrow" href="/events/list/#calendar">
+          Find a meeting <ArrowRight size="18" aria-hidden="true" />
+        </a>
+        <button class="btn small outline" type="button" id="load-map" data-src={site.mapEmbed} hidden>
+          <MapPin size="18" aria-hidden="true" />
+          Show Google map
+        </button>
+      </div>
+      <section class="outside" id="after-hours" tabindex="-1">
+        <h3>After-hours support</h3>
         <p>
           Call the{' '}
           <a href="https://www.ruhealth.org/public-health/roda/hotlines">Riverside County CARES Line</a> at{' '}
@@ -60,29 +71,25 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
           If you’re in immediate danger, call 911.
         </p>
       </section>
-      <div id="map">
-        <button class="btn small outline" type="button" id="load-map" data-src={site.mapEmbed}>
-          <MapPin size="18" aria-hidden="true" />
-          Show Google map
-        </button>
-        <noscript>
-          <a href={site.maps}>Open directions</a>
-        </noscript>
-      </div>
-      <a class="arrow" href="/events/list/#calendar">
-        Find a meeting <ArrowRight size="18" aria-hidden="true" />
-      </a>
     </div>
-    <div class="message" id="write">
+    <div class="message" id="write" tabindex="-1">
       <h2>Send us a message</h2>
       <p>
         Please leave out medical information and other sensitive details. We don’t monitor this inbox for
         emergencies.
       </p>
+      <div class="note" id="delivery-help" tabindex="-1">
+        <strong>We couldn’t confirm delivery.</strong>
+        <p>
+          Check your name, email and message, then try again in a minute. You can also call{' '}
+          <a href={site.phoneLink}>{site.phone}</a> or <a href={'mailto:' + site.email}>email us</a>.
+        </p>
+      </div>
       <form
         id="contact"
         name="contact"
         method="post"
+        hidden={mode === 'static'}
         action={native ? '/contact/sent/' : endpoint}
         data-netlify={native ? 'true' : undefined}
         data-netlify-honeypot={native ? 'company' : undefined}
@@ -94,11 +101,26 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
         </label>
         <label class="span">
           Name
-          <input name="name" required autocomplete="name" maxlength="90" />
+          <input
+            name="name"
+            required
+            autocomplete="name"
+            maxlength="90"
+            pattern=".*\S.*"
+            title="Enter your name."
+          />
         </label>
         <label class="span">
           Email
-          <input name="email" type="email" required autocomplete="email" maxlength="254" />
+          <input
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            maxlength="254"
+            pattern=".+@.+\.[A-Za-z]{2,}"
+            title="Enter a complete email address, such as name@example.org."
+          />
         </label>
         <label class="span">
           Phone <span>(optional)</span>
@@ -118,6 +140,10 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
         </div>
       </form>
       <p id="response" role="status" tabindex="-1"></p>
+      <p id="contact-options" hidden>
+        You can also <a href={site.phoneLink}>call {site.phone}</a> or{' '}
+        <a href={'mailto:' + site.email}>email {site.email}</a>.
+      </p>
       <noscript>
         <p>
           For email assistance, <a href={'mailto:' + site.email}>open your email app</a>.
@@ -125,75 +151,99 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
       </noscript>
     </div>
   </section>
-</Site>
-<script>
-  import { site } from '../../data/site';
-  const map = document.querySelector<HTMLButtonElement>('#load-map')!;
-  map.onclick = () => {
-    const frame = document.createElement('iframe');
-    frame.title = 'Directions to Sparky’s Place in Riverside';
-    frame.referrerPolicy = 'no-referrer';
-    frame.src = map.dataset.src!;
-    frame.width = '100%';
-    frame.height = '290';
-    frame.tabIndex = 0;
-    frame.style.border = '0';
-    map.replaceWith(frame);
-    frame.focus();
-  };
-  const form = document.querySelector<HTMLFormElement>('#contact')!;
-  const button = form.querySelector('button')!,
-    status = document.querySelector<HTMLElement>('#response')!;
-  const mode = document.body.dataset.host;
-  if (mode === 'static') {
-    button.querySelector('span')!.textContent = 'Open email draft';
-    status.textContent = 'This preview opens your email app. You can review the message before sending it.';
-  }
-  if (mode !== 'netlify')
-    form.onsubmit = async (event) => {
-      event.preventDefault();
-      if (button.disabled) return;
-      const body = Object.fromEntries(new FormData(form));
-      if (!String(body.name).trim() || !String(body.message).trim()) {
-        status.textContent = 'Please add your name and message.';
-        status.focus();
-        return;
-      }
-      if (mode === 'static') {
-        const msg = [body.message, body.name, body.email, body.phone].filter(Boolean).join('\n');
-        location.href = 'mailto:' + site.email + '?subject=Website%20inquiry&body=' + encodeURIComponent(msg);
-        return;
-      }
-      button.disabled = true;
-      status.textContent = 'Sending…';
-      status.className = '';
-      try {
-        const response = await fetch(form.action, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(16000),
-        });
-        if (!response.ok || !(await response.json()).ok) throw Error('Submission failed');
-        form.reset();
-        form.hidden = true;
-        status.className = 'note';
-        status.textContent = 'Thank you. Your message has reached the Sparky’s Place inbox.';
-      } catch {
-        status.className = 'error';
-        status.textContent =
-          'We couldn’t confirm delivery. Please try again, call ' +
-          site.phone +
-          ' or email ' +
-          site.email +
-          '.';
-      } finally {
-        button.disabled = false;
-        status.focus();
-      }
+  <script>
+    import { site } from '../../data/site';
+    const map = document.querySelector<HTMLButtonElement>('#load-map')!;
+    map.hidden = false;
+    map.onclick = () => {
+      const frame = document.createElement('iframe');
+      frame.title = 'Directions to Sparky’s Place in Riverside';
+      frame.referrerPolicy = 'no-referrer';
+      frame.src = map.dataset.src!;
+      frame.width = '100%';
+      frame.height = '290';
+      frame.tabIndex = 0;
+      frame.style.border = '0';
+      map.closest('.visit-links')!.after(frame);
+      map.remove();
+      frame.focus();
     };
-</script>
+    const form = document.querySelector<HTMLFormElement>('#contact')!;
+    const button = form.querySelector('button')!,
+      status = document.querySelector<HTMLElement>('#response')!,
+      options = document.querySelector<HTMLElement>('#contact-options')!,
+      fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input:not([name=company]), textarea',
+      ),
+      message = form.querySelector('textarea')!;
+    message.addEventListener('input', () => message.setCustomValidity(''));
+    const mode = document.body.dataset.host;
+    if (mode === 'static') {
+      button.querySelector('span')!.textContent = 'Open email draft';
+      status.textContent = 'This preview opens your email app. You can review the message before sending it.';
+      form.hidden = false;
+    }
+    if (mode !== 'netlify')
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const body = Object.fromEntries(new FormData(form));
+        if (!message.value.trim()) {
+          message.setCustomValidity('Enter a message before sending.');
+          message.reportValidity();
+          return;
+        }
+        if (mode === 'static') {
+          const msg = [body.message, body.name, body.email, body.phone].filter(Boolean).join('\n');
+          location.href =
+            'mailto:' + site.email + '?subject=Website%20inquiry&body=' + encodeURIComponent(msg);
+          return;
+        }
+        button.disabled = true;
+        fields.forEach((field) => (field.readOnly = true));
+        form.setAttribute('aria-busy', 'true');
+        options.hidden = true;
+        status.textContent = 'Sending…';
+        status.className = '';
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(16000),
+          });
+          if (response.status === 400 || response.status === 429) {
+            status.className = 'error';
+            status.textContent =
+              response.status === 429
+                ? 'Please wait one minute before sending again. Your message is still here.'
+                : 'Please check your name, email address and message before sending again.';
+            return;
+          }
+          if (!response.ok || (await response.json()).ok !== true) throw Error('Submission failed');
+          form.reset();
+          form.hidden = true;
+          status.className = 'note';
+          status.textContent = 'Thank you. Your message has reached the Sparky’s Place inbox.';
+        } catch {
+          status.className = 'error';
+          status.textContent = 'We couldn’t confirm delivery. Your message is still here. You can try again.';
+        } finally {
+          button.disabled = false;
+          fields.forEach((field) => (field.readOnly = false));
+          form.removeAttribute('aria-busy');
+          options.hidden = form.hidden;
+          status.focus();
+        }
+      };
+  </script>
+</Site>
 <style>
+  .lede a,
+  #contact-options a {
+    color: var(--orange);
+    font-weight: 700;
+  }
   .contact {
     align-items: start;
     gap: clamp(38px, 6vw, 95px);
@@ -238,6 +288,9 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
   .message > p {
     margin-block: 16px 0;
   }
+  #delivery-help:not(:target) {
+    display: none;
+  }
   .message form {
     margin-top: 25px;
   }
@@ -245,29 +298,20 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
     font-size: 0.92rem;
     margin-bottom: 19px;
   }
-  #map {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: 148px;
-    background: var(--cream);
-    border: 1px solid var(--rule);
-    overflow: hidden;
-    border-radius: var(--radius);
-    margin-bottom: 19px;
+  .visit-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: center;
+    margin-top: 12px;
   }
-  #map button {
-    background: var(--paper);
-    color: var(--ink);
-  }
-  #map button:hover {
-    background: var(--ink);
-    color: white;
+  .mobile-call {
+    display: none;
   }
   .outside {
     border-left: 3px solid var(--accent);
     padding-left: 18px;
-    margin-bottom: 30px;
+    margin-top: 20px;
   }
   .outside h3 {
     font-size: 1.25rem;
@@ -275,7 +319,8 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
   }
   .outside a[href^='tel'] {
     font-weight: 740;
-    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
     color: var(--orange);
   }
   @container page (max-width: 52.5em) {
@@ -286,6 +331,29 @@ const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?ac
     .facts {
       margin-block: 22px;
       gap: 16px;
+    }
+  }
+  @container page (max-width: 34.375em) {
+    .mobile-call {
+      display: inline;
+    }
+    .mobile-call a {
+      display: inline-block;
+      max-width: 100%;
+    }
+    .facts .visit-phone {
+      display: none;
+    }
+  }
+  @container page (max-width: 19em) {
+    .contact h2 {
+      font-size: 1.35rem;
+    }
+    .message {
+      padding: 16px;
+    }
+    .outside {
+      padding-left: 12px;
     }
   }
 </style>

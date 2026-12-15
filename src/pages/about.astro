@@ -2,9 +2,9 @@
 import Site from '../layouts/Site.astro';
 import Connect from '../components/Connect.astro';
 import Values from '../components/Values.astro';
-import Crest from '../components/Crest.astro';
+import { site } from '../data/site';
 import Stars from '../components/Stars.astro';
-import { ArrowRight, CalendarDays } from '@lucide/astro';
+import { ArrowRight, CalendarDays, MapPin, Clock3, Phone } from '@lucide/astro';
 ---
 
 <Site
@@ -35,7 +35,26 @@ import { ArrowRight, CalendarDays } from '@lucide/astro';
         </a>
       </div>
     </div>
-    <Crest />
+    <aside aria-labelledby="visit-heading">
+      <h2 id="visit-heading">Come by the center</h2>
+      <p>
+        <MapPin aria-hidden="true" size={22} />{' '}
+        <a href={site.maps}>
+          {site.street}
+          <br />
+          {site.city}
+        </a>
+      </p>
+      <p>
+        <Clock3 aria-hidden="true" size={22} /> Open daily, {site.hours}
+      </p>
+      <p>
+        <Phone aria-hidden="true" size={22} /> <a href={site.phoneLink}>{site.phone}</a>
+      </p>
+      <a class="arrow" href="/#first-visit">
+        Plan your first visit <ArrowRight aria-hidden="true" size={20} />
+      </a>
+    </aside>
   </section>
   <section class="story section">
     <div class="wrap two-col">
@@ -73,6 +92,35 @@ import { ArrowRight, CalendarDays } from '@lucide/astro';
   <Connect />
 </Site>
 <style>
+  aside {
+    background: var(--black);
+    color: var(--paper);
+    padding: clamp(28px, 4vw, 64px);
+    border-top: 6px solid var(--accent);
+  }
+  aside h2 {
+    color: var(--paper);
+    font-size: clamp(1.65rem, 2.4vw, 2.45rem);
+    margin-bottom: 24px;
+  }
+  aside p {
+    display: flex;
+    align-items: start;
+    gap: 14px;
+    font-size: 1.1rem;
+  }
+  aside p svg {
+    color: var(--gold);
+    margin-top: 3px;
+  }
+  aside .arrow {
+    margin-top: 20px;
+    color: var(--gold);
+  }
+  aside a:is(:hover, :focus-visible) {
+    color: var(--pale);
+    outline-color: var(--gold);
+  }
   .story {
     background: var(--cream);
   }

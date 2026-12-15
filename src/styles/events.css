@@ -5,9 +5,11 @@
   margin-block: 20px;
 }
 .meeting {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.65rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(18px, 2.6vw, 36px);
+  gap: 0 clamp(24px, 2.2vw, 34px);
   border-bottom: 1px solid var(--rule);
   padding-block: 24px;
 }
@@ -16,79 +18,89 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex: none;
-  background: #faeada;
-  border-radius: 13px;
-  width: 84px;
-  height: 88px;
-  color: var(--orange);
+  min-height: 5.15rem;
+  background: var(--ink);
+  color: var(--gold);
+  border-radius: 10px;
   line-height: 1.05;
-  gap: 4px;
+  padding-block: 0.55rem;
+  gap: 0.28rem;
 }
 .day-box span {
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 800;
-  font-size: 0.82rem;
+  letter-spacing: 0.115em;
+  font-weight: 810;
+  font-size: 0.8rem;
 }
 .day-box b {
-  font: 580 2.2rem/1 var(--display);
-  color: var(--ink);
-}
-.meeting-body {
-  flex: 1;
+  font: 720 2.05rem/1 var(--display);
+  color: var(--paper);
 }
 .meeting-body h3 {
-  font-size: clamp(1.32rem, 2vw, 1.65rem);
-  font-weight: 560;
-  line-height: 1.25;
+  font-size: clamp(1.31rem, 1.8vw, 1.64rem);
+  font-weight: 680;
+  line-height: 1.18;
   margin-block: 5px;
 }
 .meeting-body h3 a {
   text-decoration: none;
 }
-.meeting-action {
-  display: none;
+.meeting-body h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.meeting-body h3 a:focus-visible {
+  outline-offset: 3px;
 }
 .meeting.past .day-box {
   background: #f2f0ec;
 }
-.meeting.past .meeting-time,
-.meeting.past .day-box {
+.meeting.past :is(.meeting-time, .day-box, .day-box b) {
   color: var(--muted);
 }
 .meeting-time {
   color: var(--orange);
-  font-size: 0.92rem;
-  font-weight: 740;
+  font-size: 0.96rem;
+  font-weight: 730;
 }
 .meeting-where {
   color: var(--muted);
-  font-size: 0.97rem;
+  font-size: 1rem;
+}
+.meeting-where .suite {
+  display: inline-block;
+  max-width: 100%;
+}
+.meeting-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0 clamp(18px, 2.2vw, 34px);
+  font-size: 0.99rem;
+}
+.meeting-action,
+.flyer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 0.22em;
+}
+.meeting-action {
+  color: var(--orange);
+  font-weight: 760;
+  pointer-events: none;
+}
+.meeting:has(h3 a:is(:hover, :focus-visible)) .meeting-action {
+  text-decoration: underline;
 }
 .flyer-link {
-  font-size: 0.98rem;
-  font-weight: 670;
-  white-space: nowrap;
+  position: relative;
   color: var(--ink);
+  font-weight: 610;
 }
-.meeting-arrow {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  line-height: 1;
-  font-size: 1.45rem;
-  font-weight: 470;
-  border: 1px solid #cfcbc5;
-  text-decoration: none;
-  border-radius: 50%;
-  color: var(--ink);
-  transition: background 0.15s;
-}
-.meeting-arrow:hover {
-  background: var(--black);
-  color: white;
+.flyer-link:hover {
+  color: var(--orange);
 }
 .empty {
   padding: 30px 18px;
@@ -97,57 +109,55 @@
   background: var(--light);
   border-radius: 10px;
 }
-@media (max-width: 760px) {
+@container page (max-width: 60em) {
   .meeting {
-    display: grid;
-    grid-template-columns: clamp(64px, 4rem, 90px) minmax(0, 1fr);
+    grid-template-columns: min(3.85rem, 22%) minmax(0, 1fr);
     align-items: start;
-    gap: 10px 16px;
+    gap: 0.32rem clamp(13px, 3.8vw, 22px);
+    padding-block: 21px 12px;
+  }
+  .meeting-links {
+    grid-column: 2;
+    flex-wrap: wrap;
+    font-size: 0.94rem;
   }
   .day-box {
-    width: 100%;
-    height: auto;
-    min-height: 72px;
-    padding: 8px 2px;
-    border-radius: 10px;
+    min-height: 4.28rem;
+    border-radius: 8px;
   }
   .day-box b {
-    font-size: min(1.85rem, 56px);
+    font-size: 1.76rem;
   }
   .day-box span {
-    font-size: min(0.82rem, 20px);
-  }
-  .meeting-action {
-    display: block;
-    font: 700 0.94rem/1.45 var(--body);
-    color: var(--orange);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    margin-block: 8px;
-  }
-  .meeting-body h3 a {
-    display: block;
-  }
-  .meeting-action > span {
-    display: inline-block;
-    padding-inline-start: 5px;
-    text-decoration: none;
-  }
-  .meeting-arrow {
-    display: none;
+    font-size: 0.75rem;
   }
   .meeting-time,
   .meeting-where {
-    font-size: 0.9rem;
+    font-size: 0.945rem;
+    line-height: 1.45;
   }
-  .flyer-link {
-    grid-column: 2;
+}
+@container page (max-width: 25em) {
+  .meeting-links {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .meeting-body h3 {
+    font-size: 1.24rem;
+  }
+}
+@container page (max-width: 19em) {
+  .meeting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day-box {
+    flex-direction: row;
     justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    white-space: normal;
-    font-size: 0.92rem;
+    min-height: 0;
+    padding: 0.45rem 0.66rem;
+  }
+  .day-box b {
+    font-size: 1rem;
   }
 }
 .calendar-page {
@@ -192,6 +202,11 @@ main:has(> .calendar-page) .intro h1,
 .period h2 {
   font-size: clamp(1.55rem, 2.2vw, 2.25rem);
   text-align: center;
+}
+#jump-feedback:not(:empty) {
+  margin-block: 0 1rem;
+  color: var(--orange);
+  font-weight: 650;
 }
 .move {
   gap: 8px;
@@ -350,6 +365,7 @@ main:has(> .calendar-page) .intro h1,
 .current .day-link:focus-visible {
   outline-color: white;
 }
+.month-key,
 .mobile-list {
   display: none;
 }
@@ -480,13 +496,6 @@ main:has(> .calendar-page) .intro h1,
   .jump span {
     display: none;
   }
-  .date-cell {
-    min-height: 94px;
-    padding: 4px;
-  }
-  .grid-link {
-    font-size: 0.8rem;
-  }
 }
 @media (max-width: 760px) {
   .tools {
@@ -506,8 +515,26 @@ main:has(> .calendar-page) .intro h1,
     padding-inline: 10px;
     font-size: 0.92rem;
   }
+}
+/* When a day is too narrow for titles, show the full meeting list under the dates.
+   Measure against the visitor's text size so text-only zoom gets the same layout. */
+@container page (max-width: 66em) {
   .mobile-list {
     display: block;
+  }
+  .month-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-bottom: 0.7rem;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 620;
+  }
+  .month-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
   }
   .month {
     border-radius: 9px;
@@ -520,7 +547,7 @@ main:has(> .calendar-page) .intro h1,
     display: none;
   }
   .date-cell {
-    min-height: 48px;
+    min-height: max(48px, 2.1rem);
     padding: 0;
     align-items: center;
     justify-content: center;
@@ -532,32 +559,40 @@ main:has(> .calendar-page) .intro h1,
   .date-cell.past {
     background: #f2f0ec;
   }
-  .has-events:after {
+  .month-key span::before,
+  .has-events::after {
     content: '';
+    color: var(--orange);
+    border: 2px solid currentColor;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .month-key span:not(.past)::before,
+  .has-events:not(.past)::after {
+    border-width: 4px;
+  }
+  .has-events::after {
     position: absolute;
     bottom: 4px;
     left: 50%;
     transform: translateX(-50%);
-    color: var(--orange);
-    border: 2px solid currentColor;
-    background: currentColor;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    pointer-events: none;
   }
   .day-link {
     height: 100%;
     width: 100%;
+    min-width: 0;
+    padding-bottom: 4px;
     border-radius: 0;
     font-size: min(0.93rem, 6.5vw);
   }
-  .current.has-events:after {
+  .current.has-events::after {
     color: white;
   }
-  .has-events.past:after {
-    background: transparent;
-  }
+}
+@media (max-width: 760px) {
   .period {
     gap: 14px 6px;
     margin-block: 20px;
@@ -623,7 +658,8 @@ main:has(> .calendar-page) .intro h1,
   }
 }
 @media (forced-colors: active) {
-  .has-events:after {
+  .month-key span::before,
+  .has-events::after {
     border-color: LinkText;
   }
   .current .day-link,
@@ -643,15 +679,6 @@ main:has(> .calendar-page) .intro h1,
   .jump input[type='date'] {
     margin: 0;
   }
-}
-.meeting-intro {
-  max-width: 64ch;
-  white-space: pre-line;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  margin-block: 8px 6px;
 }
 .meeting-body,
 .record {
@@ -675,12 +702,12 @@ main:has(> .calendar-page) .intro h1,
   .jump,
   .cal-bottom,
   .month,
-  .meeting-arrow,
-  .meeting-action,
-  .flyer-link,
+  .month-key,
+  .meeting-links,
   .skip,
   .intro,
-  #search-summary {
+  #jump-feedback,
+  #search-summary.sr-only {
     display: none !important;
   }
   @page {
@@ -725,7 +752,11 @@ main:has(> .calendar-page) .intro h1,
     font-size: 10pt;
     color: #111;
   }
+  .meeting-body h3 a:hover {
+    color: inherit;
+  }
   .day-box {
+    min-height: 0;
     height: auto;
     width: 38pt;
   }
