@@ -6,7 +6,9 @@ Design for a person finding a first meeting in Riverside, a family member lookin
 
 Use the [original transparent crest](../public/images/sparkys-place.png) at its native proportions, with space around the entire mark. The file matches the 640 × 640 transparent crest served by the public homepage. The original file in the November backup was 261,098 bytes. The public image service reported that same original size in its optimization header and delivered 234,905 bytes. This accounts for different file checksums. The public version retains transparency, dimensions and the intended appearance. No higher-resolution standalone mark was identified. Keep its lettering, symbols and colors intact. Use the [small mark](../public/images/crest.png) in the header and browser tab.
 
-The homepage pairs the large crest with the original “Rebuild your life at Sparky’s Place” heading. Keep the white opening, black community and values sections, cream reading areas, orange contact band and organized light footer. The small star accents come from the crest.
+The homepage pairs the large crest with the original “Rebuild your life at Sparky’s Place” heading. Keep the white opening, black community and values sections, cream reading areas, orange contact band and organized light footer. The small star accents come from the crest. On the homepage, keep the time, room and meeting name beside the main actions. Follow the visit information with four meeting rows and first-visit questions. The About page carries the full values and vision.
+
+The build generates 224, 400 and 640 pixel AVIF versions from the transparent PNG. The browser chooses one for the available space. Keep the original as the fallback. Check edges, fine print, aspect ratio and the absence of a colored background at phone and desktop sizes.
 
 ## Colors and type
 

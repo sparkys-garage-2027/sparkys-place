@@ -1,10 +1,35 @@
+.office-bar {
+  border-bottom: 1px solid var(--rule);
+}
+.office-bar .wrap {
+  max-width: 960px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block: 8px;
+}
+.office-home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 730;
+  color: var(--ink);
+  text-decoration: none;
+}
+.office-home img {
+  width: clamp(40px, 5vw, 56px);
+}
 .staff {
+  padding-block: clamp(27px, 3.45vw, 54px) clamp(42px, 5vw, 80px);
   min-width: 0;
   overflow-wrap: anywhere;
   max-width: 960px;
 }
 .staff h1 {
-  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  font-size: clamp(1.86rem, 3.55vw, 2.9rem);
 }
 .staff h2 {
   font-size: clamp(1.72rem, 3vw, 2.2rem);
@@ -15,7 +40,6 @@
 .staff p {
   margin-block: 0.6em;
 }
-.staff-head,
 .record,
 .staff #staff-nav,
 .staff .check,
@@ -24,7 +48,6 @@
   align-items: center;
   gap: 12px;
 }
-.staff-head,
 .record {
   justify-content: space-between;
   flex-wrap: wrap;
@@ -43,13 +66,14 @@
   background: #fbe4de;
 }
 #staff-nav {
-  margin: 28px 0 36px;
+  margin: 15px 0 24px;
   border-bottom: 1px solid var(--rule);
   gap: 24px;
   flex-wrap: wrap;
 }
 #alert-status {
-  margin: -12px 0 28px;
+  margin: 0 0 24px;
+  padding: 12px 16px;
   font-size: 1rem;
 }
 #records > .actions {
@@ -107,7 +131,7 @@
   width: fit-content;
   min-height: 1.75rem;
   margin-top: 0.25rem;
-  white-space: nowrap;
+  white-space: normal;
 }
 .staff .record p {
   font-size: 0.97rem;
@@ -192,9 +216,38 @@
   padding: 16px 20px;
   border-radius: 12px;
 }
-@media (max-width: 620px) {
+.staff > .eyebrow {
+  margin-bottom: 8px;
+}
+.staff #staff-nav {
+  gap: 8px 26px;
+}
+.flyer-notice {
+  display: block;
+  color: var(--orange);
+  font-weight: 650;
+}
+@container page (max-width:38.75em) {
+  .office-bar .btn.small {
+    padding: 8px 13px;
+  }
+  .staff h2 {
+    font-size: 1.55rem;
+  }
+  .staff #alert-status {
+    font-size: 0.94rem;
+  }
+  .staff .section-head {
+    gap: 12px;
+  }
+  .staff .record {
+    padding-block: 18px;
+  }
+  .staff .actions {
+    gap: 10px 14px;
+  }
   .staff #staff-nav {
-    gap: 14px;
+    gap: 0 14px;
   }
   .staff nav button {
     font-size: 0.92rem;

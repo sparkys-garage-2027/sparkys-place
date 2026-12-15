@@ -29,6 +29,10 @@ Implementation complete. Use the [visual review](design-qa.md) and [staff guide]
 
 Release captain Codex Cloud, `release/visitor-readiness` from `08df944`, December 15, 2026. [Scoped author notes](https://github.com/sparkys-garage-2027/sparkys-place/blob/coordination/notes/release.md) record the calendar, contact, design and research reviews. The captain combined their changes with the first-screen meeting, readable list, search metadata, Arena handoff and private calendar export. See the live board for the tested and deployed revisions.
 
+### Independent experience review
+
+Codex Cloud owns `release/visitor-experience` from `7738ace` on December 15, 2026. The [author notes](https://github.com/sparkys-garage-2027/sparkys-place/blob/coordination/notes/experience.md) record seven separate areas of responsibility. The [implementation review](docs/EXPERIENCE.md) tracks the fixes, tests and handoff. The second [Claude review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7738694373) examines that same starting revision independently. Reproduce any new findings on the latest main before opening another branch.
+
 ## New task entry
 
 Record these fields in the live board and author note. Link the issue or pull request. Update the same entry when work changes hands.

@@ -12,7 +12,7 @@ import {
 } from '../lib/dates';
 import { eventPath, hasEnded, seriesSummary, type Series, type Occurrence } from '../lib/schedule';
 import { allEvents } from '../lib/history';
-import { loadSchedule, node, anchor, problem, eventList } from './events';
+import { loadSchedule, node, anchor, problem, eventList, nextDisplayChange } from './events';
 
 const weekdayNames = new Map<string, number>([
   ['tues', 2],
@@ -25,31 +25,38 @@ weekdays.forEach((day, index) => {
   for (const label of [name, name + 's', name.slice(0, 3)]) weekdayNames.set(label, index);
 });
 
+// Keep an implicit "today" distinct from a chosen date, which includes ended meetings.
+function requestedDate(params: URLSearchParams) {
+  const period = params.get('period') || '';
+  if (/^20\d{2}-(0[1-9]|1[0-2])$/.test(period)) return period + '-01';
+  const raw = params.get('date') || params.get('tribe-bar-date') || '';
+  return validDate(raw) ? raw : undefined;
+}
+
+function href(mode: string, date?: string) {
+  return '/events/' + mode + '/' + (date ? '?date=' + date : '') + '#calendar';
+}
+
 export async function startCalendar() {
   const content = document.querySelector<HTMLElement>('#calendar-content')!;
   const view = document.querySelector<HTMLElement>('#calendar')!.dataset.view!;
   const heading = document.querySelector<HTMLElement>('#period-name')!;
   const search = document.querySelector<HTMLInputElement>('#event-search')!;
   const date = document.querySelector<HTMLInputElement>('#jump')!;
+  const feedback = document.querySelector<HTMLElement>('#jump-feedback')!;
   const status = document.querySelector<HTMLElement>('#search-summary')!;
   const shortcut = document.querySelector<HTMLAnchorElement>('#next-meeting');
+  const legend = document.querySelector<HTMLElement>('.month-key');
+  document.querySelector('#skip-grid')?.addEventListener('click', () => {
+    content.querySelector<HTMLAnchorElement>('.meeting h3 a')?.focus();
+  });
   const params = new URLSearchParams(location.search);
   const period = params.get('period') || '';
   if (validDate(period)) {
-    location.replace('/events/day/?date=' + period + '#calendar');
+    location.replace(href('day', period));
     return;
   }
-  const monthParam = /^20\d{2}-(0[1-9]|1[0-2])$/.test(period) ? period + '-01' : '';
-  const raw = monthParam || params.get('date') || params.get('tribe-bar-date') || '';
-  // A requested date includes its entire schedule, even if a meeting has already ended.
-  let explicitDate = validDate(raw);
-  let selected = explicitDate ? raw : today();
-
-  const href = (mode: string, d: string) => {
-    if (mode === 'list' && !explicitDate) return '/events/list/#calendar';
-    const p = new URLSearchParams({ date: d });
-    return '/events/' + mode + '/?' + p.toString() + '#calendar';
-  };
+  let requested = requestedDate(params);
   const apple = document.querySelector<HTMLAnchorElement>('.subscribe-apple');
   if (apple) {
     const feed = 'webcal://' + location.host + '/events/calendar.ics';
@@ -119,22 +126,29 @@ export async function startCalendar() {
     return grid;
   }
   function change(delta: number) {
+    const selected = requested ?? today();
     return view === 'month'
       ? shiftMonth(selected, delta)
       : addDays(selected, (view === 'day' ? 1 : 30) * delta);
   }
-  function render(update = true) {
+  let timer: number | undefined;
+  function render() {
     const now = new Date();
+    const selected = requested ?? today(now);
     date.value = selected;
+    date.removeAttribute('aria-invalid');
+    feedback.textContent = '';
     const from = view === 'month' ? firstOfMonth(selected) : selected;
     const to = view === 'month' ? lastOfMonth(selected) : view === 'list' ? addDays(selected, 29) : selected;
     const short = { month: 'short', day: 'numeric' } as const;
+    const withYear = { ...short, year: 'numeric' } as const;
+    const sameYear = from.slice(0, 4) === to.slice(0, 4);
     heading.textContent =
       view === 'month'
         ? dateLabel(selected, { month: 'long', year: 'numeric' })
         : view === 'day'
           ? dateLabel(selected)
-          : dateLabel(from, short) + ' – ' + dateLabel(to, { ...short, year: 'numeric' });
+          : dateLabel(from, sameYear ? short : withYear) + ' – ' + dateLabel(to, withYear);
     const term = search.value.trim().toLowerCase().replace(/\s+/g, ' ');
     const day = weekdayNames.get(term.replace(/^every /, '').replace(/\.$/, ''));
     const visible = allEvents(
@@ -147,7 +161,7 @@ export async function startCalendar() {
       if (day !== undefined) return weekDay(e.date) === day;
       return [e.title, e.description, e.location, summaries.get(e.id)].join(' ').toLowerCase().includes(term);
     });
-    const upcomingOnly = view === 'list' && !explicitDate;
+    const upcomingOnly = view === 'list' && !requested;
     const events = visible.filter(
       (e) => e.date <= to && (e.endDate || e.date) >= from && (!upcomingOnly || !hasEnded(e, now)),
     );
@@ -160,9 +174,10 @@ export async function startCalendar() {
         shortcut.setAttribute('aria-label', shortcut.textContent + ' · ' + next.title);
       }
     }
-    const summary = events.length + ' event' + (events.length === 1 ? '' : 's') + ' in this period';
-    status.textContent = summary;
+    const noun = events.length === 1 ? 'event' : 'events';
+    status.textContent = events.length + (term ? ' matching ' : ' ') + noun + ' in this period';
     status.classList.toggle('sr-only', !term);
+    if (legend) legend.hidden = !events.length;
     content.replaceChildren();
     if (view === 'month') content.append(monthGrid(from, to, visible, now));
     const list = node('div', 'event-list');
@@ -185,34 +200,41 @@ export async function startCalendar() {
       list.querySelector('.empty')?.append(' ', anchor('/resources/', 'Find other meetings in Resources'));
     }
     content.append(list);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(render, nextDisplayChange(visible, now));
     document
       .querySelectorAll<HTMLAnchorElement>('[data-switch]')
-      .forEach((link) => (link.href = href(link.dataset.switch!, selected)));
+      .forEach((link) => (link.href = href(link.dataset.switch!, requested)));
     document
       .querySelectorAll<HTMLButtonElement>('[data-move]')
       .forEach((b) => (b.disabled = !validDate(change(Number(b.dataset.move)))));
-    if (update) window.history.replaceState(null, '', href(view, selected));
   }
-  document.querySelectorAll<HTMLButtonElement>('[data-move]').forEach(
-    (el) =>
-      (el.onclick = () => {
-        explicitDate = true;
-        selected = change(Number(el.dataset.move));
-        render();
-      }),
-  );
+
+  function navigate(day?: string) {
+    requested = day;
+    const target = href(view, day);
+    if (target !== location.pathname + location.search + location.hash) {
+      // Only write the period. Search terms stay in the current page.
+      history.pushState(null, '', target);
+    }
+    render();
+  }
+  window.addEventListener('popstate', () => {
+    requested = requestedDate(new URLSearchParams(location.search));
+    render();
+  });
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-move]')
+    .forEach((el) => (el.onclick = () => navigate(change(Number(el.dataset.move)))));
   date.onchange = () => {
     if (validDate(date.value)) {
-      explicitDate = true;
-      selected = date.value;
-      render();
+      navigate(date.value);
+    } else {
+      date.setAttribute('aria-invalid', 'true');
+      feedback.textContent = 'Choose a date from 2000 through 2099. The schedule has not changed.';
     }
   };
-  document.querySelector<HTMLButtonElement>('#today')!.onclick = () => {
-    explicitDate = false;
-    selected = today();
-    render();
-  };
-  search.oninput = () => render(false);
-  render(false);
+  document.querySelector<HTMLButtonElement>('#today')!.onclick = () => navigate();
+  search.oninput = render;
+  render();
 }

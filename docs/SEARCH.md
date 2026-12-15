@@ -17,6 +17,8 @@ Each of the ten sitemap entries has a self-referencing canonical, its own title 
 
 The public list is HTML even if the browser never calls the API. Visitors with JavaScript get search, period controls, printing and individual calendar exports. Staff messages and sign-in responses are private. A problem reading the calendar returns a temporary error with a phone number. Never present examples as live data when configuration fails.
 
+The public calendar needs its read endpoint to render current dates. On the branded host the crawler policy allows only the exact public calendar query, with and without the trailing slash, under the API prefix. Keep draft, session and inbox paths excluded. The API still enforces authorization independently. The public 30-day meeting list remains readable without client scripts. Verify both HTML and rendered output after changing the host.
+
 ## Discovery and launch
 
 1. Retain contracted business ownership of Google Business Profile, Bing Places and Search Console. Record existing search clicks, impressions, popular landing pages, calls and direction requests before changing the web host. Preserve DNS verification records and historical analytics. Do not log visitor contact details, attendance or individual meeting searches.

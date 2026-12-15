@@ -27,7 +27,10 @@ function dates(e: Occurrence) {
   const day = e.date;
   if (e.allDay) return [day.replaceAll('-', ''), addDays(e.endDate || day, 1).replaceAll('-', '')];
   const start = stamp(wallTime(day, e.startTime));
-  return [start, e.endTime ? stamp(wallTime(e.endDate || day, e.endTime)) : start];
+  const end = e.endTime ? stamp(wallTime(e.endDate || day, e.endTime)) : start;
+  // An older record may contain a skipped local time on a spring-forward day.
+  // Never send a backwards interval to an importing calendar.
+  return [start, end < start ? start : end];
 }
 export function googleEvent(e: Occurrence) {
   return (
@@ -61,9 +64,13 @@ export function calendarFile(events: Occurrence[], now = new Date()) {
     if (end !== start) lines.push('DTEND' + dtype + ':' + end);
     lines.push(
       'SUMMARY:' + escapeText(e.title),
-      'LOCATION:' + escapeText(e.location),
-      'DESCRIPTION:' +
-        escapeText([e.description, e.flyer ? site.url + e.flyer : ''].filter(Boolean).join('\n')),
+      ...(e.cancelled
+        ? ['DESCRIPTION:This meeting has been canceled.']
+        : [
+            'LOCATION:' + escapeText(e.location),
+            'DESCRIPTION:' +
+              escapeText([e.description, e.flyer ? site.url + e.flyer : ''].filter(Boolean).join('\n')),
+          ]),
       'URL:' + site.url + eventPath(e),
       'STATUS:' + (e.cancelled ? 'CANCELLED' : 'CONFIRMED'),
       'END:VEVENT',

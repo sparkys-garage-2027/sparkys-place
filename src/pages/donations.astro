@@ -1,6 +1,5 @@
 ---
 import Site from '../layouts/Site.astro';
-import Crest from '../components/Crest.astro';
 import Stars from '../components/Stars.astro';
 import { Heart, ArrowUpRight, ArrowRight } from '@lucide/astro';
 import { site } from '../data/site';
@@ -21,10 +20,7 @@ import { site } from '../data/site';
         When someone in Riverside is ready to walk into a meeting, your gift helps make sure there’s a place
         for them to go.
       </p>
-      <p>
-        Join us in supporting recovery meetings, community gatherings and connections to local resources for
-        individuals and families.
-      </p>
+      <p>Your donation supports recovery meetings, community gatherings and local resources for families.</p>
       <div class="actions">
         <a class="btn" href={site.zeffy} aria-describedby="zeffy-note">
           <Heart aria-hidden="true" size={20} />
@@ -35,22 +31,20 @@ import { site } from '../data/site';
         The optional tip goes to Zeffy and is charged on top of your donation. You can set it to $0.
       </p>
     </div>
-    <Crest />
-  </section>
-  <section class="section how">
-    <div class="wrap two-col">
+    <aside>
+      <Stars />
       <h2>How your donation works</h2>
-      <div class="prose">
-        <p>
-          Our “Donate to Change Lives” form is hosted by Zeffy. You can make a one-time gift or set up a
-          recurring donation. Sparky’s Place receives 100% of your donation without paying credit card
-          processing fees.
-        </p>
-        <a href="/contact/" class="arrow">
-          Questions about giving? <ArrowRight size={20} aria-hidden="true" />
-        </a>
-      </div>
-    </div>
+      <p class="amount">
+        <strong>100%</strong> of your gift goes to Sparky’s Place
+      </p>
+      <p>
+        We pay no credit card processing fees. On Zeffy’s “Donate to Change Lives” form, choose a one-time
+        gift or set up a recurring donation.
+      </p>
+      <a href="/contact/#write" class="arrow">
+        Questions about giving? <ArrowRight size={20} aria-hidden="true" />
+      </a>
+    </aside>
   </section>
 </Site>
 <style>
@@ -60,13 +54,61 @@ import { site } from '../data/site';
     text-wrap: pretty;
     color: var(--muted);
   }
-  .how {
-    background: var(--light);
+  .two-col > * {
+    min-width: 0;
   }
-  .how h2 {
-    max-width: 13em;
+  .prose .btn {
+    text-align: center;
+    max-width: 100%;
   }
-  .how .prose p:first-child {
-    margin-top: 0;
+  aside {
+    background: var(--black);
+    color: var(--paper);
+    padding: clamp(30px, 4vw, 65px);
+    border-radius: var(--radius);
+    font-size: 1.1rem;
+  }
+  aside :global(.crest-stars),
+  .amount strong,
+  aside .arrow {
+    color: var(--gold);
+  }
+  aside h2 {
+    font: 750 0.9rem/1.5 var(--body);
+    letter-spacing: 0.12em;
+    color: var(--paper);
+    margin-top: 22px;
+  }
+  .amount {
+    font: 855 clamp(1.85rem, 2.7vw, 2.8rem)/1.11 var(--display);
+    font-stretch: 85%;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .amount strong {
+    display: block;
+    margin-block: 7px;
+    font-weight: 860;
+    font-size: clamp(4.75rem, 8.4vw, 8.8rem);
+    letter-spacing: -0.045em;
+  }
+  aside .arrow {
+    margin-top: 22px;
+    border-top: 1px solid #fff5;
+    padding-top: 20px;
+    justify-content: flex-start;
+    width: 100%;
+  }
+  @container page (max-width: 19em) {
+    aside {
+      padding: 20px;
+    }
+    .amount {
+      font-size: 1.3rem;
+    }
+    .amount strong {
+      font-size: 3rem;
+    }
   }
 </style>

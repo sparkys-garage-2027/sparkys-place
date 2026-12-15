@@ -4,12 +4,13 @@ import {
   type Series,
   type Details,
   changedDetails,
+  handoutMismatch,
   expand,
   occurrence,
   seriesSummary,
   isCancelled,
 } from '../lib/schedule';
-import { fileType, seriesSchema, type Editable, mediaTypes } from '../lib/model';
+import { fileType, saveSchema, type Editable, mediaTypes } from '../lib/model';
 import { today, addDays, weekDay, dateLabel, timeLabel } from '../lib/dates';
 import { venue } from '../data/site';
 
@@ -188,7 +189,9 @@ export function setupEditor() {
       );
       const card = row(s.title, description, ...controls);
       const where = node('p', 'record-location', s.location);
-      if (s.flyer) {
+      if (s.flyer && handoutMismatch(s)) {
+        where.append(node('span', 'flyer-notice', 'Check flyer · hidden on dates it no longer matches'));
+      } else if (s.flyer) {
         const flyer = flyerLink(s.flyer, 'View flyer');
         flyer.setAttribute('aria-label', 'View flyer for ' + s.title + ' (opens in new tab)');
         where.append(flyer);
@@ -204,7 +207,7 @@ export function setupEditor() {
       alerts.dataset.ready = 'true';
       alerts.textContent = response.noticeConfigured
         ? 'Email alerts are configured. Check the inbox here even if an alert doesn’t arrive.'
-        : 'Email alerts are off. Check the Inbox here for new messages. Messages expire after 30 days.';
+        : 'Email alerts are off. Check Inbox for messages. They expire after 30 days.';
     }
   }
   backup.onclick = async () => {
@@ -263,6 +266,14 @@ export function setupEditor() {
       cleanup();
       previewFile = URL.createObjectURL(attachment);
       summary.append(flyerLink(previewFile, 'Preview flyer · ' + attachment.name));
+    } else if (record.published && handoutMismatch(record, single)) {
+      summary.append(
+        node(
+          'p',
+          'note',
+          'The printed flyer no longer matches. Visitors won’t see it on affected dates. Go back and upload an updated flyer if you want to show one.',
+        ),
+      );
     } else if (event.flyer) summary.append(flyerLink(event.flyer, 'Current flyer'));
     if (!single && record.days.length) {
       const start = record.startDate > today() ? record.startDate : today();
@@ -290,6 +301,9 @@ export function setupEditor() {
     updatePermission();
     publish.onclick = async () => {
       if (attachment && !approval.checked) return;
+      const nav = byId('staff-nav');
+      nav.inert = true;
+      let confirmed = false;
       approval.disabled = true;
       publish.disabled = true;
       byId<HTMLButtonElement>('return-editor').disabled = true;
@@ -302,14 +316,21 @@ export function setupEditor() {
           else saved.flyer = result.path;
         }
         await call('save', { record: saved, revision: selected.revision });
+        confirmed = true;
         await loadEditor();
         draw();
         say('Saved. The public calendar can take up to a minute to refresh.');
       } catch (error) {
-        report(error);
+        if (confirmed && !byId('review').hidden) {
+          // Never invite another write after a successful save and a failed read.
+          cleanup();
+          show('refresh');
+          say('Saved, but we couldn’t refresh the list. Select Calendar to load your changes.', true);
+        } else report(error);
       } finally {
+        nav.inert = false;
         approval.disabled = !attachment;
-        updatePermission();
+        if (!confirmed) updatePermission();
         byId<HTMLButtonElement>('return-editor').disabled = false;
       }
     };
@@ -355,7 +376,7 @@ export function setupEditor() {
       Object.assign(record, details);
       if (field('remove').checked) delete record.flyer;
     }
-    const value = seriesSchema.safeParse(record);
+    const value = saveSchema.safeParse({ record, revision: selected.revision });
     if (!value.success) {
       say(value.error.issues[0]?.message || 'Check meeting details.', true);
       return;
@@ -373,7 +394,7 @@ export function setupEditor() {
       }
     }
     confirmSave(
-      value.data,
+      value.data.record,
       !record.published
         ? 'Save hidden event'
         : single

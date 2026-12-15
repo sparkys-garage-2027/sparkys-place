@@ -21,7 +21,7 @@ import {
   digest,
   type Keys,
 } from './auth.js';
-import { schedule, keyFor, encode, legacyNAId, type Bucket } from './storage.js';
+import { schedule, keyFor, encode, decode, legacyNAId, type Bucket } from './storage.js';
 import { feed } from '../lib/calendar-file.js';
 
 interface Runtime {
@@ -66,6 +66,21 @@ export function sameOrigin(req: Request) {
   if (!origin || req.headers.get('sec-fetch-site') === 'cross-site') return false;
   return origin === new URL(req.url).origin;
 }
+// A native form navigates away from Contact. Give the visitor a way to retry
+// without putting a name, address or message in the URL or the response.
+export function contactFallback(req: Request, response: Response) {
+  if (
+    [400, 413, 429, 503, 502, 504, 500].includes(response.status) &&
+    req.method === 'POST' &&
+    new URL(req.url).searchParams.get('action') === 'contact' &&
+    req.headers.get('content-type')?.split(';')[0]?.trim() === 'application/x-www-form-urlencoded' &&
+    req.headers.get('accept')?.includes('text/html') &&
+    sameOrigin(req)
+  ) {
+    return new Response(null, { status: 303, headers: { ...noCache, location: '/contact/#delivery-help' } });
+  }
+  return response;
+}
 async function readBody(req: Request) {
   if (!req.headers.get('content-type')?.startsWith('application/json')) return;
   const raw = await req.text();
@@ -84,8 +99,8 @@ function published(series: Series[]) {
     'Netlify-CDN-Cache-Control': 'public, s-maxage=30',
   });
 }
-function calendar(series: Series[]) {
-  return new Response(feed(series), {
+function calendar(series: Series[], method: string) {
+  return new Response(method === 'HEAD' ? null : feed(series), {
     headers: {
       'content-type': 'text/calendar; charset=utf-8',
       'content-disposition': 'attachment; filename="sparkys-place.ics"',
@@ -94,21 +109,36 @@ function calendar(series: Series[]) {
   });
 }
 export function previewResponse(req: Request) {
-  if (req.method !== 'GET') return fail(403, 'The public preview does not accept changes.');
   const op = new URL(req.url).searchParams.get('action');
+  if (req.method !== 'GET' && !(req.method === 'HEAD' && op === 'feed'))
+    return fail(403, 'The public preview does not accept changes.');
   if (op === 'calendar') return published(initialSchedule);
-  if (op === 'feed') return calendar(initialSchedule);
+  if (op === 'feed') return calendar(initialSchedule, req.method);
   if (op === 'session') return json({ provider: 'preview', signedIn: false });
   return blocked();
 }
+const flyerPrefix = '/api/site?action=flyer&file=';
+function uploadedFlyers(record: Series) {
+  const files = new Set<string>();
+  for (const details of [record, ...Object.values(record.changes)])
+    if ('flyer' in details && details.flyer?.startsWith(flyerPrefix))
+      files.add(details.flyer.slice(flyerPrefix.length));
+  return files;
+}
+async function verifiedFlyer(file: string, store: Bucket) {
+  if (retiredFlyer(file)) return null;
+  const result = await store.read('flyers/' + file);
+  if (!result) return null;
+  const type = fileType(result.bytes);
+  if (!type || file !== digest(result.bytes) + '.' + type) throw Error('Invalid stored flyer');
+  return { bytes: result.bytes, type };
+}
 async function readFlyer(file: string, store: Bucket) {
   if (!fileName.test(file)) return bad();
-  if (retiredFlyer(file)) return fail(404, 'This flyer is no longer available.');
-  const result = await store.read('flyers/' + file);
+  const result = await verifiedFlyer(file, store);
   if (!result) return fail(404, 'This flyer is no longer available.');
-  const type = fileType(result.bytes);
-  if (!type || file !== digest(result.bytes) + '.' + type) return unavailable();
-  return new Response(new Uint8Array(result.bytes), {
+  const { bytes, type } = result;
+  return new Response(new Uint8Array(bytes), {
     headers: {
       'Content-Type': mediaTypes[type]!,
       'Content-Disposition': 'inline; filename="meeting-flyer.' + type + '"',
@@ -149,13 +179,13 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
   const url = new URL(req.url);
   const op = url.searchParams.get('action') || 'calendar';
   const params = url.searchParams;
-  const isGet = req.method === 'GET';
+  const isGet = req.method === 'GET' || (req.method === 'HEAD' && op === 'feed');
   if (!isGet && req.method !== 'POST') return fail(405, 'Unsupported method.');
   if (!isGet && !sameOrigin(req)) return fail(403, 'Please submit from the same site.');
   if (isGet) {
     if (op === 'calendar' || op === 'feed') {
       const records = (await schedule(store)).map((x) => x.record).filter((r) => r.published);
-      return op === 'calendar' ? published(records) : calendar(records);
+      return op === 'calendar' ? published(records) : calendar(records, req.method);
     }
     if (op === 'flyer') return await readFlyer(params.get('file') || '', store);
     if (op === 'session') {
@@ -226,8 +256,10 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
       const name = digest(bytes) + '.' + type;
       if (retiredFlyer(name))
         return fail(400, 'This flyer was retired. Choose new artwork or publish the event without a flyer.');
-      await store.write('flyers/' + name, bytes, null);
-      return json({ path: '/api/site?action=flyer&file=' + name });
+      const key = 'flyers/' + name;
+      // Duplicate uploads are safe only if the previously stored file is intact.
+      if (!(await store.write(key, bytes, null)) && !(await verifiedFlyer(name, store))) return unavailable();
+      return json({ path: flyerPrefix + name });
     }
     const body = await readBody(req);
     if (!body) return bad();
@@ -244,7 +276,22 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
       if (record.id === legacyNAId) return stale();
       const data = encode(record);
       if (data.byteLength > 250000) return fail(413, 'Too many changes. Start a new series.');
-      const saved = await store.write(keyFor(record.id), data, revision);
+      const key = keyFor(record.id);
+      // Check newly public uploads once, even for recurring meetings with many exceptions.
+      // Always allow unpublishing a record with a missing file.
+      if (record.published) {
+        const files = uploadedFlyers(record);
+        if (files.size && revision) {
+          const existing = await store.read(key);
+          if (existing?.revision !== revision) return stale();
+          const previous = decode<Series>(existing.bytes);
+          if (previous.published) for (const name of uploadedFlyers(previous)) files.delete(name);
+        }
+        for (const name of files)
+          if (!(await verifiedFlyer(name, store)))
+            return fail(400, 'A flyer is missing. Upload it again or remove it before publishing.');
+      }
+      const saved = await store.write(key, data, revision);
       return saved ? json({ ok: true }) : stale();
     }
   }
@@ -252,9 +299,9 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
 }
 export async function service(req: Request, env: Runtime) {
   try {
-    return await handle(req, env);
+    return contactFallback(req, await handle(req, env));
   } catch {
     console.error('Site service failed.');
-    return unavailable();
+    return contactFallback(req, unavailable());
   }
 }

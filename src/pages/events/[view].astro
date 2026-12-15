@@ -26,6 +26,7 @@ export function getStaticPaths() {
   return ['month', 'list', 'day'].map((view) => ({ params: { view } }));
 }
 const { view } = Astro.params;
+const interval = view === 'list' ? '30 days' : view;
 const feedUrl = 'webcal://' + new URL(site.url).host + '/events/calendar.ics';
 const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview.ics';
 ---
@@ -67,10 +68,10 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
     </div>
     <div class="period">
       <div class="move">
-        <button type="button" class="icon-btn" aria-label="Previous period" data-move="-1">
+        <button type="button" class="icon-btn" aria-label={'Previous ' + interval} data-move="-1">
           <ChevronLeft size={21} aria-hidden="true" />
         </button>
-        <button type="button" class="icon-btn" aria-label="Next period" data-move="1">
+        <button type="button" class="icon-btn" aria-label={'Next ' + interval} data-move="1">
           <ChevronRight size={21} aria-hidden="true" />
         </button>
         <button type="button" class="btn small outline" id="today">
@@ -82,10 +83,27 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
       </h2>
       <label class="jump">
         <span>Go to date</span>
-        <input type="date" id="jump" min="2000-01-01" max="2099-12-31" aria-label="Go to date" />
+        <input
+          type="date"
+          id="jump"
+          min="2000-01-01"
+          max="2099-12-31"
+          aria-label="Go to date"
+          aria-describedby="jump-feedback"
+        />
       </label>
     </div>
+    <p id="jump-feedback" role="status"></p>
     <p id="search-summary" role="status" class="sr-only"></p>
+    {view === 'month' && (
+      <div class="month-key" hidden>
+        <span>Upcoming</span>
+        <span class="past">Past</span>
+        <button type="button" class="skip" id="skip-grid">
+          Skip to meeting list
+        </button>
+      </div>
+    )}
     <div id="calendar-content">
       {view === 'list' ? (
         <template id="live-dates"></template>
@@ -146,9 +164,9 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
     </div>
   </section>
   <Connect />
+  <script>
+    import { startCalendar } from '../../scripts/calendar';
+    document.getElementById('print-schedule')!.addEventListener('click', () => window.print());
+    void startCalendar();
+  </script>
 </Site>
-<script>
-  import { startCalendar } from '../../scripts/calendar';
-  document.getElementById('print-schedule')!.addEventListener('click', () => window.print());
-  void startCalendar();
-</script>

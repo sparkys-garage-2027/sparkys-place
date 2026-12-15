@@ -31,6 +31,10 @@ Each row has its own **Edit series**, **Manage dates** and **View flyer**. A reg
 
 Confirm the midweek end times and Wednesday’s current format with the group. Use **Manage dates** for a single holiday or closure. Replace the flyer whenever a printed detail changes.
 
+**If you see “Check flyer”**, open the series or affected date and compare the printed name, room, day and time with the new details. The calendar hides a built-in handout that no longer matches. You can publish the correct text immediately. Upload and review a corrected flyer before sharing a new copy. Staff must check the content of their own uploads manually.
+
+**If the save succeeded but the list did not refresh**, open Calendar again to confirm the change. Avoid entering it a second time. If you see the sign-in screen, your session may have expired. Sign back in to check the current record.
+
 ![Calendar showing the four weekly series and their controls](images/calendar.jpg)
 
 This example shows the same meeting on Mondays and Tuesdays with a final date. These example dates are for training.
@@ -59,6 +63,8 @@ On **Calendar**, choose **Download calendar data** after a schedule change. Save
 ## Read and answer messages
 
 Open **Inbox** and select a timestamp. **Reply by email** starts a message in your email app. Review the address before sending. Delete completed inquiries as appropriate. Messages expire from the web inbox after 30 days. Deleting a web message leaves any separate email correspondence in your mail account.
+
+Close a message after reading it. Closing it clears the details from the page. Leaving the inbox also clears the displayed information. If sign-out is interrupted, the screen hides the workspace. Reconnect and select **Sign out** again to confirm the session ended.
 
 Check **Inbox** regularly, including when the banner says **Email alerts are off**. **Email alerts are configured** means the sender settings are present. Confirm actual delivery separately. An alert only directs you to sign in. It contains no visitor information. The inbox is unsuitable for emergencies, medical records or job applications.
 

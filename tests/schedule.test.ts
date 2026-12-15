@@ -48,6 +48,8 @@ test('Multi-day weekly series uses one shared flyer, honors inclusive limits and
   const record: Series = {
     ...saturday,
     days: [1, 2],
+    // A staff-uploaded handout can cover multiple weekdays. The default prints Saturday only.
+    flyer: '/api/site?action=flyer&file=' + 'a'.repeat(64) + '.pdf',
     startDate: '2026-12-19',
     until: '2027-01-05',
     changes: { '2026-12-22': { cancelled: true }, '2026-12-28': { startTime: '19:00' } },

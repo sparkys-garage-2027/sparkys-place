@@ -11,11 +11,12 @@ const groups = [...new Set(resources.map((r) => r.category))];
   title="Recovery resources in Riverside"
   description="Local meetings in Riverside, national recovery fellowships, sober living homes and resources for families and friends."
 >
-  <Intro
-    kicker="Find support"
-    title="Recovery resources"
-    description="Find local meetings, connect with others in recovery or get support for someone you love."
-  />
+  <Intro kicker="Find support" title="Recovery resources">
+    <p class="lede">
+      <a href="/events/list/#calendar">Find a meeting at Sparky’s Place</a> or explore local support for
+      yourself or someone you love.
+    </p>
+  </Intro>
   <section class="wrap section library">
     <div class="index">
       <h2>Support networks</h2>
@@ -73,7 +74,7 @@ const groups = [...new Set(resources.map((r) => r.category))];
 <style>
   .library {
     display: grid;
-    grid-template-columns: 28% 1fr;
+    grid-template-columns: minmax(16rem, 28%) minmax(0, 1fr);
     gap: 8%;
     align-items: start;
   }
@@ -81,8 +82,12 @@ const groups = [...new Set(resources.map((r) => r.category))];
     padding: 30px;
     background: var(--light);
     border-radius: var(--radius);
-    position: sticky;
-    top: 24px;
+  }
+  @media (min-height: 40em) {
+    .index {
+      position: sticky;
+      top: 24px;
+    }
   }
   .index h2 {
     font-size: 1.6rem;
@@ -94,9 +99,14 @@ const groups = [...new Set(resources.map((r) => r.category))];
     font-weight: 670;
     color: var(--ink);
   }
+  .lede a,
   .index p a {
     font-weight: 700;
     color: var(--orange);
+  }
+  .index a[href^='tel'] {
+    display: inline-block;
+    max-width: 100%;
   }
   .index a:hover {
     color: var(--orange);
@@ -142,7 +152,7 @@ const groups = [...new Set(resources.map((r) => r.category))];
     min-height: 36px;
     margin-top: 8px;
   }
-  @media (max-width: 850px) {
+  @container page (max-width: 53.125em) {
     .library {
       display: block;
     }
@@ -159,6 +169,18 @@ const groups = [...new Set(resources.map((r) => r.category))];
       display: flex;
       flex-wrap: wrap;
       gap: 0 20px;
+    }
+  }
+  @container page (max-width: 19em) {
+    :global(.intro h1) {
+      font-size: 1.45rem;
+    }
+    .index {
+      padding: 16px;
+    }
+    .index h2,
+    .resource-group h2 {
+      font-size: 1.22rem;
     }
   }
 </style>

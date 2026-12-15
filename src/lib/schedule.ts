@@ -97,11 +97,40 @@ export function onDate(s: Series, date: string) {
   if (date < s.startDate || (s.until && date > s.until)) return false;
   return s.days.length === 0 ? s.startDate === date : s.days.includes(weekDay(date));
 }
+// The built-in handouts print a specific title, weekday, time and room. A staff
+// upload may cover multiple days or special arrangements, so leave it alone.
+function matchesHandout(e: Details, weekday: number) {
+  if (!e.flyer) return true;
+  const combined = e.flyer === '/flyers/open-na.pdf';
+  const original = combined
+    ? weekday === 3
+      ? wednesday
+      : tuesday
+    : initialSchedule.find((entry) => entry.flyer === e.flyer);
+  if (!original) return true;
+  return (
+    original.days.includes(weekday) &&
+    (original.title === e.title || (combined && e.title === 'Open NA Meeting')) &&
+    original.startTime === e.startTime &&
+    original.endTime === e.endTime &&
+    original.location === e.location
+  );
+}
+/** Compare the regular schedule or the specific date in a staff preview with the printed details. */
+export function handoutMismatch(s: Series, date?: string) {
+  if (!date) {
+    const days = s.days.length ? s.days : [weekDay(s.startDate)];
+    return days.some((day) => !matchesHandout(s, day));
+  }
+  const change = s.changes[date];
+  return !isCancelled(change) && !matchesHandout({ ...s, ...change }, weekDay(date));
+}
+
 export function occurrence(s: Series, date: string): Occurrence {
   const change = s.changes[date];
   const cancelled = isCancelled(change);
   const { title, description, location, startTime, endTime, flyer } = s;
-  return {
+  const event: Occurrence = {
     id: s.id,
     date,
     title,
@@ -113,6 +142,15 @@ export function occurrence(s: Series, date: string): Occurrence {
     ...(cancelled ? {} : change),
     cancelled,
   };
+  if (event.flyer && (cancelled || !matchesHandout(event, weekDay(date)))) delete event.flyer;
+  // The default Monday description repeats the room. Preserve any custom directions.
+  if (
+    event.id === monday.id &&
+    event.location !== monday.location &&
+    event.description === monday.description
+  )
+    event.description = 'Open AA discussion.';
+  return event;
 }
 export function sortEvents(a: Occurrence, b: Occurrence) {
   return (

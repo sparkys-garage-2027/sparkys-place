@@ -6,6 +6,7 @@ The Riverside recovery community website runs on Astro, TypeScript and a small s
 
 ## For maintainers
 
+- [Visitor and staff experience review](docs/EXPERIENCE.md) covers the implementation plan, before and after measurements, verification and remaining launch decisions.
 - [Content and experience audit](docs/AUDIT.md) documents sources, schedule decisions and peer research.
 - [Search and local discovery](docs/SEARCH.md) explains the launch checks for Google, Bing and AI answers.
 - [Launch and operations](docs/LAUNCH.md) covers hosting, private storage, Arena, mail, cutover and rollback.

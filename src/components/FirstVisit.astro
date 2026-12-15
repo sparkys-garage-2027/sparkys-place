@@ -7,6 +7,13 @@ import { site } from '../data/site';
   <div>
     <div class="eyebrow">Your first visit</div>
     <h2 id="visit-title">Before you come by</h2>
+    <p>
+      New to recovery? Call{' '}
+      <a class="call-center" href={site.phoneLink}>
+        {site.phone}
+      </a>{' '}
+      and ask what to expect.
+    </p>
     <a class="arrow" href="/contact/">
       Contact us <ArrowRight size="19" aria-hidden="true" />
     </a>
@@ -52,12 +59,16 @@ import { site } from '../data/site';
     display: grid;
     grid-template-columns: 4fr 6fr;
     gap: 8%;
-    border-top: 1px solid var(--rule);
     padding-block: clamp(48px, 5vw, 86px);
   }
   .first-visit h2 {
     margin-block: 14px;
     font-size: clamp(2rem, 3vw, 3rem);
+  }
+  .first-visit > div > p {
+    max-width: 35ch;
+    margin-bottom: 0.55rem;
+    font-size: 1.05rem;
   }
   details {
     border-bottom: 1px solid var(--rule);

@@ -1,9 +1,13 @@
-import { site } from '../data/site';
-import { dateLabel, timeLabel } from '../lib/dates';
+import { site, venue } from '../data/site';
+import { dateLabel, timeLabel, wallTime, today, addDays } from '../lib/dates';
 import {
   eventPath,
   hasEnded,
   initialSchedule,
+  monday,
+  tuesday,
+  wednesday,
+  saturday,
   seriesSummary,
   type Occurrence,
   type Series,
@@ -25,6 +29,19 @@ export function problem(message = 'We couldn’t load the calendar. Please call 
   el.append(anchor(site.phoneLink, site.phone));
   return el;
 }
+// Refresh the display at a real boundary in Riverside. Never poll the server on a minute timer.
+export function nextDisplayChange(entries: Occurrence[], now: Date) {
+  const day = today(now);
+  let wake = +wallTime(addDays(day, 1), '00:00');
+  for (const item of entries) {
+    if (item.endTime && !item.allDay && (item.endDate || item.date) === day) {
+      const end = +wallTime(day, item.endTime);
+      if (end > +now) wake = Math.min(wake, end);
+    }
+  }
+  return Math.max(1000, wake - +now);
+}
+
 export async function loadSchedule(): Promise<Series[]> {
   if (document.body.dataset.host === 'static') return initialSchedule;
   const response = await fetch(
@@ -37,6 +54,14 @@ export async function loadSchedule(): Promise<Series[]> {
   if (!response.ok) throw Error('Could not load calendar');
   return (await response.json()).series;
 }
+// Do not infer a fellowship from a title or carry a label over to staff-edited descriptions.
+const audience = new Map([
+  [monday.description, 'Open AA'],
+  [tuesday.description, 'Open NA'],
+  [wednesday.description, 'Open NA'],
+  [saturday.description, 'All recovery'],
+]);
+
 export function eventList(
   entries: Occurrence[],
   empty = 'No events are scheduled for these dates.',
@@ -61,25 +86,46 @@ export function eventList(
     date.setAttribute('aria-label', dateLabel(e.date));
     const body = node('div', 'meeting-body');
     const when = dateLabel(e.date, { weekday: 'long' });
-    const time = e.allDay ? 'All day' : timeLabel(e.startTime, e.endTime);
+    const time = e.allDay
+      ? 'All day'
+      : timeLabel(e.startTime, e.endTime).replace(/\u00a0(AM|PM) – (?=\d+:\d+\u00a0\1$)/, ' – ');
     const title = node('h3');
     const target = anchor(eventPath(e), e.title);
-    const action = node(
-      'span',
-      'meeting-action',
-      !past && e.location ? 'Details & directions' : 'Event details',
-    );
-    const arrow = node('span', '', ' →');
-    arrow.setAttribute('aria-hidden', 'true');
-    action.append(arrow);
-    target.append(' ', action, node('span', 'sr-only', ' on ' + dateLabel(e.date)));
+    const label = !past && e.location ? 'Details & directions' : 'Event details';
+    target.append(node('span', 'sr-only', ' · ' + label + ' on ' + dateLabel(e.date)));
     title.append(target);
+    // The title link covers the row. Keep the visible cue inside that hit area and out of the tab order.
+    const links = node('div', 'meeting-links');
+    const cue = node('span', 'meeting-action', label + ' →');
+    cue.setAttribute('aria-hidden', 'true');
+    links.append(cue);
     const series = records?.find((s) => s.id === e.id);
-    const label = series?.days.length === 1 && !series.changes[e.date] ? seriesSummary(series) : when;
-    body.append(node('div', 'meeting-time', (past ? 'Past · ' : '') + label + '  ·  ' + time), title);
-    if (series && e.description) body.append(node('p', 'meeting-intro', e.description));
-    if (e.location) body.append(node('p', 'meeting-where', e.location));
-    row.append(date, body);
+    const weekday = series?.days.length === 1 && !series.changes[e.date] ? seriesSummary(series) : when;
+    const whenLabel =
+      e.endDate && e.endDate !== e.date
+        ? dateLabel(e.date, { month: 'short', day: 'numeric' }) +
+          ' – ' +
+          dateLabel(e.endDate, { month: 'short', day: 'numeric' })
+        : weekday;
+    body.append(node('div', 'meeting-time', (past ? 'Past · ' : '') + whenLabel + '  ·  ' + time), title);
+    // The homepage already shows the center's address. Preserve complete directions for other locations.
+    const where =
+      series && e.location === venue
+        ? 'Sparky’s Place · Suite 10-E'
+        : series && e.location === monday.location
+          ? 'Sparky’s Garage · Suite 10-C (next door)'
+          : e.location;
+    const group = audience.get(e.description);
+    if (where || group) {
+      const place = node('p', 'meeting-where');
+      const parts = [group, where]
+        .filter(Boolean)
+        .join(' · ')
+        .split(/(Suite 10-[CE]\b)/);
+      parts.forEach((part, i) => place.append(i % 2 ? node('span', 'suite', part) : part));
+      body.append(place);
+    }
+    row.append(date, body, links);
     if (e.flyer) {
       const flyer = anchor(e.flyer, 'View flyer', 'flyer-link');
       flyer.target = '_blank';
@@ -88,12 +134,8 @@ export function eventList(
         'aria-label',
         'View flyer for ' + e.title + ' on ' + dateLabel(e.date) + ' (opens in new tab)',
       );
-      row.append(flyer);
+      links.append(flyer);
     }
-    const more = anchor(eventPath(e), '→', 'meeting-arrow');
-    more.setAttribute('aria-hidden', 'true');
-    more.tabIndex = -1;
-    row.append(more);
     result.append(row);
   }
   return result;

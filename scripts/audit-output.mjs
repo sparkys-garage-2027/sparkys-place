@@ -17,6 +17,12 @@ for (const day of ['monday', 'tuesday', 'wednesday', 'saturday', 'open-na']) {
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', day + ' flyer');
   assert.ok(pdf.length < 320_000 && pdf.length > 10_000, day + ' flyer size');
 }
+// Browsers can select a smaller crest while the original transparent PNG remains the fallback.
+for (const size of [224, 400, 640]) {
+  const image = readFileSync(join(root, 'images', 'crest-' + size + '.avif'));
+  assert.equal(image.toString('ascii', 4, 12), 'ftypavif');
+  assert.ok(image.length < 100_000, 'Check the responsive crest size');
+}
 const legacy = JSON.parse(readFileSync('src/data/history.json', 'utf8'));
 const read = (file) => readFileSync(file, 'utf8');
 const resolve = (path) => join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '');
@@ -31,6 +37,7 @@ const pages = new Map();
 const titles = new Set();
 const descriptions = new Set();
 function inspectPage(file, data, base) {
+  if (!data.trimEnd().endsWith('</html>')) problems.push('Markup after </html> in ' + file);
   if (!data.includes('http-equiv="content-security-policy"'))
     problems.push('Missing security policy in ' + file);
   const privatePage = /^\/(?:admin\/|event\/|contact\/sent\/|404(?:\.html|\/))/.test(base.pathname);

@@ -49,6 +49,6 @@ The staff workflow tests exercise separate sign-ins, password rotation, logout, 
 
 ## Test scope
 
-The integrated build passed Astro checks, service tests and Chromium journeys using isolated fixtures. WebKit covered the twelve calendar and script-free browser tests and keyboard paths. Browser tests include high contrast, text spacing, enlarged type, landscape navigation and phone layouts. Automated axe checks supplement keyboard and visual inspection. Firefox could not start in the test environment. Physical devices, live email receipt, donations, private staff sign-in and an employer-confirmed referral remain outside the automated tests.
+The [December 15 experience review](EXPERIENCE.md) expands the first release checks. Chromium covers the integrated workflows and automated accessibility checks. Firefox and WebKit each ran the same 40 selected scenarios for visitors, calendars, contact and staff privacy. We also checked keyboard controls, high contrast, text spacing, enlarged type, landscape navigation and phone layouts. Physical devices, real email receipt, payments, production staff sign-in and an employer-confirmed referral require separate verification.
 
 The build output and live HTTP response checks replace missing bundled findability helper scripts in this environment. They do not measure search ranking, provide a legal accessibility certification or replace a human review of future flyer uploads.

@@ -38,32 +38,32 @@ import '../styles/events.css';
       </noscript>
     </div>
   </section>
+  <script>
+    import { hasEnded, type Series } from '../lib/schedule';
+    import { allEvents } from '../lib/history';
+    import { today, dateLabel } from '../lib/dates';
+    import { eventList, loadSchedule, node, problem } from '../scripts/events';
+    const box = document.querySelector<HTMLElement>('#past-events')!;
+    let series: Series[] = [];
+    try {
+      series = await loadSchedule();
+    } catch {
+      box.append(problem('Only archived events from the original site are available.'));
+    }
+    const past = allEvents(series, '2026-01-01', today())
+      .filter((e) => hasEnded(e))
+      .reverse();
+    const dates = [...new Set(past.map((e) => e.date.slice(0, 7)))];
+    for (const month of dates) {
+      const matches = past.filter((e) => e.date.startsWith(month));
+      const group = node('details');
+      const heading = node('summary', '', dateLabel(month + '-01', { month: 'long', year: 'numeric' }));
+      heading.append(node('span', '', matches.length + ' event' + (matches.length === 1 ? '' : 's')));
+      const list = node('div', 'event-list');
+      list.append(eventList(matches));
+      group.append(heading, list);
+      group.open = month === dates[0];
+      box.append(group);
+    }
+  </script>
 </Site>
-<script>
-  import { hasEnded, type Series } from '../lib/schedule';
-  import { allEvents } from '../lib/history';
-  import { today, dateLabel } from '../lib/dates';
-  import { eventList, loadSchedule, node, problem } from '../scripts/events';
-  const box = document.querySelector<HTMLElement>('#past-events')!;
-  let series: Series[] = [];
-  try {
-    series = await loadSchedule();
-  } catch {
-    box.append(problem('Only archived events from the original site are available.'));
-  }
-  const past = allEvents(series, '2026-01-01', today())
-    .filter((e) => hasEnded(e))
-    .reverse();
-  const dates = [...new Set(past.map((e) => e.date.slice(0, 7)))];
-  for (const month of dates) {
-    const matches = past.filter((e) => e.date.startsWith(month));
-    const group = node('details');
-    const heading = node('summary', '', dateLabel(month + '-01', { month: 'long', year: 'numeric' }));
-    heading.append(node('span', '', matches.length + ' event' + (matches.length === 1 ? '' : 's')));
-    const list = node('div', 'event-list');
-    list.append(eventList(matches));
-    group.append(heading, list);
-    group.open = month === dates[0];
-    box.append(group);
-  }
-</script>

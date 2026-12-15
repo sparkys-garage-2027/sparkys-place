@@ -501,9 +501,15 @@ p + p,
   padding-top: 58px;
   border-bottom: 8px solid var(--accent);
 }
-.support :focus-visible,
 .values :focus-visible {
   outline-color: var(--pale);
+}
+.call-center {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--orange);
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
 }
 .footer a {
   text-decoration: none;
@@ -655,12 +661,12 @@ fieldset {
 :is(input, textarea)::placeholder {
   color: #635e57;
 }
-@container page (68.75em < width <= 80em) {
+@container page (74em < width <= 86em) {
   .top-inner {
     gap: 18px;
   }
   .nav-links {
-    gap: clamp(14px, 1.55vw, 22px);
+    gap: clamp(13px, 1.35vw, 21px);
   }
   .nav-phone {
     font-size: 0.89rem;
@@ -669,7 +675,7 @@ fieldset {
     padding-inline: 17px;
   }
 }
-@container page (max-width: 68.75em) {
+@container page (max-width: 74em) {
   .top-inner {
     min-height: 84px;
     gap: 14px;
@@ -962,7 +968,7 @@ fieldset {
 
 /* The small-screen menu remains usable when no scripts can run. */
 @media (scripting: none) {
-  @container page (max-width: 68.75em) {
+  @container page (max-width: 74em) {
     #menu-button {
       display: none;
     }
