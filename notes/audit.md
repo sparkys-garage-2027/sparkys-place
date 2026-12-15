@@ -12,4 +12,6 @@ Claimed December 15, 2026, 13:49 UTC from be2cce2. Release captain Codex Cloud S
 
 Handoff prompt
 
-Start with the current live board, new commits and open PRs. The implementer completes and tests technical setup before the nonprofit owner takes over privately. Keep all personal information and account details out of public comments. The owner or meeting organizer must settle the midweek closing time. Keep Suite 10-E scope. Record tested and unverified items, build and release order. Roll back only the website build and preserve the live store if a check fails.
+Start with the current live board, new commits and open PRs. The implementer completes and tests technical setup before the nonprofit owner takes over privately. Keep all personal information and account details out of public comments. The owner or meeting organizer must settle the midweek closing time. Include Monday’s AA meeting next door in 10-C. Keep the other three meetings in 10-E. Record tested and unverified items, build and release order. Roll back only the website build and preserve the live store if a check fails.
+
+December 15, 13:58 UTC. The coordinator owns day-specific titles, flyers, inbox and calendar guides, split calendar UI, bookmarks, tests and the offline restore rehearsal. The back office reviewer owns storage, service and server tests. Read-only reviewers cross-check day-specific local sources and location details. Reuse saved changes without destructive writes and test the combined tree.

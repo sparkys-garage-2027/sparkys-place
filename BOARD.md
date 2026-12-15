@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #5. Never merge this branch. Updated 2026-12-15 13:51 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #5. Never merge this branch. Updated 2026-12-15 13:58 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@
 
 ## Owner decisions
 
-- Dec 15, 2026. Only Riverside, Suite 10-E meetings from the new directory. No 10-C or other chapters.
+- Dec 15, 2026. Updated 13:57 UTC. Include Riverside Fireside Chat at the neighboring Suite 10-C on Monday. Keep Tuesday NA, Wednesday NA book study and Saturday in 10-E. The four meetings have separate names, series and flyers. This supersedes the earlier 10-E-only scope. No other locations.
 
 - Dec 15, 2026, client project chat. Use the preferred Vercel project sparkys-place, preserve the original crest and colors, and exclude any motorcycle or promotional artwork.
 - Dec 15, 2026, client project chat. Check every change twice. Assign scoped tasks with author notes. A stale branch must be rebuilt from current main before testing and merging.
