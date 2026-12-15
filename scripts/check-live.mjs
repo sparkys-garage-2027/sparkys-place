@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { isMirror } from './check-origin.mjs';
+
 // Public pages only. Never post a form, authenticate, or follow an external redirect.
 const primary = 'https://sparkys-place.vercel.app';
-const mirror = 'https://sparkys-place.netlify.app';
 const canonical = (process.env.PUBLIC_SITE_URL || primary).replace(/\/$/, '');
 assert.ok(
   [primary, 'https://sparkys-place.com', 'https://www.sparkys-place.com'].includes(canonical),
   'Select the verified site',
 );
 const origin = (process.env.CHECK_ORIGIN || canonical).replace(/\/$/, '');
-assert.ok([primary, mirror, canonical].includes(origin), 'Select the production origin to check');
+const mirror = isMirror(origin);
+assert.ok(mirror || [primary, canonical].includes(origin), 'Select the production origin to check');
 const title = 'Sparky’s Place';
 const donate = 'https://www.zeffy.com/en-US/donation-form/donate-to-change-lives-25212';
 
@@ -40,7 +42,7 @@ async function page(path) {
   );
   assert.equal(
     /noindex/i.test(response.headers.get('x-robots-tag') || ''),
-    origin === primary || origin === mirror,
+    origin === primary || mirror,
     'Unexpected indexing policy on ' + path,
   );
   assert.doesNotMatch(text, /wp-(?:content|includes|json)\/|wpengine(?:powered)?\.com|elementor(?:-pro)?\//i);
@@ -48,8 +50,7 @@ async function page(path) {
 }
 const home = await page('/');
 assert.ok(
-  home.includes('id="next-date"') &&
-    home.includes(origin === mirror ? 'data-host="mirror"' : 'data-host="vercel"'),
+  home.includes('id="next-date"') && home.includes(mirror ? 'data-host="mirror"' : 'data-host="vercel"'),
 );
 const sitemap = await (await get('/sitemap.xml')).text();
 const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]));
@@ -73,9 +74,7 @@ assert.ok(
 );
 assert.ok(pages.get('/jobs/')?.includes('Arena Staffing'));
 assert.ok(
-  pages
-    .get('/contact/')
-    ?.includes(origin === mirror ? '/api/site?action=contact' : '/api/site/?action=contact'),
+  pages.get('/contact/')?.includes(mirror ? '/api/site?action=contact' : '/api/site/?action=contact'),
 );
 async function checkFeed(path) {
   const response = await get(path);
@@ -97,13 +96,14 @@ async function redirect(path, destination) {
   assert.ok([301, 302, 307, 308].includes(result.status), 'Missing redirect for ' + path);
   const next = new URL(result.headers.get('location'), origin);
   assert.equal(next.origin, origin);
-  if (
-    origin === mirror &&
-    destination === '/events/calendar.ics' &&
-    next.pathname === '/api/site' &&
-    next.searchParams.get('action') === 'feed'
-  )
+  if (mirror && destination === '/events/calendar.ics' && path.includes('ical=1')) {
+    assert.equal(
+      next.pathname + next.search,
+      '/api/site?action=feed',
+      'Expected a single redirect for ' + path,
+    );
     return next.pathname + next.search;
+  }
   assert.equal(next.pathname, destination, 'Unexpected destination for ' + path);
   return next.pathname + next.search;
 }

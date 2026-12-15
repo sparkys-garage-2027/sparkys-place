@@ -5,7 +5,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { publicationIssue } from './publication.mjs';
 
-const origin = 'https://sparkys-place.vercel.app';
+import { isMirror } from './check-origin.mjs';
+
+const primary = 'https://sparkys-place.vercel.app';
+const origin = (process.env.CHECK_ORIGIN || primary).replace(/\/$/, '');
+const mirror = isMirror(origin);
+assert.ok(mirror || origin === primary, 'Select a verified provider host');
+const api = mirror ? '/api/site' : '/api/site/';
+const hostMarker = mirror ? 'data-host="mirror"' : 'data-host="vercel"';
 const rules = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects;
 const events = JSON.parse(readFileSync('src/data/history.json', 'utf8'));
 const files = (root) =>
@@ -32,7 +39,7 @@ for (const rule of rules) {
 }
 for (const entry of events) paths.add('/event/' + entry.slug + '/');
 for (const p of [
-  '/api/site/?action=calendar',
+  api + '?action=calendar',
   '/events/calendar.ics',
   '/robots.txt',
   '/sitemap.xml',
@@ -73,7 +80,7 @@ async function inspect(path) {
     } else if (target.endsWith('.avif')) {
       assert.match(kind, /^image\/avif/i);
       assert.ok(data.toString('ascii', 4, 12) === 'ftypavif' && data.length < 100000, 'Invalid crest');
-    } else if (target === '/api/site/') {
+    } else if (target === api) {
       assert.match(kind, /^application\/json/i);
       assert.ok(Array.isArray(JSON.parse(data.toString()).series), 'Missing public schedule');
     } else if (target.endsWith('.ics')) {
@@ -82,7 +89,7 @@ async function inspect(path) {
     } else if (!['/robots.txt', '/sitemap.xml'].includes(target)) {
       assert.match(kind, /^text\/html/i);
       const html = data.toString();
-      assert.ok(html.includes('data-host="vercel"') && html.includes('Sparky’s Place'), 'Unexpected site');
+      assert.ok(html.includes(hostMarker) && html.includes('Sparky’s Place'), 'Unexpected site');
       assert.ok(/noindex/i.test(response.headers.get('x-robots-tag') || ''), 'Provider alias indexed');
       assert.ok(!publicationIssue(html), 'Editorial or build artifact');
       assert.ok(

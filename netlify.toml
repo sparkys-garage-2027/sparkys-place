@@ -26,59 +26,61 @@
   status = 302
   force = true
 
+# Use the feed action directly. Netlify preserves the ical query string when
+# redirecting to a plain .ics path, so the date wildcard would redirect it again.
 [[redirects]]
   from = "/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/list/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/list/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/month/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/month/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
@@ -86,56 +88,56 @@
 [[redirects]]
   from = "/events/today/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/today/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/day/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/day/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/month/:period/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/month/:period/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/list/page/:page/"
   query = {ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
 [[redirects]]
   from = "/events/list/page/:page/"
   query = {outlook-ical = "1"}
-  to = "/events/calendar.ics"
+  to = "/api/site?action=feed"
   status = 302
   force = true
 
