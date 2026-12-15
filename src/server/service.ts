@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { retiredFlyer } from './retired.js';
-import { saturday, type Series } from '../lib/schedule.js';
+import { initialSchedule, type Series } from '../lib/schedule.js';
 import {
   fileType,
   fileName,
@@ -86,8 +86,8 @@ function calendar(series: Series[]) {
 export function previewResponse(req: Request) {
   if (req.method !== 'GET') return fail(403, 'The public preview does not accept changes.');
   const op = new URL(req.url).searchParams.get('action');
-  if (op === 'calendar') return published([saturday]);
-  if (op === 'feed') return calendar([saturday]);
+  if (op === 'calendar') return published(initialSchedule);
+  if (op === 'feed') return calendar(initialSchedule);
   if (op === 'session') return json({ provider: 'preview', signedIn: false });
   return blocked();
 }

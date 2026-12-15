@@ -11,15 +11,15 @@ test('Default list starts with upcoming meetings while explicit dates keep the w
 }) => {
   const first = page.locator('#calendar-content time').first();
   await page.goto('/events/list/#calendar');
-  await expect(first).toHaveAttribute('datetime', '2026-12-26');
+  await expect(first).toHaveAttribute('datetime', '2026-12-22');
   await page.goto('/events/list/?date=2026-12-19#calendar');
   await expect(first).toHaveAttribute('datetime', '2026-12-19');
   await expect(page.locator('.meeting-time').first()).toContainText('Past');
   await page.locator('#today').click();
-  await expect(first).toHaveAttribute('datetime', '2026-12-26');
+  await expect(first).toHaveAttribute('datetime', '2026-12-22');
   await expect(page).toHaveURL(/\/events\/list\/#calendar$/);
   await page.reload();
-  await expect(first).toHaveAttribute('datetime', '2026-12-26');
+  await expect(first).toHaveAttribute('datetime', '2026-12-22');
   await page.clock.setFixedTime(new Date('2026-12-20T04:30:00Z'));
   await page.reload();
   await expect(first).toHaveAttribute('datetime', '2026-12-19');
@@ -31,15 +31,15 @@ test('Month retains past events and offers a keyboard shortcut to the next date'
   await expect(links.first()).toHaveAccessibleName(/Past .*Saturday, December 5, 2026/);
   await expect(page.locator('.current .day-link')).toHaveAccessibleName(/1 past event/);
   await expect(page.locator('.grid-link:not(.past)').first()).toHaveAccessibleName(
-    /Saturday, December 26, 2026/,
+    /Tuesday, December 22, 2026/,
   );
   await page.locator('#event-search').focus();
   await page.keyboard.press('Shift+Tab');
   await expect(page.locator('#next-meeting')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.locator('#event-date')).toHaveText('Saturday, December 26, 2026');
+  await expect(page.locator('#event-date')).toHaveText('Tuesday, December 22, 2026');
   await page.locator('#back').click();
-  await expect(page).toHaveURL(/\/events\/month\/\?date=2026-12-26#calendar$/);
+  await expect(page).toHaveURL(/\/events\/month\/\?date=2026-12-22#calendar$/);
 });
 
 test('A mobile visitor can find directions and check privacy before exporting', async ({ page }) => {

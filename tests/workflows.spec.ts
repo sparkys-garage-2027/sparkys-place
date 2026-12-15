@@ -89,7 +89,7 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   });
   const day = async () => visitor.goto('/events/day/?date=2030-01-07');
   await day();
-  const first = visitor.getByRole('link', { name: /View flyer/ });
+  const first = visitor.getByRole('link', { name: /View flyer for Community meeting/ });
   const flyer = await first.getAttribute('href');
   expect(flyer).toMatch(/^\/api\/site\?action=flyer&file=[a-f0-9]{64}\.pdf$/);
   const download = await visitor.request.get(flyer!);
@@ -149,7 +149,8 @@ test('Visitors can find a meeting, filter privately, print, subscribe and add a 
   const requests: string[] = [];
   page.on('request', (req) => requests.push(req.url()));
   await page.goto('/');
-  await expect(page.locator('#upcoming h3').first()).toContainText('Saturday Night');
+  await expect(page.locator('#upcoming h3').filter({ hasText: 'Share Your Disease' })).toHaveCount(1);
+  await expect(page.locator('#upcoming h3').filter({ hasText: 'Open NA Meeting' })).toHaveCount(2);
   await expect(page.locator('.donate')).toHaveAttribute('href', site.zeffy);
   await page.getByRole('link', { name: 'Find a meeting', exact: true }).first().click();
   await expect(page.locator('#calendar')).toHaveAttribute('data-view', 'list');
@@ -178,8 +179,8 @@ test('Visitors can find a meeting, filter privately, print, subscribe and add a 
   const subscription = await page.request.get('/events/calendar.ics');
   expect(await subscription.text()).toContain('STATUS:CONFIRMED');
   await page.locator('[data-switch="list"]').click();
-  await page.locator('.event-list h3 a').first().click();
-  await expect(page.locator('#event-time')).toHaveText('8:00 PM – 9:30 PM Pacific');
+  await page.locator('.event-list h3 a').filter({ hasText: 'Share Your Disease' }).first().click();
+  await expect(page.locator('#event-time')).toHaveText('8:00 PM – 9:00 PM Pacific');
   await expect(page.locator('#event-directions')).toHaveAttribute('href', site.maps);
   await expect(page.locator('#event-flyer')).toHaveAttribute('href', '/flyers/saturday.pdf');
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#event-export').click()]);
@@ -234,5 +235,5 @@ test('Calendar preserves month and day links from the original calendar', async 
   await page.goto('/events/month/?period=2027-01-09');
   await expect(page).toHaveURL(/\/events\/day\/\?date=2027-01-09/);
   await expect(page.locator('#period-name')).toHaveText('Saturday, January 9, 2027');
-  await expect(page.locator('#calendar-content h3')).toContainText('Saturday Night');
+  await expect(page.locator('#calendar-content h3')).toContainText('Share Your Disease');
 });

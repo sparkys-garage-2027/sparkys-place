@@ -1,3 +1,4 @@
+import { isPublicFlyer } from '../lib/model.js';
 import { allEvents } from '../lib/history.js';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -34,10 +35,7 @@ export function scheduleMarkup(series: Series[], now = new Date(), day?: string)
         ? site.maps
         : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(event.location);
     const href = event.flyer;
-    const validFlyer =
-      href &&
-      (href === '/flyers/saturday.pdf' ||
-        /^\/api\/site\?action=flyer&file=[0-9a-f]{64}\.(?:pdf|webp|png|jpg)$/.test(href));
+    const validFlyer = href && isPublicFlyer(href);
     return (
       '<article class="server-event"><h3>' +
       safe(event.title) +

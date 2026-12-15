@@ -6,15 +6,15 @@ const day = z.string().refine(validDate, 'Enter a valid date.');
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Enter a valid local time.');
 export const recordId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/);
 export const fileName = /^[a-f0-9]{64}\.(?:pdf|webp|png|jpg)$/;
-const flyer = z
-  .string()
-  .refine(
-    (path) =>
-      path === '/flyers/saturday.pdf' ||
-      (path.startsWith('/api/site?action=flyer&file=') &&
-        fileName.test(path.slice('/api/site?action=flyer&file='.length))),
-    'Select a valid meeting flyer.',
+export function isPublicFlyer(path: string) {
+  return (
+    path === '/flyers/saturday.pdf' ||
+    path === '/flyers/open-na.pdf' ||
+    (path.startsWith('/api/site?action=flyer&file=') &&
+      fileName.test(path.slice('/api/site?action=flyer&file='.length)))
   );
+}
+const flyer = z.string().refine(isPublicFlyer, 'Select a valid meeting flyer.');
 // Public event copy only. Directions, venue names and private messages are unrestricted.
 export function neutralEventText(value: string) {
   const words = value.normalize('NFKC').replace(/[\s\p{Pd}_]+/gu, ' ');

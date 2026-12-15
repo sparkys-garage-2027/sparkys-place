@@ -10,7 +10,16 @@ import {
   lastOfMonth,
   addDays,
 } from '../src/lib/dates';
-import { expand, saturday, hasEnded, eventPath, occurrence, type Series } from '../src/lib/schedule';
+import {
+  expand,
+  saturday,
+  openNA,
+  initialSchedule,
+  hasEnded,
+  eventPath,
+  occurrence,
+  type Series,
+} from '../src/lib/schedule';
 import { seriesSchema } from '../src/lib/model';
 import { calendarFile, feed, googleEvent } from '../src/lib/calendar-file';
 import { site } from '../src/data/site';
@@ -29,8 +38,8 @@ test('Dates use the Riverside calendar and Pacific daylight saving rules', () =>
   assert.equal(wallTime('2027-03-13', '20:00').toISOString(), '2027-03-14T04:00:00.000Z');
   assert.equal(wallTime('2027-03-20', '20:00').toISOString(), '2027-03-21T03:00:00.000Z');
   assert.equal(wallTime('2027-11-13', '20:00').toISOString(), '2027-11-14T04:00:00.000Z');
-  assert.equal(hasEnded(occurrence(saturday, '2026-12-19'), new Date('2026-12-20T05:29Z')), false);
-  assert.equal(hasEnded(occurrence(saturday, '2026-12-19'), new Date('2026-12-20T05:30Z')), true);
+  assert.equal(hasEnded(occurrence(saturday, '2026-12-19'), new Date('2026-12-20T04:59Z')), false);
+  assert.equal(hasEnded(occurrence(saturday, '2026-12-19'), new Date('2026-12-20T05:00Z')), true);
 });
 test('Multi-day weekly series uses one shared flyer, honors inclusive limits and one-date changes', () => {
   const record: Series = {
@@ -91,7 +100,7 @@ test('Calendar exports use stable IDs, UTC, escaped fields and valid UTF-8 folds
   const single = calendarFile([event]);
   assert.ok(single.split('\r\n').every((line) => Buffer.byteLength(line) <= 75));
   assert.ok(single.replaceAll('\r\n ', '').includes('Éè🙂'.repeat(100) + '\\nTEST\\,ONE\\;TWO'));
-  assert.equal(new URL(googleEvent(event)).searchParams.get('dates'), '20261220T040000Z/20261220T053000Z');
+  assert.equal(new URL(googleEvent(event)).searchParams.get('dates'), '20261220T040000Z/20261220T050000Z');
   const other = calendarFile([{ ...event, allDay: true, endDate: '2026-12-20' }]);
   assert.ok(other.includes('DTEND;VALUE=DATE:20261221'));
 });
@@ -126,7 +135,29 @@ test('The November archive and six later calendar links stay distinct from activ
   );
   assert.ok([...count(2), ...count(3)].every((row) => row.location.includes('Suite 10-E')));
   assert.equal(archive.find((e) => e.id === 'wp-123')?.endTime, '19:30');
-  assert.equal(legacy.filter((e) => e.id === saturday.id).length, 5);
+  assert.equal(legacy.filter((e) => e.id === saturday.id).length, 3);
   assert.equal(legacy.find((e) => e.id === 'wp-215')?.date, '2026-11-30');
   assert.equal(expand([saturday], '2026-11-30', '2026-11-30').length, 0);
+});
+
+test('Only Suite 10-E recurs and both NA days use one flyer throughout the year', () => {
+  const next = allEvents(initialSchedule, '2026-12-14', '2026-12-20');
+  assert.deepEqual(
+    next.map((e) => [e.date, e.title, e.startTime, e.endTime, e.flyer]),
+    [
+      ['2026-12-15', 'Open NA Meeting', '19:00', '20:00', '/flyers/open-na.pdf'],
+      ['2026-12-16', 'Open NA Meeting', '19:00', '20:00', '/flyers/open-na.pdf'],
+      ['2026-12-19', 'Share Your Disease', '20:00', '21:00', '/flyers/saturday.pdf'],
+    ],
+  );
+  const year = expand(initialSchedule, '2027-01-01', '2027-12-31');
+  assert.equal(year.length, 156);
+  assert.ok(year.every((e) => e.location.includes('Suite 10-E')));
+  assert.equal(year.filter((e) => e.id === openNA.id && e.flyer === openNA.flyer).length, 104);
+  for (const date of ['2026-12-05', '2026-12-12']) {
+    const old = allEvents(initialSchedule, date, date);
+    assert.equal(old.length, 1);
+    assert.equal(old[0]?.endTime, '21:30');
+    assert.equal(old[0]?.flyer, undefined);
+  }
 });

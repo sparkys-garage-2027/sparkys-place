@@ -1,5 +1,5 @@
 import { feed } from '../lib/calendar-file';
-import { saturday } from '../lib/schedule';
+import { initialSchedule } from '../lib/schedule';
 export function GET() {
-  return new Response(feed([saturday]), { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });
+  return new Response(feed(initialSchedule), { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });
 }

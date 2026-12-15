@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { maxFile, type Editable } from '../src/lib/model';
-import { expand, saturday } from '../src/lib/schedule';
+import { expand, saturday, initialSchedule, openNA } from '../src/lib/schedule';
 import { decrypt, digest } from '../src/server/auth';
 import { previewResponse, service } from '../src/server/service';
 import { fixtures } from './support';
@@ -85,7 +85,7 @@ test('staff cookies expire after eight hours', async (t) => {
 
 test('public calendar and feed expose only meetings; staff operations require authorization', async () => {
   const { get, post, store } = harness();
-  assert.deepEqual(await (await get('calendar')).json(), { series: [saturday] });
+  assert.deepEqual(await (await get('calendar')).json(), { series: initialSchedule });
   const feed = await get('feed');
   assert.match(feed.headers.get('content-type')!, /^text\/calendar/);
   assert.match(await feed.text(), /^BEGIN:VCALENDAR/);
@@ -137,21 +137,24 @@ test('mutations require the same origin and valid method even when authenticated
 test('series replacement preserves exceptions, rejects stale writers and can unpublish the seeded meeting', async () => {
   const { get, post, setup } = harness();
   const cookie = await setup();
-  const read = async () => ((await (await get('editor', cookie)).json()).entries as Editable[])[0]!;
+  const read = async () =>
+    ((await (await get('editor', cookie)).json()).entries as Editable[]).find(
+      (e) => e.record.id === saturday.id,
+    )!;
   const original = await read();
   assert.equal(original.revision, null);
   const record = {
     ...original.record,
-    changes: { '2026-12-12': { cancelled: true }, '2026-12-19': { startTime: '19:30' } },
+    changes: { '2026-12-26': { cancelled: true }, '2027-01-02': { startTime: '19:30' } },
   };
   assert.equal((await post('save', { record, revision: null }, cookie)).status, 200);
   assert.equal((await post('save', original, cookie)).status, 409);
   const edited = await read();
   assert.ok(edited.revision);
   const published = await (await get('calendar')).json();
-  assert.deepEqual(published.series, [record]);
+  assert.deepEqual(published.series, [record, openNA]);
   assert.deepEqual(
-    expand(published.series, '2026-12-05', '2026-12-26').map((e) => e.startTime),
+    expand([published.series[0]], '2026-12-19', '2027-01-09').map((e) => e.startTime),
     ['20:00', '19:30', '20:00'],
   );
   const results = await Promise.all(
@@ -167,7 +170,7 @@ test('series replacement preserves exceptions, rejects stale writers and can unp
     ),
   );
   assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
-  assert.deepEqual(await (await get('calendar')).json(), { series: [] });
+  assert.deepEqual(await (await get('calendar')).json(), { series: [openNA] });
   assert.equal((await read()).record.published, false);
 });
 
@@ -265,7 +268,7 @@ test('standalone Netlify role grants calendar-only access', async () => {
 test('preview serves public dates and blocks mutations and private reads', async () => {
   const preview = (action: string, method = 'GET') =>
     previewResponse(new Request(origin + '/api/site?action=' + action, { method }));
-  assert.deepEqual(await preview('calendar').json(), { series: [saturday] });
+  assert.deepEqual(await preview('calendar').json(), { series: initialSchedule });
   assert.deepEqual(await preview('session').json(), { provider: 'preview', signedIn: false });
   assert.equal(preview('editor').status, 401);
   assert.equal(preview('inbox').status, 401);
@@ -292,4 +295,16 @@ test('a message stops being visible at 30 days even while provider deletion is p
   assert.equal(store.files.has('messages/' + id + '.bin'), true);
   assert.equal((await post('delete-message', { id }, cookie)).status, 200);
   assert.deepEqual(await store.list('messages/'), []);
+});
+
+test('Staff can hide both NA weekdays without removing Saturday or restoring them after a refresh', async () => {
+  const { get, post, setup } = harness();
+  const cookie = await setup();
+  assert.equal(
+    (await post('save', { record: { ...openNA, published: false }, revision: null }, cookie)).status,
+    200,
+  );
+  assert.deepEqual(await (await get('calendar')).json(), { series: [saturday] });
+  assert.doesNotMatch(await (await get('feed')).text(), /SUMMARY:Open NA Meeting/);
+  assert.deepEqual(await (await get('calendar')).json(), { series: [saturday] });
 });

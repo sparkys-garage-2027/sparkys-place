@@ -97,7 +97,7 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
 </section>
 <script>
   import { validDate, dateLabel, timeLabel } from '../lib/dates';
-  import { hasEnded, onDate, occurrence } from '../lib/schedule';
+  import { hasEnded, onDate, occurrence, saturday } from '../lib/schedule';
   import { site, venue } from '../data/site';
   import { loadSchedule, problem } from '../scripts/events';
   import { calendarFile, googleEvent } from '../lib/calendar-file';
@@ -121,6 +121,18 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
     }
     document.querySelector<HTMLAnchorElement>('#back')!.href = '/events/month/?date=' + date + '#calendar';
     if (detail.dataset.id?.startsWith('wp-')) return;
+    // Bookmarks saved before the December schedule update point to the original meetings.
+    if (id === saturday.id && date < saturday.startDate) {
+      const archive = new Map([
+        ['2026-12-05', '203'],
+        ['2026-12-12', 'saturday-night-open-recovery-2026-12-12'],
+      ]);
+      const slug = archive.get(date);
+      if (slug) {
+        location.replace('/event/' + slug + '/');
+        return;
+      }
+    }
     try {
       const record = (await loadSchedule()).find((s) => s.id === id);
       if (!record || !onDate(record, date)) {

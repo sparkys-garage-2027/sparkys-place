@@ -4,14 +4,16 @@ Open [Staff sign in](https://sparkys-place.vercel.app/admin/) from the bottom of
 
 ## Publish a meeting once for the whole year
 
-1. Select **Calendar**, then **Add meeting or event**. To change the existing Saturday meeting, choose **Edit series** beside it.
+1. Select **Calendar**, then **Add meeting or event**. For an existing meeting, choose **Edit series** beside it.
 2. Enter the name, location, description, first date and time in Riverside. Include who can attend. Confirm the suite number.
 3. Check **Repeat every week**. Select one or more days. For a year of meetings, set **Repeat through** to the last date of that year. Leave it empty to continue indefinitely. For a single event, leave repeat off.
 4. Attach one public PDF, JPG, PNG or WebP flyer up to 4 MB. Anyone with the link can see the flyer. Keep personal recovery stories, private contact information and identifying photos off it. Avoid motorcycles, vehicle imagery and related promotions.
 5. Choose **Preview dates**. Check the first few dates and the location. For a new file, open **Preview flyer** and check the approval box after reviewing it. Choose **Publish series** or **Publish event**.
 6. Open the [public calendar](https://sparkys-place.vercel.app/events/month/). Allow up to a minute for the listing to refresh. Check two different dates and open the flyer on each.
 
-![Calendar showing the Saturday series and its controls](images/calendar.jpg)
+The current [Open NA Meeting](../public/flyers/open-na.pdf) repeats on Tuesday and Wednesday at 7 PM. One edit to that series updates both days. [Share Your Disease](../public/flyers/saturday.pdf) repeats on Saturday at 8 PM. All three dates are in Suite 10-E. Use **Manage dates** for a single holiday or closure. If the regular times change, also replace any flyer that shows the old time.
+
+![Calendar showing the two weekly series and their controls](images/calendar.jpg)
 
 This example shows the same meeting on Mondays and Tuesdays with a final date. These example dates are for training.
 
