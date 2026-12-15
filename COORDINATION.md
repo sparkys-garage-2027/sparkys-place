@@ -13,7 +13,13 @@ The shared task queue is the [open issues](https://github.com/sparkys-garage-202
 
 ### Calendar delivery
 
-Codex prepared `fix/calendar-delivery` from `a26d86c`. Production checks showed the homepage overrode an old feed rewrite and the mirror needed the canonical Vercel API path. The change covers subscription redirects, form delivery with or without JavaScript and browser and service tests. Verify both the direct and legacy calendar addresses. Netlify’s default URL is pinned to an earlier deployment. Use the per-deployment address to test the mirror before publishing.
+Codex integrated [#2](https://github.com/sparkys-garage-2027/sparkys-place/pull/2) from `a26d86c` at `645ead8`. Production checks showed the homepage overrode an old feed rewrite and the mirror needed the canonical Vercel API path. The change covers subscription redirects, form delivery with or without JavaScript and browser and service tests. Verified the direct and legacy calendar addresses on Vercel. Netlify’s default URL is pinned to an earlier deployment. Use the per-deployment address to test the mirror before publishing.
+
+### Original identity and public materials
+
+Codex, branch `design/original-crest`, based on `645ead8` on December 15, 2026. The design reviewer compared the original website and official crest. The content reviewer handled historical data and redirects. Accessibility QA covered public content checks. The integrator owns shared components, colors, staff controls, print material, visual checks and release verification.
+
+Implementation complete. Use the [visual review](design-qa.md) and [staff guide](docs/STAFF.md) for regression checks. Keep the new neutral flyer and public event links intact. Consult the merged pull request for the tested head and merge commit. Recheck the Vercel build and the Netlify published revision separately.
 
 ## New task entry
 

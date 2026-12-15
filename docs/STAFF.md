@@ -7,8 +7,8 @@ Open [Staff sign in](https://sparkys-place.vercel.app/admin/) from the bottom of
 1. Select **Calendar**, then **Add meeting or event**. To change the existing Saturday meeting, choose **Edit series** beside it.
 2. Enter the name, location, description, first date and time in Riverside. Include who can attend. Confirm the suite number.
 3. Check **Repeat every week**. Select one or more days. For a year of meetings, set **Repeat through** to the last date of that year. Leave it empty to continue indefinitely. For a single event, leave repeat off.
-4. Attach one public PDF, JPG, PNG or WebP flyer up to 4 MB. A saved flyer is public to anyone with its link. Use approved artwork without private contact information, personal recovery histories or sensitive photos.
-5. Choose **Preview dates**. Check the first few dates, the location and the flyer. Choose **Publish series** or **Publish event**.
+4. Attach one public PDF, JPG, PNG or WebP flyer up to 4 MB. Anyone with the link can see the flyer. Keep personal recovery stories, private contact information and identifying photos off it. Avoid motorcycles, vehicle imagery and related promotions.
+5. Choose **Preview dates**. Check the first few dates and the location. For a new file, open **Preview flyer** and check the approval box after reviewing it. Choose **Publish series** or **Publish event**.
 6. Open the [public calendar](https://sparkys-place.vercel.app/events/month/). Allow up to a minute for the listing to refresh. Check two different dates and open the flyer on each.
 
 ![Calendar showing the Saturday series and its controls](images/calendar.jpg)

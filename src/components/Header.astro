@@ -1,5 +1,5 @@
 ---
-import { Menu, X, Heart } from '@lucide/astro';
+import { Menu, X, Heart, Phone } from '@lucide/astro';
 import { site, nav } from '../data/site';
 const path = Astro.url.pathname;
 const active = (href: string) =>
@@ -14,7 +14,6 @@ const active = (href: string) =>
   <div class="wrap top-inner">
     <a class="brand" href="/" aria-label="Sparky’s Place home">
       <img src="/images/crest.png" alt="" width="78" height="78" decoding="sync" />
-      <span>{site.name}</span>
     </a>
     <nav aria-label="Main" class="nav-links" id="main-menu">
       {nav.map(([label, href]) => (
@@ -23,8 +22,11 @@ const active = (href: string) =>
         </a>
       ))}
     </nav>
+    <a class="nav-phone" href={site.phoneLink}>
+      <Phone size={17} aria-hidden="true" /> <span>{site.phone}</span>
+    </a>
     <a class="btn donate" href={site.zeffy} aria-label="Donate on Zeffy">
-      <Heart size={19} aria-hidden="true" />
+      <Heart fill="currentColor" size={18} aria-hidden="true" />
       Donate
     </a>
     <button aria-label="Open navigation" aria-controls="main-menu" aria-expanded="false" id="menu-button">

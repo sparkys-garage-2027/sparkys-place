@@ -1,0 +1,20 @@
+---
+import { Star } from '@lucide/astro';
+---
+
+<span class="crest-stars" aria-hidden="true">
+  <Star size="11" fill="currentColor" stroke-width="1" />
+  <Star size="16" fill="currentColor" stroke-width="1" />
+  <Star size="11" fill="currentColor" stroke-width="1" />
+</span>
+<style>
+  .crest-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--accent);
+  }
+  .crest-stars :global(svg) {
+    flex-shrink: 0;
+  }
+</style>

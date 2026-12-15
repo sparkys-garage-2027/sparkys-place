@@ -215,18 +215,20 @@ test('contacts are encrypted, expire in 30 days and can only be read or removed 
 test('upload validates size, signature and MIME type, then serves a single public flyer by hash', async () => {
   const { get, send, setup, store } = harness();
   const cookie = await setup();
-  const upload = (body: Uint8Array, type: string, length?: number) =>
+  const upload = (body: Uint8Array, type: string, length?: number, reviewed = true) =>
     send('upload', {
       method: 'POST',
       headers: {
         origin,
         cookie,
         'content-type': type,
+        ...(reviewed ? { 'x-flyer-reviewed': 'yes' } : {}),
         ...(length ? { 'content-length': String(length) } : {}),
       },
       body: new Uint8Array(body),
     });
   const bytes = await readFile(new URL('../public/flyers/saturday.pdf', import.meta.url));
+  assert.equal((await upload(bytes, 'application/pdf', undefined, false)).status, 400);
   assert.equal((await upload(bytes, 'image/png')).status, 415);
   assert.equal((await upload(new Uint8Array(32), 'application/pdf')).status, 415);
   assert.equal((await upload(bytes, 'application/pdf', maxFile + 1)).status, 413);

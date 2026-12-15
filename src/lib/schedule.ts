@@ -28,7 +28,7 @@ export type Occurrence = Details & {
 };
 export const saturday: Series = {
   id: 'saturday-open-recovery',
-  title: 'Saturday Night Full Throttle Recovery',
+  title: 'Saturday Night Open Recovery Meeting',
   description:
     'An open recovery meeting for newcomers, people in recovery, family and friends. Everyone is welcome.',
   location: venue,

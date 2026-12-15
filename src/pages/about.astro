@@ -2,8 +2,8 @@
 import Site from '../layouts/Site.astro';
 import Connect from '../components/Connect.astro';
 import Values from '../components/Values.astro';
-import CommunityArt from '../components/CommunityArt.astro';
-import Sun from '../components/Sun.astro';
+import Crest from '../components/Crest.astro';
+import Stars from '../components/Stars.astro';
 import { ArrowRight, CalendarDays } from '@lucide/astro';
 ---
 
@@ -14,7 +14,7 @@ import { ArrowRight, CalendarDays } from '@lucide/astro';
   <section class="wrap two-col section">
     <div class="prose">
       <div class="eyebrow">
-        <Sun />
+        <Stars />
         Our story
       </div>
       <h1>About Sparky’s Place</h1>
@@ -35,7 +35,7 @@ import { ArrowRight, CalendarDays } from '@lucide/astro';
         </a>
       </div>
     </div>
-    <CommunityArt />
+    <Crest />
   </section>
   <section class="story section">
     <div class="wrap two-col">
@@ -74,20 +74,20 @@ import { ArrowRight, CalendarDays } from '@lucide/astro';
 </Site>
 <style>
   .story {
-    background: var(--green);
+    background: var(--cream);
   }
   .story .two-col {
     align-items: start;
   }
   .story h2,
   .story p {
-    color: var(--paper);
+    color: var(--ink);
   }
   .story .arrow,
   .story .eyebrow {
-    color: var(--pale);
+    color: var(--orange);
   }
   .story a:focus-visible {
-    outline-color: white;
+    outline-color: var(--ink);
   }
 </style>

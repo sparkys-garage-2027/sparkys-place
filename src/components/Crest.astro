@@ -1,0 +1,16 @@
+---
+interface Props {
+  priority?: boolean;
+}
+const { priority = false } = Astro.props;
+---
+
+<img
+  class="place-crest"
+  width="640"
+  height="640"
+  src="/images/sparkys-place.png"
+  alt="Sparky’s Place · Recovery, Unity, Service"
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : 'auto'}
+/>
