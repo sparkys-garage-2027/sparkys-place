@@ -25,3 +25,4 @@
 - 2026-12-15 15:47 UTC — SP-2026-12-15-M merged #10 as c889ee8. Both exact production builds passed 227 checks and the separate ten-page and feed checks. The public Netlify alias is locked to fbbb404. Use Vercel. Second review coordination is on issue #6.
 - 2026-12-15 15:58 UTC — Fable’s consolidated review arrived on #6. SP-11-I claimed one coordinated release from c889ee8 with six isolated patch and research scopes in notes/second-review.md.
 - 2026-12-15 16:11 UTC — SP-11-I opened #11 at 2a1a81f on c889ee8. Six isolated contributions integrated. Local candidate passed Chromium, Firefox, WebKit, layout, keyboard and source checks. Full second verification in progress.
+- 2026-12-15 16:27 UTC — SP-11-I merged #11 as 793b245. Browser and service checks passed on both head and main. Verified 229 public paths per build, all four room and flyer routes and the 2027 calendar. See notes/second-review.md. Private operational steps stay with the site manager.
