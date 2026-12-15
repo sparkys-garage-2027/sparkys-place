@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #7. Never merge this branch. Updated 2026-12-15 14:20 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #7. Never merge this branch. Updated 2026-12-15 14:24 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -13,11 +13,12 @@
 | Website and user research | Design, QA, research reviewers | Read only on 08df944 | Reviewed | Findings sent to captain | No production writes |
 | Independent website audit | Claude Code audit lead | Read-only on be2cce2 | [Reported #6](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | [Findings](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7737125159) reviewed by captain. | Check existing comments first |
 | Audit corrections | Release captain and scoped reviewers | release/audit-followup from be2cce2 | [Merged #7 at 7738ace](https://github.com/sparkys-garage-2027/sparkys-place/pull/7) | 213 live checks passed. See notes/audit.md | Owner confirmation of NA end times and rotation |
+| Independent site review and fixes | Codex Cloud and specialists | release/visitor-experience from 7738ace | Claimed | [Author notes](notes/experience.md) · [Related issue](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | No conflicting PR |
 | DNS, outbound alerts and partner credit | Site manager with owner and partner confirmation | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
 
 ## Merge queue
 
-1. Queue clear after #7. Start from current remote main and check issue #6 for new independent audit notes. The audit remains read-only apart from comments in #6. Keep provider operations separate. Do not deploy this bookkeeping branch.
+1. Independent review and fixes on 7738ace. One coordinated release. The external review in #6 stays read-only except for comments. Keep provider changes separate.
 
 ## Owner decisions
 
