@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #9. Never merge this branch. Updated 2026-12-15 15:39 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #9. Never merge this branch. Updated 2026-12-15 15:43 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@
 | Independent site review and fixes | Codex Cloud and specialists | release/visitor-experience from 7738ace | [Merged #8 at f362bfd](https://github.com/sparkys-garage-2027/sparkys-place/pull/8) | 216 live checks passed. [Author notes](notes/experience.md) | Per-host verification and owner handoff |
 | DNS, outbound alerts and partner credit | Site manager with owner and partner confirmation | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
 | Public copy and release files | Release captain SP-2026-12-15-P | release/public-copy-and-assets from f362bfd | [Merged #9 at ab49cf8](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) · 227 public checks passed | [Author notes](notes/public-release.md) · [Review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | No conflicting PR |
-| Netlify calendar links | Release captain SP-2026-12-15-M | fix/mirror-calendar-links from ab49cf8 | In progress | [Author notes](notes/mirror.md) · [#9 follow-up](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) | Keep Vercel primary and preserve publishing lock |
+| Netlify calendar links | Release captain SP-2026-12-15-M | fix/mirror-calendar-links from ab49cf8 | [PR #10](https://github.com/sparkys-garage-2027/sparkys-place/pull/10) · CI in progress | [Author notes](notes/mirror.md) · [#9 follow-up](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) | Keep Vercel primary and preserve publishing lock |
 
 ## Merge queue
 
