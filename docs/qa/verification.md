@@ -83,3 +83,16 @@ The same 40 test names appear in both local Playwright logs. Each entry is shown
 Firefox 40 passed (1.3m)
 WebKit  40 passed (48.9s)
 ```
+
+## Release 9
+
+[The three GitHub Actions jobs](https://github.com/sparkys-garage-2027/sparkys-place/actions/runs/49577507144) passed on 5b1558c. Two local runs passed 67 unit and service tests and 67 Chromium tests. Firefox and WebKit each passed 47 selected tests. The Vercel deployment of ab49cf8 passed the ten-page check and all 227 distinct paths in the [route check](../../scripts/check-routes.mjs). The subscription covered 210 dates at the expected Pacific times on December 15. This total changes as the subscription window moves.
+
+The Netlify build also served all 227 paths. The separate calendar check found a second redirect on WordPress subscription links because Netlify retained the query string on the .ics path. Direct these requests to the public feed in one hop. Before publishing a mirror, verify its commit and use the exact production deploy permalink from Netlify, excluding branch aliases. The public alias can remain locked during these checks.
+
+```sh
+CHECK_ORIGIN="https://${DEPLOY_ID}--sparkys-place.netlify.app" npm run check:routes
+CHECK_ORIGIN="https://${DEPLOY_ID}--sparkys-place.netlify.app" npm run check:live
+```
+
+Run both checks again with `CHECK_ORIGIN=https://sparkys-place.netlify.app` after publishing. Keep that mirror out of the search index. Vercel remains the source for the calendar.

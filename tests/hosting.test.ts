@@ -25,9 +25,7 @@ test('Both hosts handle iCal and Outlook before ordinary page redirects or rewri
         source +
         '"\n  query = {' +
         key +
-        ' = "1"}\n  to = "' +
-        feed +
-        '"\n  status = 302\n  force = true';
+        ' = "1"}\n  to = "/api/site?action=feed"\n  status = 302\n  force = true';
       const query = mirror.indexOf(expected);
       const general = mirror.indexOf('from = "' + source + '"\n  to =');
       assert.ok(query !== -1 && (general === -1 || query < general), source + ' ' + key);
@@ -189,10 +187,52 @@ test('Dated calendar, older archive and feed links retain the visitor intent on 
     assert.ok(feed >= 0 && feed < dated);
     assert.ok(
       mirror.includes(
-        'from = "/events/month/:period/"\n  query = {' + query + ' = "1"}\n  to = "/events/calendar.ics"',
+        'from = "/events/month/:period/"\n  query = {' + query + ' = "1"}\n  to = "/api/site?action=feed"',
       ),
     );
   }
   assert.ok(mirror.includes('from = "/events/month/:period/"\n  to = "/events/month/?period=:period"'));
   assert.ok(mirror.includes('from = "/events/list/page/:page/"\n  to = "/past-events/"'));
+});
+
+test('Every legacy Netlify calendar subscription goes straight to the public feed', () => {
+  const rules = readFileSync('netlify.toml', 'utf8').split('[[redirects]]');
+  const paths = [
+    '/',
+    '/events/',
+    '/events/list/',
+    '/events/month/',
+    '/events/day/',
+    '/events/today/',
+    '/events/:period/',
+    '/events/month/:period/',
+    '/events/list/page/:page/',
+  ];
+  for (const path of paths) {
+    for (const param of ['ical', 'outlook-ical']) {
+      const expected = 'from = "' + path + '"\n  query = {' + param + ' = "1"}';
+      const matches = rules.filter((rule) => rule.includes(expected));
+      assert.equal(matches.length, 1, expected);
+      assert.ok(
+        matches[0]?.includes('to = "/api/site?action=feed"\n  status = 302\n  force = true'),
+        expected,
+      );
+    }
+  }
+});
+
+test('Public checks accept only this project’s mirror alias and exact deploy permalinks', async () => {
+  const { isMirror } = await import('../scripts/check-origin.mjs');
+  const id = '0'.repeat(24);
+  assert.ok(isMirror('https://sparkys-place.netlify.app'));
+  assert.ok(isMirror('https://' + id + '--sparkys-place.netlify.app'));
+  for (const host of [
+    'https://another-project.netlify.app',
+    'https://main--sparkys-place.netlify.app',
+    'https://sparkys-place.netlify.app.example.org',
+    'https://sparkys-place.netlify.app/path',
+    'https://example.net@sparkys-place.netlify.app',
+    'http://sparkys-place.netlify.app',
+  ])
+    assert.equal(isMirror(host), false, host);
 });
