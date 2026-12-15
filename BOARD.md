@@ -1,6 +1,6 @@
 # Sparky’s Place coordination
 
-**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #8. Never merge this branch. Updated 2026-12-15 15:25 UTC.
+**Merge captain** — Codex Cloud, release session SP-2026-12-15, until a recorded handoff. GitHub Actions, Vercel and Netlify checks passed on #8. Never merge this branch. Updated 2026-12-15 15:33 UTC.
 
 | Work | Owner | Branch and starting revision | State | Next action | Dependency |
 | --- | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@
 | Audit corrections | Release captain and scoped reviewers | release/audit-followup from be2cce2 | [Merged #7 at 7738ace](https://github.com/sparkys-garage-2027/sparkys-place/pull/7) | 213 live checks passed. See notes/audit.md | Owner confirmation of NA end times and rotation |
 | Independent site review and fixes | Codex Cloud and specialists | release/visitor-experience from 7738ace | [Merged #8 at f362bfd](https://github.com/sparkys-garage-2027/sparkys-place/pull/8) | 216 live checks passed. [Author notes](notes/experience.md) | Per-host verification and owner handoff |
 | DNS, outbound alerts and partner credit | Site manager with owner and partner confirmation | Operational actions | Parked | See notes/external.md | Provider or owner confirmation |
-| Public copy and release files | Release captain SP-2026-12-15-P | release/public-copy-and-assets from f362bfd | Verifying the approved Riverside schedule | [Author notes](notes/public-release.md) · [Review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | No conflicting PR |
+| Public copy and release files | Release captain SP-2026-12-15-P | release/public-copy-and-assets from f362bfd | [PR #9](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) · checking 5b1558c | [Author notes](notes/public-release.md) · [Review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | No conflicting PR |
 
 ## Merge queue
 

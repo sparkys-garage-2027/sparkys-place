@@ -19,3 +19,4 @@
 - 2026-12-15 15:11 UTC — Release captain SP-2026-12-15-P claimed public copy and metadata, including verification of additional findings from issue #6 as they arrive. Base f362bfd. No open requests.
 - 2026-12-15 15:14 UTC — SP-2026-12-15-P received the independent challenge findings through Josh. Split scope in notes/public-release.md. No author confirmation of timings or approval for a domain change is assumed.
 - 2026-12-15 15:25 UTC — Josh designated Messengers of Recovery as the source of record. Both Riverside listings agree on Monday, Tuesday and Wednesday 7–8 PM and Saturday 8–9 PM. Keep the two NA records independent. Supersede the unshipped provisional timing proposal.
+- 2026-12-15 15:33 UTC — Release captain SP-2026-12-15-P opened #9 on f362bfd. Clean install, 67 unit and service checks and 67 Chromium checks passed. Repeating on the exact PR head with the browser matrix and preview checks.
