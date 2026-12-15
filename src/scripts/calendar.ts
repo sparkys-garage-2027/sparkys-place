@@ -22,7 +22,13 @@ export async function startCalendar() {
   const date = document.querySelector<HTMLInputElement>('#jump')!;
   const status = document.querySelector<HTMLElement>('#search-summary')!;
   const params = new URLSearchParams(location.search);
-  const raw = params.get('date') || params.get('tribe-bar-date') || '';
+  const period = params.get('period') || '';
+  if (validDate(period)) {
+    location.replace('/events/day/?date=' + period);
+    return;
+  }
+  const monthParam = /^20\d{2}-(0[1-9]|1[0-2])$/.test(period) ? period + '-01' : '';
+  const raw = monthParam || params.get('date') || params.get('tribe-bar-date') || '';
   let selected = validDate(raw) ? raw : today();
 
   const href = (mode: string, d: string) => {

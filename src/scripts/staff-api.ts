@@ -8,7 +8,10 @@ export async function call<T>(action: string, body?: unknown): Promise<T> {
       options.body = JSON.stringify(body);
     }
   }
-  const result = await fetch('/api/site?action=' + action, options);
+  const result = await fetch(
+    (document.body.dataset.host === 'vercel' ? '/api/site/' : '/api/site') + '?action=' + action,
+    options,
+  );
   if (!result.headers.get('content-type')?.includes('application/json'))
     throw Error('The staff service is unavailable. Try again in a moment.');
   const data = await result.json();

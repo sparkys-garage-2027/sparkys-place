@@ -4,7 +4,9 @@ import Site from '../../layouts/Site.astro';
 import Intro from '../../components/Intro.astro';
 import { site } from '../../data/site';
 import { buildMode } from '../../lib/hosting';
-const native = buildMode(process.env) === 'netlify';
+const mode = buildMode(process.env);
+const native = mode === 'netlify';
+const endpoint = mode === 'vercel' ? '/api/site/?action=contact' : '/api/site?action=contact';
 ---
 
 <Site
@@ -68,7 +70,7 @@ const native = buildMode(process.env) === 'netlify';
         id="contact"
         name="contact"
         method="post"
-        action={native ? '/contact/sent/' : '/api/site?action=contact'}
+        action={native ? '/contact/sent/' : endpoint}
         data-netlify={native ? 'true' : undefined}
         data-netlify-honeypot={native ? 'company' : undefined}
         class="form-grid"
@@ -164,7 +166,7 @@ const native = buildMode(process.env) === 'netlify';
       status.textContent = 'Sending…';
       status.className = '';
       try {
-        const response = await fetch('/api/site?action=contact', {
+        const response = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),

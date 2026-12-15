@@ -10,14 +10,12 @@ async function staffShot(page: Page, selector: string, name: string) {
       (document.activeElement as HTMLElement)?.blur();
       await document.fonts.ready;
     });
-    await page
-      .locator(selector)
-      .screenshot({
-        path: 'docs/images/' + name + '.jpg',
-        type: 'jpeg',
-        quality: 80,
-        animations: 'disabled',
-      });
+    await page.locator(selector).screenshot({
+      path: 'docs/images/' + name + '.jpg',
+      type: 'jpeg',
+      quality: 80,
+      animations: 'disabled',
+    });
   }
 }
 async function accessible(page: Page) {
@@ -187,4 +185,25 @@ test('Donations, jobs, directions, family resources and first-visit questions ar
   await page.route('https://maps.google.com/**', (r) => r.fulfill({ body: 'Test map' }));
   await page.locator('#load-map').click();
   await expect(page.locator('iframe')).toHaveAttribute('src', site.mapEmbed);
+});
+
+test('Standard HTML form reaches the local inbox with JavaScript switched off', async ({ browser }) => {
+  const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4174', javaScriptEnabled: false });
+  await page.goto('/contact/');
+  await page.locator('#contact [name=name]').fill('Test visitor');
+  await page.locator('#contact [name=email]').fill('test@example.org');
+  await page.locator('#contact [name=message]').fill('Is the center open?');
+  await page.locator('#contact button').click();
+  await expect(page).toHaveURL(/\/contact\/sent\/$/);
+  await expect(page.getByRole('main')).toContainText('Thank you for getting in touch.');
+  await page.close();
+});
+
+test('Calendar preserves month and day links from the original calendar', async ({ page }) => {
+  await page.goto('/events/month/?period=2027-01');
+  await expect(page.locator('#period-name')).toHaveText('January 2027');
+  await page.goto('/events/month/?period=2027-01-09');
+  await expect(page).toHaveURL(/\/events\/day\/\?date=2027-01-09/);
+  await expect(page.locator('#period-name')).toHaveText('Saturday, January 9, 2027');
+  await expect(page.locator('#calendar-content h3')).toContainText('Saturday Night');
 });

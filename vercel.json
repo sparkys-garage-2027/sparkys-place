@@ -45,6 +45,18 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
       "source": "/events/",
       "destination": "/events/month/",
       "permanent": true
@@ -106,17 +118,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "ical",
-          "value": "1"
-        }
-      ],
-      "destination": "/api/site?action=feed"
-    },
     {
       "source": "/events/calendar.ics",
       "destination": "/api/site?action=feed"

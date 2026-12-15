@@ -20,10 +20,13 @@ export function problem(message = 'We couldn’t load the calendar. Please call 
 }
 export async function loadSchedule(): Promise<Series[]> {
   if (document.body.dataset.host === 'static') return [saturday];
-  const response = await fetch('/api/site?action=calendar', {
-    signal: AbortSignal.timeout(9000),
-    cache: 'no-store',
-  });
+  const response = await fetch(
+    document.body.dataset.host === 'vercel' ? '/api/site/?action=calendar' : '/api/site?action=calendar',
+    {
+      signal: AbortSignal.timeout(9000),
+      cache: 'no-store',
+    },
+  );
   if (!response.ok) throw Error('Could not load calendar');
   return (await response.json()).series;
 }
