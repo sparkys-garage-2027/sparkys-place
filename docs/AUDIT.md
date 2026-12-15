@@ -23,11 +23,11 @@ The earlier home alias `/home-2/` leads to the homepage. Saved logo addresses re
 
 ## Schedule decisions
 
-The [original calendar records](../src/data/history.json) contain 62 distinct event links. Five Saturday dates map to one weekly series. The November 30 entry paired a Saturday flyer with a Monday date. It remains an unconfirmed historical entry. Six archived graphics were withdrawn. Visitors can still read those records. The Saturday series uses one new handout with the original time and public address.
+The [original calendar records](../src/data/history.json) contain 62 distinct event links. The November 30 listing paired a Saturday flyer with a Monday date. It remains an unconfirmed historical entry. Six archived graphics were withdrawn. Visitors can still read those records.
 
-- **Saturday** — The [open meeting flyer](../public/flyers/saturday.pdf) specifies every Saturday at 8 PM in Suite 10-E. The original calendar gives a 90-minute duration. The flyer welcomes newcomers, family and friends.
-- **Tuesday and Wednesday** — The [December 2026 Eastern Inland Empire NA directory](https://www.eietodayna.org/eiewp/wp-content/uploads/2026/12/web-December-2026-PR.pdf) listed both at 7 PM. Confirm current times and formats with the organizers before adding recurring dates.
-- **Monday** — The original Fireside flyer listed Suite 10-C. The [venue](../src/data/site.ts) lists Suite 10-E. All 14 archive records omit a room and flag the conflict. Confirm the room with the [AA group](https://aainlandempire.org/meetings/fireside-chat) before publishing directions.
+- **Saturday** — The [Riverside directory](https://messengersofrecovery.com/meetings) lists Share Your Disease from 8 to 9 PM in Suite 10-E. The [current handout](../public/flyers/saturday.pdf) and weekly schedule use those times from December 19. December 5 and 12 retain the prior name and 9:30 PM end time. The following three original links use the updated series. Staff edits and one-date changes take precedence.
+- **Tuesday and Wednesday** — The owner-supplied directory lists an open NA meeting at 7 to 8 PM in Suite 10-E both nights. One series and [one handout](../public/flyers/open-na.pdf) cover both days starting December 15. The regional NA directory confirms the location, access, open format and start time on [Tuesday](https://todayna.org/socal-meetings/?meeting-id=24468&language=en-US) and [Wednesday](https://todayna.org/socal-meetings/?meeting-id=24497&language=en-US). Its end time is 8:30 PM. Confirm the end time with the organizer and update the shared flyer and series together if needed.
+- **Monday** — The [AA listing](https://aainlandempire.org/meetings/fireside-chat) and original flyer specify Suite 10-C. This meeting is outside the selected location. Keep it off the recurring schedule. The 14 historical entries retain their room discrepancy notice.
 
 ## Release checklist
 
@@ -41,6 +41,6 @@ The [original calendar records](../src/data/history.json) contain 62 distinct ev
 
 ## Test scope
 
-The integrated build passed Astro checks, service tests and Chromium journeys using isolated fixtures. WebKit covered the seven calendar and script-free browser tests and keyboard paths. Browser tests include high contrast, text spacing, enlarged type, landscape navigation and phone layouts. Automated axe checks supplement keyboard and visual inspection. Firefox could not start in the test environment. Physical devices, live email receipt, donations, private staff sign-in and an employer-confirmed referral remain outside the automated tests.
+The integrated build passed Astro checks, service tests and Chromium journeys using isolated fixtures. WebKit covered the eight calendar and script-free browser tests and keyboard paths. Browser tests include high contrast, text spacing, enlarged type, landscape navigation and phone layouts. Automated axe checks supplement keyboard and visual inspection. Firefox could not start in the test environment. Physical devices, live email receipt, donations, private staff sign-in and an employer-confirmed referral remain outside the automated tests.
 
 The build output and live HTTP response checks replace missing bundled findability helper scripts in this environment. They do not measure search ranking, provide a legal accessibility certification or replace a human review of future flyer uploads.

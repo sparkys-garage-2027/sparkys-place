@@ -16,7 +16,7 @@ test('A visitor with scripts disabled can find the date, venue, directions, flye
   await expect(page).toHaveURL(/\/events\/list\/#calendar/);
   await expect(page.locator('#calendar-content .server-list')).toBeVisible();
   await expect(page.locator('#event-search')).toBeHidden();
-  const meeting = page.locator('.server-event').filter({ hasText: 'Saturday Night' }).first();
+  const meeting = page.locator('.server-event').filter({ hasText: 'Share Your Disease' }).first();
   await expect(meeting.locator('time')).toContainText('Saturday');
   await expect(meeting).toContainText('Suite 10-E');
   await expect(meeting.getByRole('link', { name: 'Get directions' })).toHaveAttribute(
@@ -26,6 +26,12 @@ test('A visitor with scripts disabled can find the date, venue, directions, flye
   await expect(meeting.getByRole('link', { name: 'View flyer' })).toHaveAttribute(
     'href',
     '/flyers/saturday.pdf',
+  );
+  const midweek = page.locator('.server-event').filter({ hasText: 'Open NA Meeting' }).first();
+  await expect(midweek).toContainText('7:00 PM – 8:00 PM Pacific');
+  await expect(midweek.getByRole('link', { name: 'View flyer' })).toHaveAttribute(
+    'href',
+    '/flyers/open-na.pdf',
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.locator('.subscribe summary').click();
@@ -52,9 +58,17 @@ test('The first screen links to the next live meeting in Pacific time', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const next = page.locator('#next-date');
-  await expect(next).toHaveText('Next meeting · Sat, Dec 26 at 8:00 PM');
+  await expect(next).toHaveText('Next meeting · Tue, Dec 22 at 7:00 PM');
   await expect(next).toBeInViewport();
   await next.click();
-  await expect(page).toHaveURL(/date=2026-12-26/);
-  await expect(page.locator('#event-date')).toHaveText('Saturday, December 26, 2026');
+  await expect(page).toHaveURL(/date=2026-12-22/);
+  await expect(page.locator('#event-date')).toHaveText('Tuesday, December 22, 2026');
+});
+
+test('Bookmarks from before the new Saturday schedule preserve the historical end time', async ({ page }) => {
+  for (const date of ['2026-12-05', '2026-12-12']) {
+    await page.goto('/event/?id=saturday-open-recovery&date=' + date);
+    await expect(page.locator('#event-time')).toHaveText('8:00 PM – 9:30 PM Pacific');
+    await expect(page.locator('#event-flyer')).toBeHidden();
+  }
 });

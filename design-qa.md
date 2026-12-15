@@ -4,12 +4,12 @@ Reviewed December 15, 2026. The reference is the nonprofit’s public homepage a
 
 ## Comparison evidence
 
-The Chromium captures show the signed-out home page at the top, with fonts and images loaded, navigation closed and the Saturday schedule available. All dimensions below are pixels. The screenshots use the same density within each pair. The full-page capture includes content below the viewport.
+The Chromium captures show the signed-out home page at the top, with fonts and images loaded, navigation closed and Tuesday, Wednesday and Saturday listed. All dimensions below are pixels. The screenshots use the same density within each pair. The full-page capture includes content below the viewport.
 
 | Layout | CSS viewport, original and rebuild | Device scale | Original full capture | Rebuild full capture |
 | --- | --- | --- | --- | --- |
-| Desktop | 1440 × 920 for both | 0.50 | 720 × 2768 | [720 × 2376](docs/qa/updated-1440.jpg) |
-| Phone | 390 × 844 for both | 0.75 | 293 × 5946 | [293 × 5046](docs/qa/updated-390.jpg) |
+| Desktop | 1440 × 920 for both | 0.50 | 720 × 2768 | [720 × 2572](docs/qa/updated-1440.jpg) |
+| Phone | 390 × 844 for both | 0.75 | 293 × 5946 | [293 × 5522](docs/qa/updated-390.jpg) |
 
 The full pages preserve the original sequence of community support, mission, eight values, vision and closing contact band. The rebuild adds a live meeting listing, links for job seekers and donors, and first-visit questions. Shorter paragraphs, fewer large gaps and a consolidated daily hours line account for the change in height.
 

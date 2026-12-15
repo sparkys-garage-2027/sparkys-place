@@ -167,7 +167,7 @@ import '../styles/events.css';
 <script>
   import { loadSchedule, eventList, problem } from '../scripts/events';
   import { eventPath, expand, hasEnded } from '../lib/schedule';
-  import { today, addDays, dateLabel, clockLabel } from '../lib/dates';
+  import { today, addDays, dateLabel, clockLabel, weekDay } from '../lib/dates';
   const box = document.querySelector<HTMLElement>('#upcoming')!;
   const next = document.querySelector<HTMLAnchorElement>('#next-date')!;
   function resetNext() {
@@ -182,15 +182,19 @@ import '../styles/events.css';
       const seen = new Set<string>();
       const entries = expand(records, day, addDays(day, 365))
         .filter((e) => {
-          if (seen.has(e.id) || hasEnded(e)) return false;
-          seen.add(e.id);
+          const key = e.id + ':' + weekDay(e.date);
+          if (seen.has(key) || hasEnded(e)) return false;
+          seen.add(key);
           return true;
         })
         .slice(0, 3);
       const first = entries[0];
       if (first) {
         const day = dateLabel(first.date, { weekday: 'short', month: 'short', day: 'numeric' });
-        const label = first.title.toLowerCase().includes('meeting') ? 'Next meeting' : 'Up next';
+        const label =
+          first.id === 'saturday-open-recovery' || first.title.toLowerCase().includes('meeting')
+            ? 'Next meeting'
+            : 'Up next';
         next.textContent = label + ' · ' + day + ' at ' + clockLabel(first.startTime);
         next.setAttribute('aria-label', next.textContent + ' Pacific, ' + first.title);
         next.href = eventPath(first);

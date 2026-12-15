@@ -28,18 +28,32 @@ export type Occurrence = Details & {
 };
 export const saturday: Series = {
   id: 'saturday-open-recovery',
-  title: 'Saturday Night Open Recovery Meeting',
-  description:
-    'An open recovery meeting for newcomers, people in recovery, family and friends. Everyone is welcome.',
+  title: 'Share Your Disease',
+  description: 'An open meeting for people in all forms of recovery. Newcomers are welcome.',
   location: venue,
-  startDate: '2026-12-05',
+  startDate: '2026-12-19',
   days: [6],
   startTime: '20:00',
-  endTime: '21:30',
+  endTime: '21:00',
   flyer: '/flyers/saturday.pdf',
   changes: {},
   published: true,
 };
+export const openNA: Series = {
+  id: 'open-na',
+  title: 'Open NA Meeting',
+  description:
+    'An open Narcotics Anonymous meeting. Children are welcome. The meeting is wheelchair accessible.',
+  location: venue,
+  startDate: '2026-12-15',
+  days: [2, 3],
+  startTime: '19:00',
+  endTime: '20:00',
+  flyer: '/flyers/open-na.pdf',
+  changes: {},
+  published: true,
+};
+export const initialSchedule: Series[] = [saturday, openNA];
 export const isCancelled = (c?: Change): c is { cancelled: true } => !!c && 'cancelled' in c && c.cancelled;
 export function onDate(s: Series, date: string) {
   if (date < s.startDate || (s.until && date > s.until)) return false;

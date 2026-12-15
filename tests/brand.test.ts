@@ -4,7 +4,7 @@ import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { legacy } from '../src/lib/history';
 import { messageSchema, neutralEventText, seriesSchema } from '../src/lib/model';
-import { saturday } from '../src/lib/schedule';
+import { saturday, initialSchedule } from '../src/lib/schedule';
 import { retiredFlyer } from '../src/server/retired';
 
 const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -67,7 +67,7 @@ test('Public media excludes retired art and flyers without a reviewed calendar e
   }
   // Reviewed calendar data, not a fixed file count, determines which static flyers ship.
   const referenced = new Set(
-    [saturday, ...legacy].flatMap(({ flyer }) => (flyer?.startsWith('/flyers/') ? [flyer] : [])),
+    [...initialSchedule, ...legacy].flatMap(({ flyer }) => (flyer?.startsWith('/flyers/') ? [flyer] : [])),
   );
   assert.deepEqual(new Set(media.filter((path) => path.startsWith('/flyers/'))), referenced);
   assert.ok(retiredFlyer('a5969f63be1c3b936d467730d21778a286ca76ec21904ac303d94d67aa7edc2c.pdf'));

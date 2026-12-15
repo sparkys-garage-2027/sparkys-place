@@ -1,5 +1,5 @@
 import type { Series } from '../lib/schedule.js';
-import { saturday } from '../lib/schedule.js';
+import { initialSchedule } from '../lib/schedule.js';
 import type { Editable } from '../lib/model.js';
 export type Stored = { bytes: Uint8Array; revision: string };
 export interface Bucket {
@@ -21,7 +21,12 @@ export async function schedule(store: Bucket): Promise<Editable[]> {
     }),
   );
   const records: Editable[] = found.filter((item) => item !== null);
-  if (!records.some((entry) => entry.record.id === saturday.id))
-    records.unshift({ record: saturday, revision: null });
-  return records;
+  // A saved edit (including unpublishing) always takes precedence over a default.
+  const saved = new Map(records.map((entry) => [entry.record.id, entry]));
+  const defaults = initialSchedule.map((record) => {
+    const stored = saved.get(record.id);
+    saved.delete(record.id);
+    return stored ?? { record, revision: null };
+  });
+  return [...defaults, ...saved.values()];
 }

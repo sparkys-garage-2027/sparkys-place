@@ -1,6 +1,13 @@
 import { site } from '../data/site';
 import { dateLabel, timeLabel } from '../lib/dates';
-import { eventPath, hasEnded, saturday, seriesSummary, type Occurrence, type Series } from '../lib/schedule';
+import {
+  eventPath,
+  hasEnded,
+  initialSchedule,
+  seriesSummary,
+  type Occurrence,
+  type Series,
+} from '../lib/schedule';
 
 export function node<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') {
   const el = document.createElement(tag);
@@ -19,7 +26,7 @@ export function problem(message = 'We couldn’t load the calendar. Please call 
   return el;
 }
 export async function loadSchedule(): Promise<Series[]> {
-  if (document.body.dataset.host === 'static') return [saturday];
+  if (document.body.dataset.host === 'static') return initialSchedule;
   const response = await fetch(
     document.body.dataset.host === 'vercel' ? '/api/site/?action=calendar' : '/api/site?action=calendar',
     {
@@ -68,7 +75,7 @@ export function eventList(
     target.append(' ', action, node('span', 'sr-only', ' on ' + dateLabel(e.date)));
     title.append(target);
     const series = records?.find((s) => s.id === e.id);
-    const label = series?.days.length && !series.changes[e.date] ? seriesSummary(series) : when;
+    const label = series?.days.length === 1 && !series.changes[e.date] ? seriesSummary(series) : when;
     body.append(node('div', 'meeting-time', (past ? 'Past · ' : '') + label + '  ·  ' + time), title);
     if (series && e.description) body.append(node('p', 'meeting-intro', e.description));
     if (e.location) body.append(node('p', 'meeting-where', e.location));
