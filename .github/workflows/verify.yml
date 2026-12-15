@@ -9,6 +9,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   site:
+    name: ${{ matrix.browser == 'chromium' && 'site' || matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -22,6 +27,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run verify
-      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.browser == 'chromium'
+        run: npm run verify && npm audit --audit-level=high
+      - if: matrix.browser != 'chromium'
+        run: npx playwright test --project=${{ matrix.browser }}

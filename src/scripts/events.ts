@@ -24,6 +24,19 @@ export function anchor(href: string, label: string, cls = '') {
   a.href = href;
   return a;
 }
+export function scheduleNote(events: Occurrence[], now: Date) {
+  const note = node('p', 'schedule-note');
+  if (events.some((e) => e.tentative && !e.cancelled && !hasEnded(e, now))) {
+    note.append(
+      'For tentative dates, call ',
+      anchor(site.phoneLink, site.phone),
+      ' to confirm before you come.',
+    );
+  } else {
+    note.append('For last-minute schedule changes, call ', anchor(site.phoneLink, site.phone), '.');
+  }
+  return note;
+}
 export function problem(message = 'We couldn’t load the calendar. Please call to confirm the next meeting.') {
   const el = node('p', 'note', message + ' ');
   el.append(anchor(site.phoneLink, site.phone));
@@ -89,6 +102,13 @@ export function eventList(
     const time = e.allDay
       ? 'All day'
       : timeLabel(e.startTime, e.endTime).replace(/\u00a0(AM|PM) – (?=\d+:\d+\u00a0\1$)/, ' – ');
+    if (e.cancelled) {
+      row.classList.add('canceled');
+      body.append(node('div', 'meeting-time', 'Canceled · ' + when + ' · ' + time), node('h3', '', e.title));
+      row.append(date, body);
+      result.append(row);
+      continue;
+    }
     const title = node('h3');
     const target = anchor(eventPath(e), e.title);
     const label = !past && e.location ? 'Details & directions' : 'Event details';
@@ -107,7 +127,14 @@ export function eventList(
           ' – ' +
           dateLabel(e.endDate, { month: 'short', day: 'numeric' })
         : weekday;
-    body.append(node('div', 'meeting-time', (past ? 'Past · ' : '') + whenLabel + '  ·  ' + time), title);
+    body.append(
+      node(
+        'div',
+        'meeting-time',
+        (past ? 'Past · ' : e.tentative ? 'Tentative · ' : '') + whenLabel + '  ·  ' + time,
+      ),
+      title,
+    );
     // The homepage already shows the center's address. Preserve complete directions for other locations.
     const where =
       series && e.location === venue

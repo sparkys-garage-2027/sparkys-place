@@ -12,7 +12,7 @@ import {
 } from '../lib/dates';
 import { eventPath, hasEnded, seriesSummary, type Series, type Occurrence } from '../lib/schedule';
 import { allEvents } from '../lib/history';
-import { loadSchedule, node, anchor, problem, eventList, nextDisplayChange } from './events';
+import { loadSchedule, scheduleNote, node, anchor, problem, eventList, nextDisplayChange } from './events';
 
 const weekdayNames = new Map<string, number>([
   ['tues', 2],
@@ -48,7 +48,11 @@ export async function startCalendar() {
   const shortcut = document.querySelector<HTMLAnchorElement>('#next-meeting');
   const legend = document.querySelector<HTMLElement>('.month-key');
   document.querySelector('#skip-grid')?.addEventListener('click', () => {
-    content.querySelector<HTMLAnchorElement>('.meeting h3 a')?.focus();
+    const first = content.querySelector<HTMLElement>('.meeting h3 a, .meeting.canceled, .event-list .empty');
+    if (first) {
+      if (first.tagName !== 'A') first.tabIndex = -1;
+      first.focus();
+    }
   });
   const params = new URLSearchParams(location.search);
   const period = params.get('period') || '';
@@ -57,17 +61,7 @@ export async function startCalendar() {
     return;
   }
   let requested = requestedDate(params);
-  const apple = document.querySelector<HTMLAnchorElement>('.subscribe-apple');
-  if (apple) {
-    const feed = 'webcal://' + location.host + '/events/calendar.ics';
-    apple.href = feed;
-    document.querySelector<HTMLAnchorElement>('.subscribe-google')!.href =
-      'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(feed);
-    document.querySelector<HTMLAnchorElement>('.subscribe-outlook')!.href =
-      'https://outlook.live.com/owa/?path=/calendar/action/compose&rru=addsubscription&url=' +
-      encodeURIComponent(feed) +
-      '&name=Sparky%27s%20Place';
-  }
+  // Keep subscription links on the verified public service, including during DNS changes.
   let series: Series[];
   try {
     series = await loadSchedule();
@@ -100,10 +94,14 @@ export async function startCalendar() {
         target.setAttribute('aria-current', 'date');
       }
       const count = dayEntries.length;
+      const canceled = dayEntries.filter((e) => e.cancelled).length;
       const label = count
         ? ', ' + count + (finished ? ' past' : '') + (count === 1 ? ' event' : ' events')
         : '';
-      target.setAttribute('aria-label', dateLabel(d) + label);
+      target.setAttribute(
+        'aria-label',
+        dateLabel(d) + label + (canceled ? ', ' + canceled + ' canceled' : ''),
+      );
       cell.append(target);
       if (dayEntries.length) {
         cell.classList.add('has-events');
@@ -111,10 +109,18 @@ export async function startCalendar() {
         for (const entry of dayEntries) {
           const event = anchor(eventPath(entry), '', 'grid-link');
           const past = hasEnded(entry, now);
-          const time = (past ? 'Past · ' : '') + (entry.allDay ? 'All day' : clockLabel(entry.startTime));
+          const time = entry.cancelled
+            ? 'Canceled'
+            : (past ? 'Past · ' : entry.tentative ? 'Tentative · ' : '') +
+              (entry.allDay ? 'All day' : clockLabel(entry.startTime));
+          event.classList.toggle('canceled', !!entry.cancelled);
           event.classList.toggle('past', past);
           event.append(
-            node('span', '', time + (entry.location.includes('Suite 10-C') && !past ? ' · 10-C' : '')),
+            node(
+              'span',
+              '',
+              time + (entry.location.includes('Suite 10-C') && !past && !entry.cancelled ? ' · 10-C' : ''),
+            ),
             ' ' + entry.title,
             node('span', 'sr-only', ' on ' + dateLabel(d)),
           );
@@ -155,6 +161,7 @@ export async function startCalendar() {
       series,
       view === 'month' ? addDays(from, -weekDay(from)) : from,
       view === 'month' ? addDays(to, 6 - weekDay(to)) : to,
+      true,
     ).filter((e) => {
       if (!term) return true;
       // A series can meet twice a week. A weekday query should match only that day's dates.
@@ -166,7 +173,7 @@ export async function startCalendar() {
       (e) => e.date <= to && (e.endDate || e.date) >= from && (!upcomingOnly || !hasEnded(e, now)),
     );
     if (shortcut) {
-      const next = events.find((e) => !hasEnded(e, now));
+      const next = events.find((e) => !e.cancelled && !hasEnded(e, now));
       shortcut.hidden = !next;
       if (next) {
         shortcut.href = eventPath(next);
@@ -199,6 +206,7 @@ export async function startCalendar() {
     if (!events.length) {
       list.querySelector('.empty')?.append(' ', anchor('/resources/', 'Find other meetings in Resources'));
     }
+    if (events.some((event) => !hasEnded(event, now))) content.append(scheduleNote(events, now));
     content.append(list);
     window.clearTimeout(timer);
     timer = window.setTimeout(render, nextDisplayChange(visible, now));

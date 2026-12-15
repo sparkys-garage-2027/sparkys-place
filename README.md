@@ -22,12 +22,15 @@ npm run dev
 The local development site and branch builds show the initial schedule, use email drafts and keep live staff data out of previews. The production API reads a private Vercel Blob store. Netlify forwards public requests to the same service. Editing dates and reviewing inquiries require a staff session.
 
 ```sh
-npx playwright install --with-deps chromium
+npx playwright install --with-deps chromium firefox webkit
 npm run verify
+npm run test:cross
 npm run premerge
 ```
 
 Verification runs strict Astro and TypeScript checks, unit and API tests, a built-site link audit, and browser workflows with isolated in-memory storage. Playwright builds a production-mode test site on loopback. It creates random temporary credentials and sends no real messages. Run `npm run build` again before `npm run preview` for an ordinary local preview. The server-rendered meeting list uses the preview schedule. The premerge command additionally checks current branches, the diff and dependency advisories.
+
+See the [verification notes](docs/qa/verification.md) for the browser projects and the read-only live route inventory. Use the route checks only after matching the deployment to the tested commit.
 
 ## Where to edit
 

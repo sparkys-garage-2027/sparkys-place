@@ -10,7 +10,7 @@ import '../styles/events.css';
 
 <Site
   title="Past events"
-  description="Explore the Sparky’s Place archive of past recovery meetings, activities and community events."
+  description="Look up past meetings, book studies and community events at Sparky’s Place in Riverside."
 >
   <Intro
     kicker="From the calendar"
@@ -31,7 +31,7 @@ import '../styles/events.css';
           .map((e) => (
             <p>
               <a href={eventPath(e)}>
-                {dateLabel(e.date)} — {e.title}
+                {dateLabel(e.date)} · {e.title}
               </a>
             </p>
           ))}
@@ -48,7 +48,7 @@ import '../styles/events.css';
     try {
       series = await loadSchedule();
     } catch {
-      box.append(problem('Only archived events from the original site are available.'));
+      box.append(problem('Recent dates couldn’t load. Older listings are shown below.'));
     }
     const past = allEvents(series, '2026-01-01', today())
       .filter((e) => hasEnded(e))

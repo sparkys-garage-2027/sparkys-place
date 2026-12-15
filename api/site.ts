@@ -2,12 +2,7 @@ import { primary, primaryProject } from '../src/lib/hosting.js';
 import { contactFallback, previewResponse, service, unavailable } from '../src/server/service.js';
 import { privateStore } from '../src/server/vercel-store.js';
 
-function staffOrigin() {
-  // Only send sign-in links for known production hosts, never a request's Host header.
-  const url = process.env.PUBLIC_SITE_URL?.trim().toLowerCase().replace(/\/$/, '');
-  return url === 'https://sparkys-place.com' || url === 'https://www.sparkys-place.com' ? url : primary;
-}
-
+// Staff sessions are host-only. Keep notices on the working staff origin throughout DNS changes.
 function noticeSender(req: Request) {
   const key = process.env.RESEND_API_KEY?.trim(),
     from = process.env.CONTACT_FROM?.trim();
@@ -27,7 +22,7 @@ function noticeSender(req: Request) {
         subject: 'A new message for Sparky’s Place',
         text:
           'A website visitor has sent a message. Sign in to your private inbox at ' +
-          staffOrigin() +
+          primary +
           '/admin/ to read and reply.',
       }),
     });

@@ -48,6 +48,7 @@ export const seriesSchema = fields
     until: day.optional(),
     changes,
     published: z.boolean(),
+    tentative: z.boolean().optional(),
   })
   .superRefine((s, ctx) => {
     const reject = (message: string) => ctx.addIssue({ code: 'custom', message });

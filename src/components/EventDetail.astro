@@ -97,7 +97,7 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
 </section>
 <script>
   import { validDate, dateLabel, timeLabel } from '../lib/dates';
-  import { hasEnded, onDate, occurrence, openNAChild, saturday } from '../lib/schedule';
+  import { hasEnded, onDate, occurrence, openNAChild, saturday, publicDescription } from '../lib/schedule';
   import { site, venue } from '../data/site';
   import { anchor, loadSchedule, problem } from '../scripts/events';
   import { calendarFile, googleEvent } from '../lib/calendar-file';
@@ -170,7 +170,7 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
       document.querySelector('#event-time')!.textContent = timeLabel(e.startTime, e.endTime) + ' Pacific';
       document.querySelector<HTMLElement>('#where')!.hidden = !e.location;
       document.querySelector('#event-location')!.textContent = e.location;
-      renderDescription(e.description);
+      renderDescription(publicDescription(e));
       link('flyer').hidden = !e.flyer;
       if (e.flyer) link('flyer').href = e.flyer;
       if (!past) {

@@ -71,13 +71,13 @@ export const resources = [
   {
     name: 'Inland Empire Cocaine Anonymous',
     category: 'Fellowships',
-    description: 'Explore a 12-step fellowship for people recovering from cocaine and other substance use.',
+    description: 'Find a local 12-step meeting for people recovering from cocaine or other drug use.',
     url: 'https://inlandempireca.org/',
   },
   {
     name: 'Crystal Meth Anonymous',
     category: 'Fellowships',
-    description: 'Find a meeting or learn about recovery from crystal meth use through shared experience.',
+    description: 'Look up a Crystal Meth Anonymous meeting or read about what to expect on your first visit.',
     url: 'https://www.crystalmeth.org/',
   },
   {

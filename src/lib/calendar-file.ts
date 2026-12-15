@@ -1,6 +1,13 @@
-import { site } from '../data/site.js';
+import { primary } from './hosting.js';
 import { addDays, today, wallTime } from './dates.js';
-import { eventPath, expand, openNAChild, type Occurrence, type Series } from './schedule.js';
+import {
+  eventPath,
+  expand,
+  openNAChild,
+  publicDescription,
+  type Occurrence,
+  type Series,
+} from './schedule.js';
 
 const stamp = (time: Date) => time.toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
 const escapeText = (s: string) =>
@@ -40,7 +47,7 @@ export function googleEvent(e: Occurrence) {
       text: e.title,
       dates: dates(e).join('/'),
       location: e.location,
-      details: e.description + '\n' + site.url + eventPath(e),
+      details: publicDescription(e) + '\n' + primary + eventPath(e),
     })
   );
 }
@@ -69,10 +76,10 @@ export function calendarFile(events: Occurrence[], now = new Date()) {
         : [
             'LOCATION:' + escapeText(e.location),
             'DESCRIPTION:' +
-              escapeText([e.description, e.flyer ? site.url + e.flyer : ''].filter(Boolean).join('\n')),
+              escapeText([publicDescription(e), e.flyer ? primary + e.flyer : ''].filter(Boolean).join('\n')),
           ]),
-      'URL:' + site.url + eventPath(e),
-      'STATUS:' + (e.cancelled ? 'CANCELLED' : 'CONFIRMED'),
+      'URL:' + primary + eventPath(e),
+      'STATUS:' + (e.cancelled ? 'CANCELLED' : e.tentative ? 'TENTATIVE' : 'CONFIRMED'),
       'END:VEVENT',
     );
   }

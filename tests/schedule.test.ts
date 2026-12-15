@@ -25,7 +25,6 @@ import {
 } from '../src/lib/schedule';
 import { seriesSchema } from '../src/lib/model';
 import { calendarFile, feed, googleEvent } from '../src/lib/calendar-file';
-import { site } from '../src/data/site';
 import { legacy, allEvents } from '../src/lib/history';
 import { buildMode, primaryProject } from '../src/lib/hosting';
 
@@ -98,7 +97,7 @@ test('Calendar exports use stable IDs, UTC, escaped fields and valid UTF-8 folds
     .filter((line) => line.startsWith('URL:'));
   assert.ok(links.length > 0);
   for (const row of links) {
-    assert.equal(new URL(row.slice(4)).origin, site.url);
+    assert.equal(new URL(row.slice(4)).origin, 'https://sparkys-place.vercel.app');
     assert.doesNotMatch(row, /wp-content|wp-includes|elementor|wpengine/i);
   }
   const event = { ...occurrence(saturday, '2026-12-19'), description: 'Éè🙂'.repeat(100) + '\nTEST,ONE;TWO' };

@@ -86,7 +86,7 @@ test('staff can check alert configuration and provider failures never disclose d
   for (const action of ['calendar', 'session'])
     assert.equal('noticeConfigured' in (await (await send(action)).json()), false);
   for (const [url, expected] of [
-    ['https://sparkys-place.com/', 'https://sparkys-place.com'],
+    ['https://sparkys-place.com/', primary],
     ['https://sparkys-place.com@other.example', primary],
   ] as const) {
     env.PUBLIC_SITE_URL = url;

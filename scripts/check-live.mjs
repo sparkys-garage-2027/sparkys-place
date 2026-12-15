@@ -66,6 +66,11 @@ assert.ok(
     (html.includes('class="server-event"') || html.includes('No meetings are listed')),
   'Readable schedule is missing',
 );
+const subscription = 'webcal://' + new URL(primary).host + '/events/calendar.ics';
+assert.ok(
+  html.includes('href="' + subscription + '"') && html.split(encodeURIComponent(subscription)).length === 3,
+  'Check the Apple, Google and Outlook hosts',
+);
 assert.ok(pages.get('/jobs/')?.includes('Arena Staffing'));
 assert.ok(
   pages
@@ -77,6 +82,10 @@ async function checkFeed(path) {
   assert.match(response.headers.get('content-type') || '', /^text\/calendar\b/i);
   const data = await response.text();
   assert.ok(data.startsWith('BEGIN:VCALENDAR') && data.includes('END:VCALENDAR'));
+  const unfolded = data.replaceAll('\r\n ', '');
+  for (const link of unfolded.matchAll(/^(?:URL:|(?!URL:)DESCRIPTION:.*\\n)(https:\/\/[^\s]+)$/gm)) {
+    assert.equal(new URL(link[1]).origin, primary, 'Calendar link points to an unverified host');
+  }
 }
 const feed = '/events/calendar.ics';
 await checkFeed(feed);
@@ -88,13 +97,45 @@ async function redirect(path, destination) {
   assert.ok([301, 302, 307, 308].includes(result.status), 'Missing redirect for ' + path);
   const next = new URL(result.headers.get('location'), origin);
   assert.equal(next.origin, origin);
+  if (
+    origin === mirror &&
+    destination === '/events/calendar.ics' &&
+    next.pathname === '/api/site' &&
+    next.searchParams.get('action') === 'feed'
+  )
+    return next.pathname + next.search;
   assert.equal(next.pathname, destination, 'Unexpected destination for ' + path);
   return next.pathname + next.search;
 }
-for (const path of ['/', '/events/', '/events/list/', '/events/month/']) {
+await checkFeed(await redirect('/calendar-preview.ics', feed));
+for (const path of [
+  '/',
+  '/events/',
+  '/events/list/',
+  '/events/month/',
+  '/events/day/',
+  '/events/today/',
+  '/events/2026-12-19/',
+  '/events/month/2027-01/',
+  '/events/list/page/2/',
+]) {
   for (const query of ['ical', 'outlook-ical'])
     await checkFeed(await redirect(path + '?' + query + '=1', feed));
 }
+for (const path of [
+  '/events/list/?eventDisplay=past',
+  '/events/list/page/2/?eventDisplay=past',
+  '/events/list/page/5/',
+]) {
+  await get(await redirect(path, '/past-events/'));
+}
+const datedMonth = await redirect('/events/month/2027-01/', '/events/month/');
+const target = new URL(datedMonth, origin);
+assert.ok(
+  target.searchParams.get('date') === '2027-01-01' || target.searchParams.get('period') === '2027-01',
+  'Month lost its requested period',
+);
+await get(datedMonth);
 const rules = JSON.parse(readFileSync('vercel.json', 'utf8'));
 for (const rule of rules.redirects.filter(
   (rule) =>
@@ -116,5 +157,5 @@ console.log(
     origin +
     ', ten canonical pages at ' +
     canonical +
-    ', visitor actions, the live list, calendar feed, eight subscription links and redirects.',
+    ', visitor actions, the live list, calendar feed, subscription links, dated months and archive redirects.',
 );

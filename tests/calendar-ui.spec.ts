@@ -26,6 +26,43 @@ test('Default list starts with upcoming meetings while explicit dates keep the w
   await expect(first).toHaveAttribute('datetime', '2026-12-19');
 });
 
+test('Tentative dates show a call cue on cards, the month grid and printouts', async ({ page }) => {
+  await page.route('**/api/site/?action=calendar', (route) =>
+    route.fulfill({ json: { series: [{ ...tuesday, tentative: true }] } }),
+  );
+  await page.goto('/');
+  await expect(page.locator('#upcoming .meeting').first()).toContainText('Tentative');
+  await expect(page.locator('#upcoming a[href="tel:+19513241032"]')).toBeVisible();
+  await page.goto('/events/month/');
+  await expect(page.locator('.month .grid-link[href$="date=2026-12-22"]')).toContainText('Tentative');
+  const note = page.locator('#calendar-content .schedule-note');
+  await expect(note.getByRole('link')).toHaveAttribute('href', 'tel:+19513241032');
+  await page.emulateMedia({ media: 'print' });
+  await expect(note).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('#event-search').fill('Monday');
+  await expect(note).toHaveCount(0);
+});
+test('Cancellations stay visible without invitations or a misleading next meeting', async ({ page }) => {
+  await page.route('**/api/site/?action=calendar', (route) =>
+    route.fulfill({ json: { series: [{ ...tuesday, changes: { '2026-12-22': { cancelled: true } } }] } }),
+  );
+  await page.goto('/');
+  await expect(page.locator('#next-date')).toContainText('Dec 29');
+  await expect(page.locator('#upcoming')).toContainText(/Canceled.*December 22/);
+  await page.goto('/events/month/');
+  await expect(page.locator('.month .grid-link.canceled')).toContainText('Canceled');
+  await expect(page.locator('#next-meeting')).toHaveAttribute('href', /date=2026-12-29/);
+  await page.goto('/events/list/');
+  const first = page.locator('.meeting').first();
+  await expect(first).toContainText('Canceled');
+  await expect(first.locator('a')).toHaveCount(0);
+  await expect(first).not.toContainText(/Suite|flyer|directions/i);
+  await expect(page.locator('.meeting').nth(1).locator('time')).toHaveAttribute('datetime', '2026-12-29');
+  await page.emulateMedia({ media: 'print' });
+  await expect(first).toBeVisible();
+});
+
 test('Weekday searches match only the requested day, including separate NA meetings', async ({ page }) => {
   await page.goto('/events/list/#calendar');
   const search = page.locator('#event-search');
@@ -47,8 +84,11 @@ test('Weekday searches match only the requested day, including separate NA meeti
   }
   await search.fill('Book Study');
   await expect(dates).toHaveCount(4);
+  // Both nights belong to the same directory group, but are distinct meetings.
   await search.fill('Full Throttle Recovery Group');
-  await expect(dates).toHaveCount(4);
+  await expect(dates).toHaveCount(8);
+  await expect(page.locator('.meeting h3 a[href*="id=open-na-tuesday&"]')).toHaveCount(4);
+  await expect(page.locator('.meeting h3 a[href*="id=open-na-wednesday&"]')).toHaveCount(4);
   await search.fill('AA');
   await expect(dates).toHaveCount(4);
   await expect(page.locator('.meeting').first()).toContainText('Suite 10-C');
@@ -172,5 +212,21 @@ test('Old combined links keep the exact weekday and open the correct flyer', asy
     await expect(page.locator('#event-location')).toContainText('Suite 10-E');
     await expect(page.locator('#event-flyer')).toHaveAttribute('href', '/flyers/' + slug + '.pdf');
     await expect(page.locator('#event-google')).toHaveAttribute('href', /Suite\+10-E/);
+  }
+});
+
+test('Published hours and a contact for last-minute changes remain visible on every schedule', async ({
+  page,
+}) => {
+  for (const path of ['/', '/events/list/', '/events/month/']) {
+    await page.goto(path);
+    const note = page.locator('.schedule-note').filter({ hasText: 'last-minute' });
+    await expect(note.getByRole('link')).toHaveAttribute('href', 'tel:+19513241032');
+    await expect(note).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('confirm the end time');
+    if (path !== '/events/month/') {
+      const first = page.locator('.meeting:not(.past)').filter({ hasText: 'NA Book Study' }).first();
+      await expect(first).toContainText('7:00 – 8:00 PM');
+    }
   }
 });

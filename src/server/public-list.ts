@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { site, venue } from '../data/site.js';
 import { addDays, dateLabel, timeLabel, today, validDate } from '../lib/dates.js';
-import { hasEnded, type Series } from '../lib/schedule.js';
+import { hasEnded, publicDescription, type Series } from '../lib/schedule.js';
 
 const escapeHTML = (text: string) =>
   text
@@ -21,7 +21,7 @@ let template: Promise<string> | undefined;
 export function scheduleMarkup(series: Series[], now = new Date(), day?: string) {
   const explicit = day && validDate(day);
   const from = explicit ? day : today(now);
-  const rows = allEvents(series, from, addDays(from, 29)).filter((e) => explicit || !hasEnded(e, now));
+  const rows = allEvents(series, from, addDays(from, 29), true).filter((e) => explicit || !hasEnded(e, now));
   if (!rows.length)
     return (
       '<p class="note">No meetings are listed for these 30 days. For dates and changes, call ' +
@@ -30,10 +30,23 @@ export function scheduleMarkup(series: Series[], now = new Date(), day?: string)
     );
   const listings = rows.map((event) => {
     const safe = escapeHTML;
+    if (event.cancelled)
+      return (
+        '<article class="server-event canceled"><h3>Canceled · ' +
+        safe(event.title) +
+        '</h3><p><time datetime="' +
+        safe(event.date) +
+        '">' +
+        dateLabel(event.date) +
+        '</time> · ' +
+        timeLabel(event.startTime) +
+        ' Pacific</p></article>'
+      );
     const directions =
       event.location === venue
         ? site.maps
         : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(event.location);
+    const description = publicDescription(event);
     const href = event.flyer;
     const validFlyer = href && isPublicFlyer(href);
     return (
@@ -51,7 +64,7 @@ export function scheduleMarkup(series: Series[], now = new Date(), day?: string)
       ' · ' +
       (event.allDay ? 'All day' : timeLabel(event.startTime, event.endTime) + ' Pacific') +
       '</strong></p>' +
-      (event.description ? '<p>' + safe(event.description) + '</p>' : '') +
+      (description ? '<p>' + safe(description) + '</p>' : '') +
       '<p>' +
       safe(event.location) +
       '</p><p>' +

@@ -17,7 +17,10 @@ test('The meeting list uses Pacific time, honors changes and never exposes draft
     },
   };
   const html = scheduleMarkup([upcoming, { ...saturday, published: false, title: 'Private draft' }], now);
-  assert.doesNotMatch(html, /2026-12-19|2026-12-26|Private draft/);
+  assert.doesNotMatch(html, /2026-12-19|Private draft/);
+  const canceled = html.split('</article>')[0]!;
+  assert.match(canceled, /Canceled.*Share Your Disease.*2026-12-26/);
+  assert.doesNotMatch(canceled, /flyer|directions|Suite|welcome/i);
   assert.match(html, /Open house.*2027-01-02.*6:00\sPM/);
   assert.match(html, /href="\/flyers\/saturday.pdf"/);
   assert.match(scheduleMarkup([upcoming], now, '2026-12-19'), /2026-12-19/);

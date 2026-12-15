@@ -21,6 +21,12 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[redirects]]
+  from = "/calendar-preview.ics"
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
   from = "/"
   query = {ical = "1"}
   to = "/events/calendar.ics"
@@ -74,6 +80,101 @@
   query = {outlook-ical = "1"}
   to = "/events/calendar.ics"
   status = 302
+  force = true
+
+# Older date, subscription and archive links must precede the ordinary page rules.
+[[redirects]]
+  from = "/events/today/"
+  query = {ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/today/"
+  query = {outlook-ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/day/"
+  query = {ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/day/"
+  query = {outlook-ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/month/:period/"
+  query = {ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/month/:period/"
+  query = {outlook-ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/list/page/:page/"
+  query = {ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/list/page/:page/"
+  query = {outlook-ical = "1"}
+  to = "/events/calendar.ics"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/list/"
+  query = {eventDisplay = "past"}
+  to = "/past-events/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/events/"
+  query = {eventDisplay = "past"}
+  to = "/past-events/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/organizer/messengers-of-recovery/"
+  to = "/past-events/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/venue/costa-mesa-alano-club/"
+  to = "/event/lynn-house-fundraiser/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/events/month/:period/"
+  to = "/events/month/?period=:period"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/events/list/page/:page/"
+  to = "/past-events/"
+  status = 301
   force = true
 
 [[redirects]]
@@ -129,6 +230,20 @@
   from = "/assets/riverside.webp"
   to = "/images/sparkys-place.png"
   status = 301
+
+[[redirects]]
+  from = "/events/:period/"
+  query = {ical = "1"}
+  to = "/api/site?action=feed"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/events/:period/"
+  query = {outlook-ical = "1"}
+  to = "/api/site?action=feed"
+  status = 302
+  force = true
 
 [[redirects]]
   from = "/events/today/"

@@ -22,7 +22,7 @@ const absolute = new URL(canonical, site.url).href;
 const pageTitle =
   (Astro.url.pathname === '/' ? '' : title + ' | ') +
   site.name +
-  (Astro.url.pathname === '/' ? ' — Recovery Community in Riverside, CA' : '');
+  (Astro.url.pathname === '/' ? ' | Recovery Meetings in Riverside, CA' : '');
 const schema = pageGraph(canonical, pageTitle, description);
 ---
 

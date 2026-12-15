@@ -1,5 +1,5 @@
 ---
-import { buildMode } from '../../lib/hosting';
+import { buildMode, primary } from '../../lib/hosting';
 const mode = buildMode(process.env);
 import {
   Printer,
@@ -27,7 +27,7 @@ export function getStaticPaths() {
 }
 const { view } = Astro.params;
 const interval = view === 'list' ? '30 days' : view;
-const feedUrl = 'webcal://' + new URL(site.url).host + '/events/calendar.ics';
+const feedUrl = 'webcal://' + new URL(primary).host + '/events/calendar.ics';
 const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview.ics';
 ---
 

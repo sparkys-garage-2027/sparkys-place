@@ -20,7 +20,7 @@ function copy(entry: Series, paired: boolean) {
       'Narcotics Anonymous',
       'Tuesday  ·  ' + tuesday.title,
       'Wednesday  ·  ' + wednesday.title,
-      'Call ' + site.phone + ' to confirm the format and end times.',
+      'For schedule changes, call ' + site.phone + '.',
     ];
   if (entry.id === monday.id)
     return [
@@ -36,14 +36,14 @@ function copy(entry: Series, paired: boolean) {
       entry.title,
       'Open Narcotics Anonymous meeting',
       'Children are welcome. The meeting is wheelchair accessible.',
-      'Call ' + site.phone + ' to confirm the end time.',
+      'Questions about your first visit? Call ' + site.phone + '.',
     ];
   if (entry.id === wednesday.id)
     return [
       entry.title,
-      'It Works: How and Why',
-      'An open NA meeting',
-      'Topics rotate. Call to confirm this week’s format and end time.',
+      'Full Throttle Recovery Group',
+      'Open NA meeting',
+      'Topics may include “It Works: How and Why” and the Twelve Steps.',
       'Children are welcome. The meeting is wheelchair accessible.',
     ];
   if (entry.id === saturday.id)
@@ -90,6 +90,8 @@ export async function handout(path: string): Promise<Buffer> {
     info: {
       Title: (paired ? head : entry.title) + ' | ' + site.name,
       Author: site.name,
+      Creator: site.name + ' calendar',
+      Producer: site.name,
       Subject: day + ', ' + time + ' Pacific, ' + room,
       CreationDate: fixed,
       ModDate: fixed,

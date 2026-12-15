@@ -5,7 +5,7 @@ const id = Date.now() + '-11111111-2222-4333-8444-555555555555';
 const message = { id, name: 'Sample visitor', email: 'visitor@example.org', message: 'Private test inquiry' };
 
 // Exercise the staff screens without logging in or sending a real inquiry.
-async function workspace(page: Page) {
+async function workspace(page: Page, record = saturday) {
   await page.route(
     (url) => url.pathname.replace(/\/$/, '') === '/api/site',
     async (route) => {
@@ -13,7 +13,7 @@ async function workspace(page: Page) {
       if (action === 'session') return route.fulfill({ json: { provider: 'owner', signedIn: true } });
       if (action === 'editor')
         return route.fulfill({
-          json: { entries: [{ record: saturday, revision: null }], noticeConfigured: false },
+          json: { entries: [{ record, revision: null }], noticeConfigured: false },
         });
       if (action === 'inbox') return route.fulfill({ json: { ids: [id] } });
       if (action === 'message') return route.fulfill({ json: message });
@@ -151,3 +151,25 @@ for (const single of [true, false])
       await expect(page.locator('#summary a')).toHaveAttribute('href', '/flyers/saturday.pdf');
     },
   );
+
+test('Staff can confirm a series from a source listing without re-entering dates', async ({ page }) => {
+  await workspace(page, { ...saturday, tentative: true });
+  await expect(page.locator('#record-list')).toContainText('Tentative');
+  await page.getByRole('button', { name: 'Edit series' }).click();
+  const provisional = page.getByRole('checkbox', { name: /tentative/i });
+  await expect(provisional).toBeChecked();
+  await provisional.uncheck();
+  await page.locator('#editor button[type="submit"]').click();
+  await expect(page.locator('#review')).toContainText('Confirmed');
+  let payload;
+  await page.route(
+    (url) => url.searchParams.get('action') === 'save',
+    async (route) => {
+      payload = route.request().postDataJSON().record;
+      await route.fulfill({ json: { ok: true } });
+    },
+  );
+  await page.getByRole('button', { name: 'Publish series' }).click();
+  await expect(page.locator('#staff-state')).toContainText('Saved');
+  expect(payload).toEqual({ ...saturday, tentative: false });
+});
