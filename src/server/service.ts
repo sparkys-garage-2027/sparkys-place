@@ -10,8 +10,18 @@ import {
   maxFile,
   type Message,
 } from '../lib/model.js';
-import { authenticate, expired, session, needsSetup, encrypt, decrypt, digest, type Keys } from './auth.js';
-import { schedule, keyFor, encode, type Bucket } from './storage.js';
+import {
+  authenticate,
+  expired,
+  logout,
+  session,
+  needsSetup,
+  encrypt,
+  decrypt,
+  digest,
+  type Keys,
+} from './auth.js';
+import { schedule, keyFor, encode, legacyNAId, type Bucket } from './storage.js';
 import { feed } from '../lib/calendar-file.js';
 
 interface Runtime {
@@ -151,16 +161,16 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
     if (op === 'session') {
       if (identity) return json({ provider: 'netlify', signedIn: await identity() });
       if (!keys) return unavailable();
-      return json({
-        provider: 'owner',
-        signedIn: await session(store, keys, req),
-        setup: await needsSetup(store),
-      });
+      const signedIn = await session(store, keys, req);
+      return json({ provider: 'owner', signedIn, setup: !signedIn && (await needsSetup(store)) });
     }
   } else {
     if (Number(req.headers.get('content-length')) > (op === 'upload' ? maxFile : 262144))
       return fail(413, 'The upload is too large.');
-    if (op === 'logout') return json({ ok: true }, 200, { 'Set-Cookie': expired });
+    if (op === 'logout') {
+      if (keys && !identity) await logout(store, keys, req);
+      return json({ ok: true }, 200, { 'Set-Cookie': expired });
+    }
     if (['contact', 'setup', 'login', 'change'].includes(op) && tooOften(req, op))
       return fail(429, 'Please wait one minute and try again.');
     if (op === 'contact' || op === 'setup' || op === 'login' || op === 'change') {
@@ -179,8 +189,7 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
       const body = await readBody(req);
       if (!body) return bad();
       if (op === 'contact') return contact(body, env);
-      if (op === 'change' && !(await session(store, keys, req))) return blocked();
-      const value = await authenticate(store, keys, op, body);
+      const value = await authenticate(store, keys, op, body, req);
       return value
         ? json({ ok: true }, 200, { 'Set-Cookie': value })
         : fail(401, 'The details did not match. Check them and try again.');
@@ -232,6 +241,7 @@ async function handle(req: Request, env: Runtime): Promise<Response> {
       const parsed = saveSchema.safeParse(body);
       if (!parsed.success) return fail(400, parsed.error.issues[0]?.message || 'Check meeting details.');
       const { record, revision } = parsed.data;
+      if (record.id === legacyNAId) return stale();
       const data = encode(record);
       if (data.byteLength > 250000) return fail(413, 'Too many changes. Start a new series.');
       const saved = await store.write(keyFor(record.id), data, revision);

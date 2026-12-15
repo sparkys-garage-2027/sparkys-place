@@ -34,15 +34,15 @@ const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview
   title={view === 'list' ? 'Upcoming recovery meetings in Riverside' : 'Meeting and event calendar'}
   description={
     view === 'list'
-      ? 'Read the next 30 days of recovery meetings at Sparky’s Place in Riverside, California. Get Pacific times, directions and flyers.'
-      : 'See the calendar of recovery meetings and community events at Sparky’s Place in Riverside. Find dates, times, directions and meeting flyers.'
+      ? 'Find recovery meetings on Magnolia Avenue in Riverside for the next 30 days. Check the time, suite, directions and flyer for each meeting.'
+      : 'Find Riverside recovery meetings and community events on the Sparky’s Place calendar. Check each date for the time, room, directions and flyer.'
   }
   canonical={view === 'list' ? '/events/list/' : '/events/month/'}
 >
   <Intro
     kicker="Sparky’s Place"
     title={'Meetings & events'}
-    description="Find a meeting or community gathering in Riverside. All times are Pacific."
+    description="All times are Pacific. Sparky’s Place is in Suite 10-E. Suite 10-C is next door."
   />
   <section class="wrap calendar-page" id="calendar" data-view={view} aria-label="Events calendar">
     {view === 'month' && (

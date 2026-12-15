@@ -10,6 +10,9 @@ export function isPublicFlyer(path: string) {
   return (
     path === '/flyers/saturday.pdf' ||
     path === '/flyers/open-na.pdf' ||
+    path === '/flyers/monday.pdf' ||
+    path === '/flyers/tuesday.pdf' ||
+    path === '/flyers/wednesday.pdf' ||
     (path.startsWith('/api/site?action=flyer&file=') &&
       fileName.test(path.slice('/api/site?action=flyer&file='.length)))
   );
@@ -17,7 +20,11 @@ export function isPublicFlyer(path: string) {
 const flyer = z.string().refine(isPublicFlyer, 'Select a valid meeting flyer.');
 // Public event copy only. Directions, venue names and private messages are unrestricted.
 export function neutralEventText(value: string) {
-  const words = value.normalize('NFKC').replace(/[\s\p{Pd}_]+/gu, ' ');
+  // This specific local fellowship name identifies the Tuesday meeting.
+  const words = value
+    .normalize('NFKC')
+    .replace(/[\s\p{Pd}_]+/gu, ' ')
+    .replace(/\bFull Throttle Recovery Group\b/gi, ' ');
   return !/\b(?:full ?throttle|motor ?(?:cycles?|cyclists?|bikes?)|bikers?|harley davidson|bikes?|bike nights?|poker runs?|luka ride|car shows?|hot rods?)\b/i.test(
     words,
   );
@@ -65,7 +72,13 @@ export const seriesSchema = fields
       }
     }
   });
-export const saveSchema = z.strictObject({ record: seriesSchema, revision: z.string().max(255).nullable() });
+// Revisions are opaque. Preserve quotes and casing, and never normalize a missing precondition.
+export const revisionSchema = z
+  .string()
+  .max(255)
+  .regex(/^[!-~]+$/)
+  .refine((tag) => tag !== '*' && tag !== '""' && !tag.includes(','));
+export const saveSchema = z.strictObject({ record: seriesSchema, revision: revisionSchema.nullable() });
 export const messageSchema = z.strictObject({
   name: z.string().trim().min(1).max(90),
   email: z.string().trim().max(254).pipe(z.email()),

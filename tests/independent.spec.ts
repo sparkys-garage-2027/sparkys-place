@@ -27,12 +27,27 @@ test('A visitor with scripts disabled can find the date, venue, directions, flye
     'href',
     '/flyers/saturday.pdf',
   );
-  const midweek = page.locator('.server-event').filter({ hasText: 'Open NA Meeting' }).first();
+  const midweek = page.locator('.server-event').filter({ hasText: 'Full Throttle Recovery Group' }).first();
   await expect(midweek).toContainText('7:00 PM – 8:00 PM Pacific');
   await expect(midweek.getByRole('link', { name: 'View flyer' })).toHaveAttribute(
     'href',
-    '/flyers/open-na.pdf',
+    '/flyers/tuesday.pdf',
   );
+  const study = page.locator('.server-event').filter({ hasText: 'NA Book Study' }).first();
+  await expect(study.locator('time')).toContainText('Wednesday');
+  await expect(study.getByRole('link', { name: 'View flyer' })).toHaveAttribute(
+    'href',
+    '/flyers/wednesday.pdf',
+  );
+  await expect(study).toContainText('Suite 10-E');
+  const monday = page.locator('.server-event').filter({ hasText: 'Riverside Fireside Chat' }).first();
+  await expect(monday.locator('time')).toContainText('Monday');
+  await expect(monday.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /Suite%2010-C/);
+  await expect(monday.getByRole('link', { name: 'View flyer' })).toHaveAttribute(
+    'href',
+    '/flyers/monday.pdf',
+  );
+  await expect(monday).not.toContainText('Suite 10-E');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.locator('.subscribe summary').click();
   const outlook = new URL((await page.locator('.subscribe-outlook').getAttribute('href'))!);
@@ -58,11 +73,11 @@ test('The first screen links to the next live meeting in Pacific time', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const next = page.locator('#next-date');
-  await expect(next).toHaveText('Next meeting · Tue, Dec 22 at 7:00 PM');
+  await expect(next).toHaveText('Next meeting · Mon, Dec 21 at 7:00 PM · Suite 10-C');
   await expect(next).toBeInViewport();
   await next.click();
-  await expect(page).toHaveURL(/date=2026-12-22/);
-  await expect(page.locator('#event-date')).toHaveText('Tuesday, December 22, 2026');
+  await expect(page).toHaveURL(/date=2026-12-21/);
+  await expect(page.locator('#event-date')).toHaveText('Monday, December 21, 2026');
 });
 
 test('Bookmarks from before the new Saturday schedule preserve the historical end time', async ({ page }) => {

@@ -18,3 +18,4 @@ playwright-report/
 private-*
 *-private-setup*
 generated/
+sparkys-calendar-*.json

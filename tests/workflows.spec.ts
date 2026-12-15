@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
+import { rehearse } from '../scripts/rehearse-calendar';
 import { site } from '../src/data/site';
 
 async function staffShot(page: Page, selector: string, name: string) {
@@ -32,13 +33,31 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/admin/');
   await expect(page.locator('#login-title')).toHaveText('Set up staff access');
+  await expect(page.getByLabel('One-time setup code')).toHaveAccessibleDescription(/private setup file/);
+  await accessible(page);
   await page.locator('[name=code]').fill(process.env.TEST_CODE!);
   await page.locator('[name=password]').fill(password);
   await page.locator('[name=verify]').fill(password);
   await page.locator('#login-button').click();
   await expect(page.locator('#records')).toBeVisible();
   await accessible(page);
+  await expect(page.locator('#code-help')).toBeHidden();
   await expect(page.locator('#alert-status')).toContainText('Email alerts are off');
+  const staffMeetings = page.locator('#record-list .record');
+  await expect(staffMeetings).toHaveCount(4);
+  for (const [title, weekday, room] of [
+    ['Riverside Fireside Chat', 'monday', '10-C'],
+    ['Full Throttle Recovery Group', 'tuesday', '10-E'],
+    ['NA Book Study', 'wednesday', '10-E'],
+    ['Share Your Disease', 'saturday', '10-E'],
+  ] as const) {
+    const card = staffMeetings.filter({ hasText: title });
+    await expect(card.locator('.record-location')).toContainText('Suite ' + room);
+    await expect(card.getByRole('link', { name: /View flyer/ })).toHaveAttribute(
+      'href',
+      '/flyers/' + weekday + '.pdf',
+    );
+  }
   await staffShot(page, '#records', 'calendar');
   await page.locator('#new-record').click();
   const form = page.locator('#editor');
@@ -55,7 +74,7 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   await field('upload').setInputFiles({
     name: 'community-meeting.pdf',
     mimeType: 'application/pdf',
-    buffer: readFileSync('public/flyers/saturday.pdf'),
+    buffer: readFileSync('dist/flyers/saturday.pdf'),
   });
   await accessible(page);
   await staffShot(page, '#recurrence', 'weekdays');
@@ -94,7 +113,13 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   expect(flyer).toMatch(/^\/api\/site\?action=flyer&file=[a-f0-9]{64}\.pdf$/);
   const download = await visitor.request.get(flyer!);
   expect(download.headers()['content-type']).toBe('application/pdf');
-  expect((await download.body()).equals(readFileSync('public/flyers/saturday.pdf'))).toBe(true);
+  expect((await download.body()).equals(readFileSync('dist/flyers/saturday.pdf'))).toBe(true);
+  expect(
+    await rehearse(backup, async (name) => {
+      expect(flyer).toContain(name);
+      return download.body();
+    }),
+  ).toEqual({ series: 5, published: 5, flyers: 5 });
   await visitor.goto('/events/day/?date=2030-01-08');
   await expect(first).toHaveAttribute('href', flyer!);
   const manage = record.getByRole('button', { name: 'Manage dates' });
@@ -105,8 +130,9 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   await page.locator('#publish').click();
   await expect(record).toBeVisible();
   await day();
-  await expect(visitor.locator('.empty')).toBeVisible();
-  await expect(visitor.locator('#calendar-content .arrow')).toContainText('Tuesday, January 8, 2030');
+  await expect(visitor.locator('#calendar-content .meeting')).toHaveCount(1);
+  await expect(visitor.locator('#calendar-content .meeting')).toContainText('Riverside Fireside Chat');
+  await expect(first).toHaveCount(0);
   await manage.click();
   await target.getByRole('button', { name: 'Restore date' }).click();
   await page.locator('#publish').click();
@@ -150,7 +176,8 @@ test('Visitors can find a meeting, filter privately, print, subscribe and add a 
   page.on('request', (req) => requests.push(req.url()));
   await page.goto('/');
   await expect(page.locator('#upcoming h3').filter({ hasText: 'Share Your Disease' })).toHaveCount(1);
-  await expect(page.locator('#upcoming h3').filter({ hasText: 'Open NA Meeting' })).toHaveCount(2);
+  for (const name of ['Riverside Fireside Chat', 'Full Throttle Recovery Group', 'NA Book Study'])
+    await expect(page.locator('#upcoming h3').filter({ hasText: name })).toHaveCount(1);
   await expect(page.locator('.donate')).toHaveAttribute('href', site.zeffy);
   await page.getByRole('link', { name: 'Find a meeting', exact: true }).first().click();
   await expect(page.locator('#calendar')).toHaveAttribute('data-view', 'list');

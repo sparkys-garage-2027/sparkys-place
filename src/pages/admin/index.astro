@@ -29,7 +29,7 @@ import '../../styles/admin.css';
         Open staff sign-in
       </a>
     </section>
-    <form class="admin-panel" hidden id="credentials" autocomplete="on">
+    <form class="admin-panel" hidden id="credentials" method="post" autocomplete="on">
       <h2 id="login-title">Sign in</h2>
       <label id="email-label" hidden>
         Email
@@ -37,8 +37,11 @@ import '../../styles/admin.css';
       </label>
       <label id="code-label" hidden>
         One-time setup code
-        <input name="code" type="password" autocomplete="one-time-code" />
+        <input name="code" type="password" autocomplete="one-time-code" aria-describedby="code-help" />
       </label>
+      <p id="code-help" hidden>
+        Copy the code from your private setup file. Use it once, then sign in with your new password.
+      </p>
       <label id="old-label" hidden>
         Current password
         <input name="current" type="password" autocomplete="current-password" />

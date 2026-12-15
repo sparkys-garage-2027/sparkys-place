@@ -1,6 +1,13 @@
 # Sparky’s Place staff guide
 
-Open [Staff sign in](https://sparkys-place.vercel.app/admin/) from the bottom of the website. On the first visit, enter the private one-time code and choose a unique password of at least 14 characters. Save your password in a password manager. Later visits use the password alone. Sign out after editing on a shared device.
+Open [Staff sign in](https://sparkys-place.vercel.app/admin/) from the bottom of the website. The calendar and inbox share one staff account. At first setup, the site manager uses the one-time code from the private setup file and saves a unique password of at least 14 characters in a password manager. Once a password exists, sign in with that password alone. Never send the setup file to the owner.
+
+## Hand over the workspace
+
+1. The site manager verifies the calendar, inbox and backup, then walks the owner through the controls in private.
+2. On the owner’s device, open **Staff sign in**. Transfer the current password through a secure password manager. The owner signs in and selects **Change password**.
+3. Enter the current password. The owner privately generates, saves and confirms a new password, then selects **Save password**. Changing it ends earlier sessions on other devices.
+4. The owner signs out, signs back in and checks **Calendar** and **Inbox**. Sign out after use on shared devices. Use individual accounts at the hosting provider for site maintenance.
 
 ## Publish a meeting once for the whole year
 
@@ -11,9 +18,20 @@ Open [Staff sign in](https://sparkys-place.vercel.app/admin/) from the bottom of
 5. Choose **Preview dates**. Check the first few dates and the location. For a new file, open **Preview flyer** and check the approval box after reviewing it. Choose **Publish series** or **Publish event**.
 6. Open the [public calendar](https://sparkys-place.vercel.app/events/month/). Allow up to a minute for the listing to refresh. Check two different dates and open the flyer on each.
 
-The current [Open NA Meeting](../public/flyers/open-na.pdf) repeats on Tuesday and Wednesday at 7 PM. One edit to that series updates both days. [Share Your Disease](../public/flyers/saturday.pdf) repeats on Saturday at 8 PM. All three dates are in Suite 10-E. Use **Manage dates** for a single holiday or closure. If the regular times change, also replace any flyer that shows the old time.
+## Four separate weekly meetings
 
-![Calendar showing the two weekly series and their controls](images/calendar.jpg)
+Each row has its own **Edit series**, **Manage dates** and **View flyer**. A regular Tuesday change leaves Wednesday alone. Meeting times use Riverside local time.
+
+| Day | Meeting and flyer | Starts | Room at 12155 Magnolia Ave |
+| --- | --- | --- | --- |
+| Monday | [Riverside Fireside Chat](https://sparkys-place.vercel.app/flyers/monday.pdf) · Open AA discussion | 7 PM | Suite 10-C, next door |
+| Tuesday | [Full Throttle Recovery Group](https://sparkys-place.vercel.app/flyers/tuesday.pdf) · Open NA meeting | 7 PM | Suite 10-E |
+| Wednesday | [NA Book Study](https://sparkys-place.vercel.app/flyers/wednesday.pdf) · It Works: How and Why | 7 PM | Suite 10-E |
+| Saturday | [Share Your Disease](https://sparkys-place.vercel.app/flyers/saturday.pdf) · All recovery | 8 PM | Suite 10-E |
+
+Confirm the midweek end times and Wednesday’s current format with the group. Use **Manage dates** for a single holiday or closure. Replace the flyer whenever a printed detail changes.
+
+![Calendar showing the four weekly series and their controls](images/calendar.jpg)
 
 This example shows the same meeting on Mondays and Tuesdays with a final date. These example dates are for training.
 

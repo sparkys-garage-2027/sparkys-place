@@ -1,15 +1,20 @@
 import { get, put, list, del, BlobPreconditionFailedError } from '@vercel/blob';
+import { revisionSchema } from '../lib/model.js';
 import type { Bucket } from './storage.js';
 export const privateStore: Bucket = {
   async read(key) {
     const result = await get(key, { access: 'private', useCache: false });
-    if (!result || result.statusCode !== 200) return null;
+    if (!result) return null;
+    if (result.statusCode !== 200 || !revisionSchema.safeParse(result.blob.etag).success)
+      throw new Error('Missing Blob revision');
     return {
       bytes: new Uint8Array(await new Response(result.stream).arrayBuffer()),
       revision: result.blob.etag,
     };
   },
   async write(key, bytes, revision, ttlDays) {
+    // The SDK omits ifMatch for an empty string, which would allow a blind overwrite.
+    if (revision !== null && !revisionSchema.safeParse(revision).success) return false;
     try {
       // Null means a new file. A second writer must never replace an existing value silently.
       await put(key, Buffer.from(bytes), {
@@ -23,7 +28,7 @@ export const privateStore: Bucket = {
       return true;
     } catch (error) {
       if (error instanceof BlobPreconditionFailedError) return false;
-      if (!revision && error instanceof Error && /already exists|allowOverwrite/i.test(error.message))
+      if (revision === null && error instanceof Error && /already exists|allowOverwrite/i.test(error.message))
         return false;
       throw error;
     }

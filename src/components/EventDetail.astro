@@ -18,11 +18,11 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
     <ArrowLeft aria-hidden="true" size="20" />
     Meeting calendar
   </a>
-  <div id="event-status" role="status"></div>
   <div class="eyebrow" id="detail-type">
     {e?.slug && e.id.startsWith('wp-') ? 'Past event' : 'Sparky’s Place'}
   </div>
   <h1 id="event-title">{e?.title || 'Meeting details'}</h1>
+  <div id="event-status" role="status"></div>
   <div id="event-info" hidden={!e}>
     <div class="facts">
       <p>
@@ -97,9 +97,9 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
 </section>
 <script>
   import { validDate, dateLabel, timeLabel } from '../lib/dates';
-  import { hasEnded, onDate, occurrence, saturday } from '../lib/schedule';
+  import { hasEnded, onDate, occurrence, openNAChild, saturday } from '../lib/schedule';
   import { site, venue } from '../data/site';
-  import { loadSchedule, problem } from '../scripts/events';
+  import { anchor, loadSchedule, problem } from '../scripts/events';
   import { calendarFile, googleEvent } from '../lib/calendar-file';
   const detail = document.querySelector<HTMLElement>('#details')!;
   const params = new URLSearchParams(location.search);
@@ -112,7 +112,10 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
   function unavailable(message: string) {
     info.hidden = true;
     title.textContent = message;
-    status.replaceChildren(problem('Please call us to confirm meeting times.'));
+    if (validDate(date)) document.querySelector('#detail-type')!.textContent = dateLabel(date);
+    const note = problem('Call us to confirm meeting times at');
+    note.prepend(anchor('/events/list/#calendar', 'See upcoming meetings'), '. ');
+    status.replaceChildren(note);
   }
   async function render() {
     if (!validDate(date) || !id) {
@@ -134,9 +137,15 @@ const e = source?.id.startsWith('wp-') ? source : undefined;
       }
     }
     try {
-      const record = (await loadSchedule()).find((s) => s.id === id);
-      if (!record || !onDate(record, date)) {
-        unavailable('This event is no longer scheduled.');
+      const records = await loadSchedule();
+      const selected = id === 'open-na' ? openNAChild(date) : id;
+      const record = records.find((s) => s.id === selected);
+      if (!record) {
+        unavailable('Event unavailable');
+        return;
+      }
+      if (!onDate(record, date)) {
+        unavailable('No meeting on this date');
         return;
       }
       const e = occurrence(record, date);

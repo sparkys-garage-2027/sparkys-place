@@ -12,6 +12,11 @@ assert.ok(
   site.protocol === 'https:' && site.href === site.origin + '/' && !site.username && !site.password,
   'Choose a public HTTPS origin with no path or credentials.',
 );
+for (const day of ['monday', 'tuesday', 'wednesday', 'saturday', 'open-na']) {
+  const pdf = readFileSync(join(root, 'flyers', day + '.pdf'));
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', day + ' flyer');
+  assert.ok(pdf.length < 320_000 && pdf.length > 10_000, day + ' flyer size');
+}
 const legacy = JSON.parse(readFileSync('src/data/history.json', 'utf8'));
 const read = (file) => readFileSync(file, 'utf8');
 const resolve = (path) => join(root, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '');
@@ -104,6 +109,7 @@ for (const file of files) {
   if (/SPARKYS_(?:SECRET|SETUP_HASH)|BLOB_READ_WRITE_TOKEN|RESEND_API_KEY|424[-.]207[-.]7478/.test(data))
     problems.push('Server-only data in ' + file);
   if (file.endsWith('.html')) {
+    if (/<\/a>[\p{L}\p{N}]/iu.test(data)) problems.push('Missing space after link in ' + file);
     if (!data.includes('http-equiv="refresh"')) {
       inspectPage(file, data, base);
       if (!data.includes(zeffy)) problems.push('Missing donation link on ' + file);

@@ -42,7 +42,10 @@ function hashPassword(password: string, salt: string) {
     );
   });
 }
-type Account = { salt: string; hashed: string };
+type StaffSession = { hash: string; expires: number };
+// Records created before server-side logout have no session list. Passwords still work.
+type Account = { salt: string; hashed: string; sessions?: StaffSession[] };
+type Owner = { account: Account; revision: string };
 async function existing(store: Bucket, keys: Keys) {
   const file = await store.read(authFile);
   if (!file) return null;
@@ -52,58 +55,105 @@ const newPassword = async (pwd: string) => {
   const salt = randomBytes(20).toString('hex');
   return { salt, hashed: await hashPassword(pwd, salt) };
 };
-const sign = (keys: Keys, value: string) =>
-  createHmac('sha256', derive(keys.secret, 'staff-session')).update(value).digest('base64url');
 const cookieName = '__Host-sparkys';
 const cookie = (value: string, ttl: number) =>
   cookieName + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + ttl;
 export const expired = cookie('', 0);
-export async function session(store: Bucket, keys: Keys, req: Request) {
+function sessionHash(req: Request) {
   const token = req.headers
     .get('cookie')
     ?.split(/;\s*/)
     .find((c) => c.startsWith(cookieName + '='))
     ?.slice(cookieName.length + 1);
-  if (!token) return false;
-  const [expiration, mac, ...extra] = token.split('.');
-  if (extra.length || !expiration || !mac || !Number.isSafeInteger(+expiration) || +expiration < Date.now())
-    return false;
-  const saved = await existing(store, keys);
-  return !!saved && equal(mac, sign(keys, expiration + '.' + saved.account.salt));
+  return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? digest(token) : null;
+}
+function active(account: Account, hash: string) {
+  return account.sessions?.some((item) => item.expires > Date.now() && equal(item.hash, hash)) ?? false;
+}
+export async function session(store: Bucket, keys: Keys, req: Request) {
+  const hash = sessionHash(req);
+  if (!hash) return false;
+  const owner = await existing(store, keys);
+  return !!owner && active(owner.account, hash);
 }
 export async function needsSetup(store: Bucket) {
   return !(await store.read(authFile));
+}
+
+// Retry only session edits and only while the verified password record is unchanged.
+async function updateSessions(
+  store: Bucket,
+  keys: Keys,
+  owner: Owner,
+  update: (sessions: StaffSession[]) => StaffSession[],
+) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const sessions = (owner.account.sessions ?? []).filter((item) => item.expires > Date.now());
+    const account = { ...owner.account, sessions: update(sessions) };
+    if (await store.write(authFile, encrypt(keys, authFile, account), owner.revision)) return true;
+    const current = await existing(store, keys);
+    if (!current || current.account.salt !== owner.account.salt) return false;
+    owner = current;
+  }
+  throw new Error('Concurrent staff updates');
+}
+export async function logout(store: Bucket, keys: Keys, req: Request) {
+  const hash = sessionHash(req);
+  if (!hash) return;
+  const owner = await existing(store, keys);
+  if (!owner || !active(owner.account, hash)) return;
+  await updateSessions(store, keys, owner, (sessions) => sessions.filter((item) => item.hash !== hash));
 }
 export async function authenticate(
   store: Bucket,
   keys: Keys,
   mode: 'setup' | 'login' | 'change',
   input: Record<string, unknown>,
+  req: Request,
 ) {
   const password = input.password;
   if (typeof password !== 'string' || password.length < 14 || password.length > 150) return null;
-  const saved = await existing(store, keys);
-  let account: Account;
+  if (mode !== 'login' && (!password.trim() || equal(digest(password.trim()), keys.setupHash))) return null;
   if (mode === 'setup') {
-    if (saved || typeof input.code !== 'string' || !equal(digest(input.code.trim()), keys.setupHash))
-      return null;
-    account = await newPassword(password);
-    if (!(await store.write(authFile, encrypt(keys, authFile, account), null))) return null;
+    const code = typeof input.code === 'string' && input.code.trim();
+    if (!code || !equal(digest(code), keys.setupHash)) return null;
+  }
+  const saved = await existing(store, keys);
+  if (mode === 'setup') {
+    if (saved) return null;
   } else {
     if (!saved) return null;
+    if (mode === 'change') {
+      const hash = sessionHash(req);
+      if (!hash || !active(saved.account, hash)) return null;
+    }
     const current = mode === 'change' ? input.current : password;
     if (
       typeof current !== 'string' ||
+      current.length < 14 ||
       current.length > 150 ||
       !equal(saved.account.hashed, await hashPassword(current, saved.account.salt))
     )
       return null;
-    account = saved.account;
-    if (mode === 'change') {
-      account = await newPassword(password);
-      if (!(await store.write(authFile, encrypt(keys, authFile, account), saved.revision))) return null;
-    }
   }
-  const expiration = String(Date.now() + maxAge * 1000);
-  return cookie(expiration + '.' + sign(keys, expiration + '.' + account.salt), maxAge);
+
+  const token = randomBytes(32).toString('base64url');
+  const issued = { hash: digest(token), expires: Date.now() + maxAge * 1000 };
+  if (mode === 'login' && saved) {
+    // Rotate this browser's session and retain a bounded set of other signed-in devices.
+    const previous = sessionHash(req);
+    const registered = await updateSessions(store, keys, saved, (sessions) =>
+      sessions
+        .filter((item) => item.hash !== previous)
+        .concat(issued)
+        .slice(-16),
+    );
+    if (!registered) return null;
+  } else {
+    const account = { ...(await newPassword(password)), sessions: [issued] };
+    // Creation is insert-only. Changing the password atomically revokes every previous session.
+    if (!(await store.write(authFile, encrypt(keys, authFile, account), saved?.revision ?? null)))
+      return null;
+  }
+  return cookie(token, maxAge);
 }

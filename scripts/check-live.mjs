@@ -3,11 +3,14 @@ import { readFileSync } from 'node:fs';
 
 // Public pages only. Never post a form, authenticate, or follow an external redirect.
 const primary = 'https://sparkys-place.vercel.app';
-const origin = (process.env.PUBLIC_SITE_URL || primary).replace(/\/$/, '');
+const mirror = 'https://sparkys-place.netlify.app';
+const canonical = (process.env.PUBLIC_SITE_URL || primary).replace(/\/$/, '');
 assert.ok(
-  [primary, 'https://sparkys-place.com', 'https://www.sparkys-place.com'].includes(origin),
+  [primary, 'https://sparkys-place.com', 'https://www.sparkys-place.com'].includes(canonical),
   'Select the verified site',
 );
+const origin = (process.env.CHECK_ORIGIN || canonical).replace(/\/$/, '');
+assert.ok([primary, mirror, canonical].includes(origin), 'Select the production origin to check');
 const title = 'Sparky’s Place';
 const donate = 'https://www.zeffy.com/en-US/donation-form/donate-to-change-lives-25212';
 
@@ -22,7 +25,7 @@ async function get(path) {
 async function page(path) {
   const response = await get(path);
   const text = await response.text();
-  assert.ok(text.includes('rel="canonical" href="' + origin + path + '"'), 'Verify canonical on ' + path);
+  assert.ok(text.includes('rel="canonical" href="' + canonical + path + '"'), 'Verify canonical on ' + path);
   assert.ok(
     text.includes('href="' + donate + '"') &&
       text.includes('href="/jobs/"') &&
@@ -37,18 +40,24 @@ async function page(path) {
   );
   assert.equal(
     /noindex/i.test(response.headers.get('x-robots-tag') || ''),
-    origin === primary,
+    origin === primary || origin === mirror,
     'Unexpected indexing policy on ' + path,
   );
   assert.doesNotMatch(text, /wp-(?:content|includes|json)\/|wpengine(?:powered)?\.com|elementor(?:-pro)?\//i);
   return text;
 }
 const home = await page('/');
-assert.ok(home.includes('id="next-date"') && home.includes('data-host="vercel"'));
+assert.ok(
+  home.includes('id="next-date"') &&
+    home.includes(origin === mirror ? 'data-host="mirror"' : 'data-host="vercel"'),
+);
 const sitemap = await (await get('/sitemap.xml')).text();
 const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]));
-assert.ok(paths.every((url) => url.origin === origin));
+assert.ok(paths.every((url) => url.origin === canonical));
 assert.equal(paths.length, 10);
+assert.equal(new Set(paths.map((url) => url.pathname)).size, 10);
+const robots = await (await get('/robots.txt')).text();
+assert.ok(robots.includes('Sitemap: ' + canonical + '/sitemap.xml'));
 const pages = new Map();
 for (const { pathname } of paths) if (pathname !== '/') pages.set(pathname, await page(pathname));
 const html = pages.get('/events/list/') || '';
@@ -58,22 +67,54 @@ assert.ok(
   'Readable schedule is missing',
 );
 assert.ok(pages.get('/jobs/')?.includes('Arena Staffing'));
-assert.ok(pages.get('/contact/')?.includes('/api/site/?action=contact'));
-const feed = await (await get('/events/calendar.ics')).text();
-assert.ok(feed.startsWith('BEGIN:VCALENDAR') && feed.includes('END:VCALENDAR'));
-const rules = JSON.parse(readFileSync('vercel.json', 'utf8'));
-for (const rule of rules.redirects.filter((rule) =>
-  ['/events/', '/donate/', '/looking-for-a-job/', '/home-2/'].includes(rule.source),
-)) {
-  const result = await fetch(origin + rule.source, {
+assert.ok(
+  pages
+    .get('/contact/')
+    ?.includes(origin === mirror ? '/api/site?action=contact' : '/api/site/?action=contact'),
+);
+async function checkFeed(path) {
+  const response = await get(path);
+  assert.match(response.headers.get('content-type') || '', /^text\/calendar\b/i);
+  const data = await response.text();
+  assert.ok(data.startsWith('BEGIN:VCALENDAR') && data.includes('END:VCALENDAR'));
+}
+const feed = '/events/calendar.ics';
+await checkFeed(feed);
+async function redirect(path, destination) {
+  const result = await fetch(origin + path, {
     redirect: 'manual',
     signal: AbortSignal.timeout(18000),
   });
-  assert.ok([301, 302, 307, 308].includes(result.status));
-  assert.equal(new URL(result.headers.get('location'), origin).href, origin + rule.destination);
+  assert.ok([301, 302, 307, 308].includes(result.status), 'Missing redirect for ' + path);
+  const next = new URL(result.headers.get('location'), origin);
+  assert.equal(next.origin, origin);
+  assert.equal(next.pathname, destination, 'Unexpected destination for ' + path);
+  return next.pathname + next.search;
+}
+for (const path of ['/', '/events/', '/events/list/', '/events/month/']) {
+  for (const query of ['ical', 'outlook-ical'])
+    await checkFeed(await redirect(path + '?' + query + '=1', feed));
+}
+const rules = JSON.parse(readFileSync('vercel.json', 'utf8'));
+for (const rule of rules.redirects.filter(
+  (rule) =>
+    !rule.has &&
+    [
+      '/events/',
+      '/donate/',
+      '/looking-for-a-job/',
+      '/home-2/',
+      '/feed/',
+      '/events/feed/',
+      '/comments/feed/',
+    ].includes(rule.source),
+)) {
+  assert.equal(await redirect(rule.source, rule.destination), rule.destination);
 }
 console.log(
   'Verified ' +
     origin +
-    ', ten canonical pages, visitor actions, the server schedule, calendar feed and redirects.',
+    ', ten canonical pages at ' +
+    canonical +
+    ', visitor actions, the live list, calendar feed, eight subscription links and redirects.',
 );

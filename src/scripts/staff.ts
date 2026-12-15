@@ -25,6 +25,7 @@ export async function startStaff() {
     byId('login-title').textContent = heading;
     byId('login-button').textContent = isNew ? 'Save password' : 'Sign in';
     byId('login-cancel').hidden = mode !== 'change';
+    byId('code-help').hidden = mode !== 'setup';
     byId('pw-label').textContent = isNew ? 'New password (at least 14 characters)' : 'Password';
     field('password').autocomplete = isNew ? 'new-password' : 'current-password';
     field('password').minLength = isNew || !provider ? 14 : 1;

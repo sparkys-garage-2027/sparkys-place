@@ -4,17 +4,60 @@ import { readFileSync } from 'node:fs';
 import { primary } from '../src/lib/hosting';
 import netlify from '../netlify/functions/site.mts';
 
-test('Legacy calendar query is handled before the homepage and uses the subscription feed', () => {
+test('Both hosts handle iCal and Outlook before ordinary page redirects or rewrites', () => {
   const { redirects, rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8'));
-  const legacy = redirects.find((r: { source: string }) => r.source === '/');
-  assert.deepEqual(legacy.has, [{ type: 'query', key: 'ical', value: '1' }]);
-  assert.equal(legacy.destination, '/events/calendar.ics');
+  const mirror = readFileSync('netlify.toml', 'utf8');
+  const feed = '/events/calendar.ics';
+  for (const source of ['/', '/events/', '/events/list/', '/events/month/']) {
+    for (const key of ['ical', 'outlook-ical']) {
+      const rule = redirects.find(
+        (r: { source: string; has?: { key: string }[] }) =>
+          r.source === source && (!r.has || r.has[0]?.key === key),
+      );
+      assert.deepEqual(rule, {
+        source,
+        has: [{ type: 'query', key, value: '1' }],
+        destination: feed,
+        permanent: false,
+      });
+      const expected =
+        'from = "' +
+        source +
+        '"\n  query = {' +
+        key +
+        ' = "1"}\n  to = "' +
+        feed +
+        '"\n  status = 302\n  force = true';
+      const query = mirror.indexOf(expected);
+      const general = mirror.indexOf('from = "' + source + '"\n  to =');
+      assert.ok(query !== -1 && (general === -1 || query < general), source + ' ' + key);
+    }
+  }
   assert.ok(
     rewrites.some(
       (r: { source: string; destination: string }) =>
-        r.source === legacy.destination && r.destination.includes('action=feed'),
+        r.source === feed && r.destination.includes('action=feed'),
     ),
   );
+});
+
+test('Feeds and saved image sizes resolve to reviewed pages on both hosts', () => {
+  const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  const mirror = readFileSync('netlify.toml', 'utf8');
+  for (const [source, target] of [
+    ['/feed/', '/events/list/'],
+    ['/comments/feed/', '/events/list/'],
+    ['/events/feed/', '/events/list/'],
+    ['/wp-content/uploads/2026/05/Bingo-May-23-222x300.png', '/event/bingo-night/'],
+    ['/wp-content/uploads/2026/06/FIRESIDE-FLYER-1-1-232x300.png', '/event/fireside-aa-meeting-14/'],
+  ]) {
+    const rule = redirects.find((r: { source: string }) => r.source === source);
+    assert.deepEqual(rule, { source, destination: target, permanent: true });
+    const block = mirror.indexOf('from = "' + source + '"\n  to = "' + target + '"\n  status = 301');
+    assert.ok(
+      block !== -1 && (source !== '/events/feed/' || block < mirror.indexOf('from = "/events/:period/"')),
+    );
+  }
 });
 test('Netlify sends public traffic directly to the canonical Vercel endpoint and strips credentials', async (t) => {
   const seen: Request[] = [];

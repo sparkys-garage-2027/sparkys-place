@@ -61,6 +61,105 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "outlook-ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/",
+      "has": [
+        {
+          "type": "query",
+          "key": "outlook-ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/list/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/list/",
+      "has": [
+        {
+          "type": "query",
+          "key": "outlook-ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/month/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/events/month/",
+      "has": [
+        {
+          "type": "query",
+          "key": "outlook-ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/events/calendar.ics",
+      "permanent": false
+    },
+    {
+      "source": "/feed/",
+      "destination": "/events/list/",
+      "permanent": true
+    },
+    {
+      "source": "/events/feed/",
+      "destination": "/events/list/",
+      "permanent": true
+    },
+    {
+      "source": "/comments/feed/",
+      "destination": "/events/list/",
+      "permanent": true
+    },
+    {
       "source": "/events/",
       "destination": "/events/month/",
       "permanent": true
@@ -449,6 +548,216 @@
       "source": "/wp-content/uploads/2026/05/logo-300x300.png",
       "destination": "/images/sparkys-place.png",
       "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Bingo-May-23-150x150.png",
+      "destination": "/event/bingo-night/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Bingo-May-23-222x300.png",
+      "destination": "/event/bingo-night/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Bingo-May-23.png",
+      "destination": "/event/bingo-night/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Casino-July-25-150x150.png",
+      "destination": "/event/casino-night/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Casino-July-25-214x300.png",
+      "destination": "/event/casino-night/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Messengers-Campout-May-31st-150x150.jpg",
+      "destination": "/event/community-campout/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Messengers-Campout-May-31st-208x300.jpg",
+      "destination": "/event/community-campout/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Messengers-Fund-Raiser-Costa-Mesa-July-18-150x150.png",
+      "destination": "/event/lynn-house-fundraiser/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Messengers-Fund-Raiser-Costa-Mesa-July-18-200x300.png",
+      "destination": "/event/lynn-house-fundraiser/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Tuesday-Meeting-Flyer-No-wings-150x150.png",
+      "destination": "/event/tuesday-na-meeting-2026-09-29/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/05/Tuesday-Meeting-Flyer-No-wings-200x300.png",
+      "destination": "/event/tuesday-na-meeting-2026-09-29/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/FIRESIDE-FLYER-1-1-150x150.png",
+      "destination": "/event/fireside-aa-meeting-14/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/FIRESIDE-FLYER-1-1-232x300.png",
+      "destination": "/event/fireside-aa-meeting-14/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/FIRESIDE-FLYER-1-1-768x994.png",
+      "destination": "/event/fireside-aa-meeting-14/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/FIRESIDE-FLYER-1-1-791x1024.png",
+      "destination": "/event/fireside-aa-meeting-14/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/Luka-Flyer-150x150.png",
+      "destination": "/event/community-benefit/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/Luka-Flyer-683x1024.png",
+      "destination": "/event/community-benefit/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/Luka-Flyer-768x1152.png",
+      "destination": "/event/community-benefit/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/file_000000002b7071fdbeab1c18ee438ae8-150x150.png",
+      "destination": "/event/n-a-meeting-book-study-15/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/file_000000002b7071fdbeab1c18ee438ae8-683x1024.png",
+      "destination": "/event/n-a-meeting-book-study-15/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/06/file_000000002b7071fdbeab1c18ee438ae8-768x1152.png",
+      "destination": "/event/n-a-meeting-book-study-15/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-1-pdf-116x150.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-1-pdf-232x300.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-1-pdf-791x1024.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-2-pdf-116x150.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-2-pdf-232x300.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-2-pdf-791x1024.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-3-pdf-116x150.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-3-pdf-232x300.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-3-pdf-791x1024.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-4-pdf-116x150.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-4-pdf-232x300.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-4-pdf-791x1024.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-5-pdf-116x150.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-5-pdf-232x300.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-5-pdf-791x1024.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-6-pdf-116x150.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-6-pdf-232x300.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-6-pdf-791x1024.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-pdf-116x150.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-pdf-232x300.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2026/11/Full-Throttle-Saturday-Night-Open-Recovery-Meeting-Flyer-pdf-791x1024.jpg",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -464,6 +773,11 @@
   "functions": {
     "api/schedule.ts": {
       "includeFiles": "generated/schedule.html"
+    }
+  },
+  "git": {
+    "deploymentEnabled": {
+      "coordination": false
     }
   }
 }
