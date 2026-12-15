@@ -1,0 +1,21 @@
+---
+import Sun from './Sun.astro';
+interface Props {
+  kicker: string;
+  title: string;
+  description?: string;
+}
+const { kicker, title, description } = Astro.props;
+---
+
+<div class="intro">
+  <div class="wrap">
+    <div class="eyebrow">
+      <Sun />
+      {kicker}
+    </div>
+    <h1>{title}</h1>
+    {description && <p class="lede">{description}</p>}
+    <slot />
+  </div>
+</div>

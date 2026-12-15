@@ -1,0 +1,43 @@
+# Sparky’s Place staff guide
+
+Open [Staff sign in](https://sparkys-place.vercel.app/admin/) from the bottom of the website. On the first visit, enter the private one-time code and choose a unique password of at least 14 characters. Save your password in a password manager. Later visits use the password alone. Sign out after editing on a shared device.
+
+## Publish a meeting once for the whole year
+
+1. Select **Calendar**, then **Add meeting or event**. To change the existing Saturday meeting, choose **Edit series** beside it.
+2. Enter the name, location, description, first date and time in Riverside. Include who can attend. Confirm the suite number.
+3. Check **Repeat every week**. Select one or more days. For a year of meetings, set **Repeat through** to the last date of that year. Leave it empty to continue indefinitely. For a single event, leave repeat off.
+4. Attach one public PDF, JPG, PNG or WebP flyer up to 4 MB. A saved flyer is public to anyone with its link. Use approved artwork without private contact information, personal recovery histories or sensitive photos.
+5. Choose **Preview dates**. Check the first few dates, the location and the flyer. Choose **Publish series** or **Publish event**.
+6. Open the [public calendar](https://sparkys-place.vercel.app/events/month/). Allow up to a minute for the listing to refresh. Check two different dates and open the flyer on each.
+
+![Calendar showing the Saturday series and its controls](images/calendar.jpg)
+
+This example shows the same meeting on Mondays and Tuesdays with a final date. These example dates are for training.
+
+![Repeat every week with Monday and Tuesday selected](images/weekdays.jpg)
+
+![Publish series review with a single flyer and upcoming dates](images/publish.jpg)
+
+## Correct a schedule
+
+| What changed | What to do |
+| --- | --- |
+| Replace a regular flyer | **Edit series**, select the new file, review and publish. Dates with their own flyer keep that special flyer. |
+| Change one meeting | **Manage dates**, find the day and select **Edit date**. Review and choose **Save this date**. |
+| Skip a holiday | **Manage dates** → **Cancel date**. Verify the day, then confirm. |
+| Undo a change or cancellation | **Manage dates** → **Restore date**. This returns the date to the series schedule. |
+| End a series and keep past dates | Set **Repeat through** to the final meeting date. Restore later exceptions first if prompted. |
+| Hide the whole listing | Select **Unpublish** and confirm. To show it again, select **Publish**. |
+
+When the site reports that someone else saved the meeting, return to **Calendar** and read the current version before reapplying your change. Review the printed schedule or use **Add to calendar** to subscribe. Subscriptions refresh on the calendar provider’s own schedule. A downloaded file is a snapshot.
+
+## Read and answer messages
+
+Open **Inbox** and select a timestamp. **Reply by email** starts a message in your email app. Review the address before sending. Delete completed inquiries as appropriate. Messages expire from the web inbox after 30 days. Deleting a web message leaves any separate email correspondence in your mail account.
+
+Check the inbox regularly. The website stores messages here. Email alerts are a separate option that needs a verified sending service. The inbox is unsuitable for emergencies, medical records or job applications.
+
+## Donations and jobs
+
+**Donate** goes directly to the Sparky’s Place form on Zeffy. The [donation page](https://sparkys-place.vercel.app/donations/) explains the optional contribution to Zeffy. Direct job seekers to [Looking for a job?](https://sparkys-place.vercel.app/jobs/). Applications stay closed until Arena supplies its referral link.

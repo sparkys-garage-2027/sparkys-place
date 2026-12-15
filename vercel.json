@@ -1,0 +1,125 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "installCommand": "npm ci",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/events/",
+      "destination": "/events/month/",
+      "permanent": true
+    },
+    {
+      "source": "/events/today/",
+      "destination": "/events/day/",
+      "permanent": false
+    },
+    {
+      "source": "/donate/",
+      "destination": "/donations/",
+      "permanent": true
+    },
+    {
+      "source": "/meetings/",
+      "destination": "/events/month/",
+      "permanent": true
+    },
+    {
+      "source": "/looking-for-a-job/",
+      "destination": "/jobs/",
+      "permanent": true
+    },
+    {
+      "source": "/venue/sparkys-place/",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/organizer/sparkys-place/",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/events/:year(\\d{4})-:month(\\d{2})/",
+      "destination": "/events/month/?date=:year-:month-01",
+      "permanent": true
+    },
+    {
+      "source": "/events/:year(\\d{4})-:month(\\d{2})-:day(\\d{2})/",
+      "destination": "/events/day/?date=:year-:month-:day",
+      "permanent": true
+    },
+    {
+      "source": "/assets/saturday.pdf",
+      "destination": "/flyers/saturday.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/assets/crest.png",
+      "destination": "/images/crest.png",
+      "permanent": true
+    },
+    {
+      "source": "/assets/riverside.webp",
+      "destination": "/images/riverside-1586.webp",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ical",
+          "value": "1"
+        }
+      ],
+      "destination": "/api/site?action=feed"
+    },
+    {
+      "source": "/events/calendar.ics",
+      "destination": "/api/site?action=feed"
+    }
+  ]
+}

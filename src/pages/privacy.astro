@@ -1,0 +1,56 @@
+---
+import Site from '../layouts/Site.astro';
+import Intro from '../components/Intro.astro';
+import { site } from '../data/site';
+---
+
+<Site title="Privacy" description="How the Sparky’s Place website handles information you share.">
+  <Intro kicker="Sparky’s Place" title="Your privacy" />
+  <article class="wrap section prose">
+    <h2>Visiting the website</h2>
+    <p>
+      You can read meeting details, view flyers and use recovery resources without signing in. We don’t track
+      meeting attendance or use advertising trackers. Our hosting providers may process technical information
+      such as your IP address to serve the site and protect it from abuse.
+    </p>
+    <h2>When you contact us</h2>
+    <p>
+      We use the name, email, optional phone number and message you provide to respond to your inquiry.
+      Authorized staff can read your message. Please avoid sending medical records, recovery histories,
+      financial information or job applications through this form.
+    </p>
+    <p>
+      Messages sent to the Sparky’s Place website inbox are encrypted and set to expire after 30 days. If you
+      contact us by email or we respond by email, separate copies may remain in the email accounts involved.
+    </p>
+    <h2>Links and calendar tools</h2>
+    <p>
+      Zeffy processes donations on its own website. Sparky’s Place does not collect your card details here.
+      External organizations, Google Maps and social media services have their own privacy practices. The
+      embedded map only loads after you select it.
+    </p>
+    <p>
+      When you download or subscribe to meeting dates, your calendar or device may display them to others who
+      have access to it. Check sharing settings before adding a meeting.
+    </p>
+    <h2>Staff access</h2>
+    <p>
+      The staff sign-in uses a temporary session cookie. Visitors do not need a staff account. We do not
+      collect job applications on this site.
+    </p>
+    <h2>Questions or removal requests</h2>
+    <p>
+      To ask about a message you sent or request removal, please contact{' '}
+      <a href={'mailto:' + site.email}>{site.email}</a> or call <a href={site.phoneLink}>{site.phone}</a>.
+    </p>
+  </article>
+</Site>
+<style>
+  article {
+    max-width: 810px;
+    overflow-wrap: anywhere;
+  }
+  article h2 {
+    font-size: clamp(1.65rem, 2.5vw, 2.28rem);
+  }
+</style>

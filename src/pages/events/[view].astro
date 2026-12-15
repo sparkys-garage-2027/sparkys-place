@@ -1,0 +1,135 @@
+---
+import { buildMode } from '../../lib/hosting';
+const mode = buildMode(process.env);
+import {
+  Printer,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight,
+  CalendarPlus,
+  Search,
+  List,
+  CalendarCheck2,
+} from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+import Intro from '../../components/Intro.astro';
+import Connect from '../../components/Connect.astro';
+import { site } from '../../data/site';
+import '../../styles/events.css';
+const views = [
+  { key: 'month', label: 'Month', icon: CalendarDays },
+  { key: 'list', label: 'List', icon: List },
+  { key: 'day', label: 'Day', icon: CalendarCheck2 },
+];
+export function getStaticPaths() {
+  return ['month', 'list', 'day'].map((view) => ({ params: { view } }));
+}
+const { view } = Astro.params;
+const feedUrl = 'webcal://' + new URL(site.url).host + '/events/calendar.ics';
+const download = mode !== 'static' ? '/events/calendar.ics' : '/calendar-preview.ics';
+---
+
+<Site
+  title="Meetings & events"
+  description="See the calendar of recovery meetings and community events at Sparky’s Place in Riverside. Find dates, times, directions and meeting flyers."
+  canonical="/events/month/"
+>
+  <Intro
+    kicker="Sparky’s Place"
+    title={'Meetings & events'}
+    description="Find a meeting or community gathering in Riverside. All times are Pacific."
+  />
+  <section class="wrap calendar-page" id="calendar" data-view={view} aria-label="Events calendar">
+    <div class="tools">
+      <label class="search">
+        <Search size={19} aria-hidden="true" />
+        <span class="sr-only">Search events shown</span>
+        <input type="search" id="event-search" placeholder="Search events" maxlength="80" />
+      </label>
+      <nav aria-label="Calendar view" class="view-switch">
+        {views.map(({ key, label, icon: Icon }) => (
+          <a href={'/events/' + key + '/'} aria-current={key === view ? 'page' : undefined} data-switch={key}>
+            <Icon aria-hidden="true" size={18} />
+            {label}
+          </a>
+        ))}
+      </nav>
+    </div>
+    <div class="period">
+      <div class="move">
+        <button type="button" class="icon-btn" aria-label="Previous period" data-move="-1">
+          <ChevronLeft size={21} aria-hidden="true" />
+        </button>
+        <button type="button" class="icon-btn" aria-label="Next period" data-move="1">
+          <ChevronRight size={21} aria-hidden="true" />
+        </button>
+        <button type="button" class="btn small outline" id="today">
+          Today
+        </button>
+      </div>
+      <h2 id="period-name" aria-live="polite">
+        Calendar
+      </h2>
+      <label class="jump">
+        <span>Go to date</span>
+        <input type="date" id="jump" min="2000-01-01" max="2099-12-31" aria-label="Go to date" />
+      </label>
+    </div>
+    <p id="search-summary" role="status" class="sr-only"></p>
+    <div id="calendar-content">
+      <p class="note">
+        For meeting times or schedule changes, call <a href={site.phoneLink}>{site.phone}</a>.
+      </p>
+      <noscript>
+        <p>
+          Enable JavaScript for the interactive calendar. You can also{' '}
+          <a href={download}>download the calendar</a> or read the{' '}
+          <a href="/flyers/saturday.pdf">Saturday meeting flyer</a>.
+        </p>
+      </noscript>
+    </div>
+    <div class="cal-bottom">
+      <details class="subscribe">
+        <summary>
+          <CalendarPlus size="20" aria-hidden="true" />
+          Add to calendar
+        </summary>
+        <div>
+          <a href={download} download="sparkys-place.ics">
+            Download calendar (.ics)
+          </a>
+          {mode !== 'static' && (
+            <>
+              <a class="subscribe-apple" href={feedUrl}>
+                Subscribe in Apple Calendar
+              </a>
+              <a
+                class="subscribe-google"
+                href={'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(feedUrl)}
+              >
+                Subscribe in Google Calendar
+              </a>
+              <a class="subscribe-outlook" href="https://outlook.live.com/calendar/0/addfromweb">
+                Subscribe in Outlook
+              </a>
+            </>
+          )}
+        </div>
+      </details>
+      <button class="arrow" id="print-schedule" type="button">
+        <Printer size="19" aria-hidden="true" />
+        Print schedule
+      </button>
+      <a class="arrow" href="/past-events/">
+        Past events <ArrowRight size="19" aria-hidden="true" />
+      </a>
+    </div>
+  </section>
+  <Connect />
+</Site>
+<script>
+  import { startCalendar } from '../../scripts/calendar';
+  document.getElementById('print-schedule')!.addEventListener('click', () => window.print());
+  void startCalendar();
+</script>

@@ -1,0 +1,8 @@
+dist
+node_modules
+.astro
+.netlify
+test-results
+playwright-report
+package-lock.json
+src/data/history.json

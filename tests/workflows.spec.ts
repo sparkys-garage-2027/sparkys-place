@@ -1,0 +1,190 @@
+import { test, expect, type Page } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { site } from '../src/data/site';
+
+async function staffShot(page: Page, selector: string, name: string) {
+  if (process.env.STAFF_GUIDE === '1') {
+    await page.evaluate(async () => {
+      (document.activeElement as HTMLElement)?.blur();
+      await document.fonts.ready;
+    });
+    await page
+      .locator(selector)
+      .screenshot({
+        path: 'docs/images/' + name + '.jpg',
+        type: 'jpeg',
+        quality: 80,
+        animations: 'disabled',
+      });
+  }
+}
+async function accessible(page: Page) {
+  const result = await new AxeBuilder({ page }).analyze();
+  expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+}
+
+test('Staff can share one flyer across weekdays, cancel and restore one date, and manage a private inquiry', async ({
+  page,
+  browser,
+}) => {
+  const password = randomBytes(24).toString('base64url');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/admin/');
+  await expect(page.locator('#login-title')).toHaveText('Set up staff access');
+  await page.locator('[name=code]').fill(process.env.TEST_CODE!);
+  await page.locator('[name=password]').fill(password);
+  await page.locator('[name=verify]').fill(password);
+  await page.locator('#login-button').click();
+  await expect(page.locator('#records')).toBeVisible();
+  await accessible(page);
+  await staffShot(page, '#records', 'calendar');
+  await page.locator('#new-record').click();
+  const form = page.locator('#editor');
+  const field = (name: string) => form.locator('[name=' + name + ']');
+  const title = 'Community meeting';
+  await field('title').fill(title);
+  await field('startDate').fill('2030-01-07');
+  await field('startTime').fill('18:00');
+  await field('endTime').fill('19:30');
+  await field('repeat').check();
+  await expect(form.getByLabel('Monday', { exact: true })).toBeChecked();
+  await form.getByLabel('Tuesday', { exact: true }).check();
+  await field('until').fill('2030-03-04');
+  await field('upload').setInputFiles({
+    name: 'community-meeting.pdf',
+    mimeType: 'application/pdf',
+    buffer: readFileSync('public/flyers/saturday.pdf'),
+  });
+  await accessible(page);
+  await staffShot(page, '#recurrence', 'weekdays');
+  await form.getByRole('button', { name: 'Preview dates' }).click();
+  await expect(page.locator('#summary li')).toHaveCount(5);
+  await expect(page.locator('#summary')).toContainText('Tuesday, January 8, 2030');
+  await staffShot(page, '#review', 'publish');
+  await page.locator('#publish').click();
+  const record = page.locator('#record-list .record').filter({ hasText: title });
+  await expect(record).toBeVisible();
+  const visitor = await browser.newPage({
+    baseURL: 'http://127.0.0.1:4174',
+    viewport: { width: 390, height: 810 },
+  });
+  const day = async () => visitor.goto('/events/day/?date=2030-01-07');
+  await day();
+  const first = visitor.getByRole('link', { name: /View flyer/ });
+  const flyer = await first.getAttribute('href');
+  expect(flyer).toMatch(/^\/api\/site\?action=flyer&file=[a-f0-9]{64}\.pdf$/);
+  const download = await visitor.request.get(flyer!);
+  expect(download.headers()['content-type']).toBe('application/pdf');
+  expect((await download.body()).equals(readFileSync('public/flyers/saturday.pdf'))).toBe(true);
+  await visitor.goto('/events/day/?date=2030-01-08');
+  await expect(first).toHaveAttribute('href', flyer!);
+  const manage = record.getByRole('button', { name: 'Manage dates' });
+  await manage.click();
+  const target = page.locator('#dates-list .record').first();
+  await expect(target).toContainText('Monday, January 7, 2030');
+  await target.getByRole('button', { name: 'Cancel date' }).click();
+  await page.locator('#publish').click();
+  await expect(record).toBeVisible();
+  await day();
+  await expect(visitor.locator('.empty')).toBeVisible();
+  await expect(visitor.locator('#calendar-content .arrow')).toContainText('Tuesday, January 8, 2030');
+  await manage.click();
+  await target.getByRole('button', { name: 'Restore date' }).click();
+  await page.locator('#publish').click();
+  await expect(record).toBeVisible();
+  await day();
+  await expect(first).toHaveAttribute('href', flyer!);
+  await visitor.goto('/contact/');
+  await visitor.locator('#contact [name=name]').fill('Website test');
+  await visitor.locator('#contact [name=email]').fill('test@example.org');
+  await visitor.locator('#contact [name=message]').fill('Is the community meeting open?');
+  await visitor.locator('#contact button').click();
+  await expect(visitor.locator('#response')).toContainText('has reached');
+  expect((await visitor.request.get('/api/site?action=inbox')).status()).toBe(401);
+  await visitor.close();
+  await page.locator('#logout').click();
+  await expect(page.locator('#login-title')).toHaveText('Staff sign in');
+  await page.locator('[name=password]').fill(password);
+  await page.locator('#login-button').click();
+  await page.locator('#show-inbox').click();
+  await page.locator('#messages summary').click();
+  await expect(page.locator('#messages')).toContainText('Is the community meeting open?');
+  await expect(page.getByRole('link', { name: 'Reply by email' })).toHaveAttribute(
+    'href',
+    'mailto:test@example.org',
+  );
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Delete message' }).click();
+  await expect(page.locator('#messages')).toContainText('empty');
+  await page.locator('#show-schedule').click();
+  await record.getByRole('button', { name: 'Unpublish' }).click();
+  await page.locator('#publish').click();
+  await expect(record).toContainText('Hidden');
+  await page.locator('#logout').click();
+  await expect(page.locator('#login-title')).toHaveText('Staff sign in');
+  expect(errors).toEqual([]);
+});
+test('Visitors can find a meeting, filter privately, print, subscribe and add a single date', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (req) => requests.push(req.url()));
+  await page.goto('/');
+  await expect(page.locator('#upcoming h3').first()).toContainText('Saturday Night');
+  await expect(page.locator('.donate')).toHaveAttribute('href', site.zeffy);
+  await page.getByRole('link', { name: 'Find a meeting', exact: true }).first().click();
+  await page.locator('#jump').fill('2027-03-10');
+  await expect(page.locator('#period-name')).toHaveText('March 2027');
+  await page.locator('#event-search').fill('sensitive-search');
+  await expect(page.locator('#calendar-content .empty')).toBeVisible();
+  expect(page.url()).not.toContain('sensitive-search');
+  expect(requests.every((v) => !v.includes('sensitive-search'))).toBe(true);
+  await page.locator('#event-search').clear();
+  await page.locator('[data-move="1"]').click();
+  await expect(page.locator('#period-name')).toHaveText('April 2027');
+  await page.locator('[data-move="-1"]').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.month')).toBeHidden();
+  await expect(page.locator('.mobile-list')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  await page.locator('.subscribe summary').click();
+  await expect(page.locator('.subscribe-apple')).toHaveAttribute(
+    'href',
+    'webcal://127.0.0.1:4174/events/calendar.ics',
+  );
+  const subscription = await page.request.get('/events/calendar.ics');
+  expect(await subscription.text()).toContain('STATUS:CONFIRMED');
+  await page.locator('[data-switch="list"]').click();
+  await page.locator('.event-list h3 a').first().click();
+  await expect(page.locator('#event-time')).toHaveText('8:00 PM – 9:30 PM Pacific');
+  await expect(page.locator('#event-directions')).toHaveAttribute('href', site.maps);
+  await expect(page.locator('#event-flyer')).toHaveAttribute('href', '/flyers/saturday.pdf');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#event-export').click()]);
+  expect(readFileSync(await file.path(), 'utf8')).toContain('BEGIN:VEVENT');
+  expect(
+    requests.filter((url) => url.startsWith('http') && !url.startsWith('http://127.0.0.1:4174/')),
+  ).toEqual([]);
+});
+test('Donations, jobs, directions, family resources and first-visit questions are reachable', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const faq = page.locator('#first-visit details').nth(1);
+  await faq.locator('summary').click();
+  await faq.locator('a').click();
+  await expect(page.locator('#group-2')).toContainText('Al-Anon');
+  await page.locator('#main-menu a[href="/jobs/"]').click();
+  await expect(page.getByRole('main')).toContainText('Job referrals coming soon');
+  await expect(page.getByRole('main')).toContainText('$1');
+  await expect(page.locator('form')).toHaveCount(0);
+  await page.locator('footer a[href="/donations/"]').click();
+  await expect(page.locator('main .btn')).toHaveAttribute('href', site.zeffy);
+  await page.goto('/contact/');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.route('https://maps.google.com/**', (r) => r.fulfill({ body: 'Test map' }));
+  await page.locator('#load-map').click();
+  await expect(page.locator('iframe')).toHaveAttribute('src', site.mapEmbed);
+});

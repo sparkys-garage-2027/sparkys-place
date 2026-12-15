@@ -1,0 +1,91 @@
+---
+import { ArrowUpRight, Heart } from '@lucide/astro';
+import { site } from '../data/site';
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <a href="/" class="brand">
+          <img src="/images/crest.png" alt="" width="75" height="75" loading="lazy" />
+          <span>{site.name}</span>
+        </a>
+        <p>
+          Recovery, unity and service
+          <br />
+          in Riverside, California.
+        </p>
+        <div class="socials">
+          <a
+            href={site.instagram}
+            rel="noopener noreferrer"
+            target="_blank"
+            aria-label="Sparky’s Place on Instagram (opens in new tab)"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17" cy="7" r=".5" />
+            </svg>
+          </a>
+          <a
+            href={site.facebook}
+            rel="noopener noreferrer"
+            target="_blank"
+            aria-label="Sparky’s Place on Facebook (opens in new tab)"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M14 22v-9h3l.5-3.5H14v-2c0-1 .2-1.8 1.8-1.8h2V2.5a22 22 0 0 0-3-.3c-3.2 0-5 1.7-5 5V9.5H7V13h2.8v9Z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <a href="/about/">About us</a>
+        <a href="/events/month/">Meetings &amp; events</a>
+        <a href="/resources/">Recovery resources</a>
+        <a href="/jobs/">Looking for a job?</a>
+        <a href="/donations/">Donations</a>
+      </div>
+      <div>
+        <h2>Visit us</h2>
+        <p>
+          {site.street}
+          <br />
+          {site.city}
+        </p>
+        <p>Daily, {site.hours}</p>
+        <a href={site.maps} class="inline-arrow">
+          Get directions <ArrowUpRight aria-hidden="true" size={17} />
+        </a>
+      </div>
+      <div>
+        <h2>Get in touch</h2>
+        <a href={site.phoneLink}>{site.phone}</a>
+        <a href={'mailto:' + site.email}>{site.email}</a>
+        <a href="/contact/">Contact us</a>
+        <a class="inline-arrow give" href={site.zeffy}>
+          <Heart aria-hidden="true" size={17} /> Donate on Zeffy
+        </a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <small>© {new Date().getFullYear()} Sparky’s Place</small>
+      <div>
+        <a href="/privacy/">Privacy</a>
+        <a href="/past-events/">Past events</a>
+        <a href="/admin/">Staff sign in</a>
+      </div>
+    </div>
+  </div>
+</footer>

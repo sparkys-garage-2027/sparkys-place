@@ -1,0 +1,69 @@
+---
+import Site from '../layouts/Site.astro';
+import Intro from '../components/Intro.astro';
+import { ArrowLeft } from '@lucide/astro';
+import { legacy } from '../lib/history';
+import { dateLabel } from '../lib/dates';
+import { eventPath } from '../lib/schedule';
+import '../styles/events.css';
+---
+
+<Site
+  title="Past events"
+  description="An archive of previous meetings, activities and community events at Sparky’s Place in Riverside."
+>
+  <Intro
+    kicker="From the calendar"
+    title="Past events"
+    description="These dates and flyers are historical. Check the meeting calendar for current times and locations."
+  />
+  <section class="archive wrap section">
+    <a class="arrow" href="/events/month/">
+      <ArrowLeft size={19} aria-hidden="true" />
+      Current calendar
+    </a>
+    <h2 class="sr-only">Archive by month</h2>
+    <div id="past-events">
+      <noscript>
+        {legacy
+          .filter((e) => e.id.startsWith('wp-'))
+          .reverse()
+          .map((e) => (
+            <p>
+              <a href={eventPath(e)}>
+                {dateLabel(e.date)} — {e.title}
+              </a>
+            </p>
+          ))}
+      </noscript>
+    </div>
+  </section>
+</Site>
+<script>
+  import { hasEnded, type Series } from '../lib/schedule';
+  import { allEvents } from '../lib/history';
+  import { today, dateLabel } from '../lib/dates';
+  import { eventList, loadSchedule, node, problem } from '../scripts/events';
+  const box = document.querySelector<HTMLElement>('#past-events')!;
+  let series: Series[] = [];
+  try {
+    series = await loadSchedule();
+  } catch {
+    box.append(problem('Only archived events from the original site are available.'));
+  }
+  const past = allEvents(series, '2026-01-01', today())
+    .filter((e) => hasEnded(e))
+    .reverse();
+  const dates = [...new Set(past.map((e) => e.date.slice(0, 7)))];
+  for (const month of dates) {
+    const matches = past.filter((e) => e.date.startsWith(month));
+    const group = node('details');
+    const heading = node('summary', '', dateLabel(month + '-01', { month: 'long', year: 'numeric' }));
+    heading.append(node('span', '', matches.length + ' event' + (matches.length === 1 ? '' : 's')));
+    const list = node('div', 'event-list');
+    list.append(eventList(matches));
+    group.append(heading, list);
+    group.open = month === dates[0];
+    box.append(group);
+  }
+</script>

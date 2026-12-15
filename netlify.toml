@@ -1,0 +1,70 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+[build.environment]
+  NODE_VERSION = "24"
+  ASTRO_TELEMETRY_DISABLED = "1"
+[functions]
+  node_bundler = "esbuild"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Referrer-Policy = "same-origin"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[redirects]]
+  from = "/"
+  query = {ical = "1"}
+  to = "/api/site?action=feed"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/events/calendar.ics"
+  to = "/api/site?action=feed"
+  status = 200
+[[redirects]]
+  from = "/events/"
+  to = "/events/month/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/donate/"
+  to = "/donations/"
+  status = 301
+[[redirects]]
+  from = "/meetings/"
+  to = "/events/month/"
+  status = 301
+[[redirects]]
+  from = "/looking-for-a-job/"
+  to = "/jobs/"
+  status = 301
+[[redirects]]
+  from = "/venue/sparkys-place/"
+  to = "/contact/"
+  status = 301
+[[redirects]]
+  from = "/organizer/sparkys-place/"
+  to = "/contact/"
+  status = 301
+
+[[redirects]]
+  from = "/assets/saturday.pdf"
+  to = "/flyers/saturday.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/assets/crest.png"
+  to = "/images/crest.png"
+  status = 301
+
+[[redirects]]
+  from = "/assets/riverside.webp"
+  to = "/images/riverside-1586.webp"
+  status = 301
