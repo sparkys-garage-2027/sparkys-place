@@ -19,12 +19,15 @@
 | Netlify calendar links | Release captain SP-2026-12-15-M | fix/mirror-calendar-links from ab49cf8 | [Merged #10 at c889ee8](https://github.com/sparkys-garage-2027/sparkys-place/pull/10) · 227 checks on each build | [Author notes](notes/mirror.md) · [#9 follow-up](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) | Keep Vercel primary and preserve publishing lock |
 | Second audit implementation | Release captain SP-11-I and [six scoped reviewers](notes/second-review.md) | release/visitor-and-calendar-resilience from c889ee8 | [Merged #11 at 793b245](https://github.com/sparkys-garage-2027/sparkys-place/pull/11) | [Final review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7741036446) | 229 paths per tested build · [Evidence](notes/second-review.md#release-verification) |
 | Official address in docs and weekday test fix | Claude, session SP-2026-12-16-C, for Josh | docs/official-address from 793b245 | [Merged #12 at d358116](https://github.com/sparkys-garage-2027/sparkys-place/pull/12) | Live on Vercel at d358116. Check that the next merge deploys by itself | No site content changed |
+| Monday room and flyer | Claude, session SP-2026-12-16-D, for Josh | fix/monday-suite from d358116 | In progress, [#13](https://github.com/sparkys-garage-2027/sparkys-place/pull/13) | Full checks, then merge | No other open requests |
 
 ## Merge queue
 
 1. No release pending. Start new work from current main. Claim the scope and verify before merging. Keep Vercel primary and preserve the Netlify lock.
 
 ## Owner decisions
+
+- Dec 16, 2026, Josh. Riverside Fireside Chat now meets in Suite 10-E on Monday. This supersedes the Suite 10-C note below. All four meetings are in 10-E.
 
 - Dec 15, 2026, 15:25 UTC. Josh chose the [Messengers of Recovery directory](https://messengersofrecovery.com/meetings) for the regular Riverside schedule. Monday, Tuesday and Wednesday run 7–8 PM. Saturday runs 8–9 PM. Keep Tuesday and Wednesday independent. Record holiday exceptions separately. This is a project decision and does not represent direct confirmation from the nonprofit.
 
