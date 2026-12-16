@@ -47,12 +47,12 @@ test('A visitor with scripts disabled can find the date, venue, directions, flye
   await expect(study).toContainText('Suite 10-E');
   const monday = page.locator('.server-event').filter({ hasText: 'Riverside Fireside Chat' }).first();
   await expect(monday.locator('time')).toContainText('Monday');
-  await expect(monday.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /Suite%2010-C/);
+  await expect(monday.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /Suite%2010-E/);
   await expect(monday.getByRole('link', { name: 'View flyer' })).toHaveAttribute(
     'href',
     '/flyers/monday.pdf',
   );
-  await expect(monday).not.toContainText('Suite 10-E');
+  await expect(monday).not.toContainText('Suite 10-C');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.locator('.subscribe summary').click();
   const outlook = new URL((await page.locator('.subscribe-outlook').getAttribute('href'))!);
@@ -96,7 +96,7 @@ test('The first screen links to the next live meeting in Pacific time', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const next = page.locator('#next-date');
-  await expect(next).toHaveText('Next meeting · Mon, Dec 21 at 7:00 PM · Suite 10-C');
+  await expect(next).toHaveText('Next meeting · Mon, Dec 21 at 7:00 PM · Suite 10-E');
   await expect(next).toBeInViewport();
   await next.click();
   await expect(page).toHaveURL(/date=2026-12-21/);

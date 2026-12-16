@@ -167,17 +167,15 @@ test('Four independent Riverside schedules have their own weekly recurrence, roo
     assert.ok(
       dates.every(
         (e) =>
-          e.location.includes(series === monday ? 'Suite 10-C' : 'Suite 10-E') &&
-          e.flyer === series.flyer &&
-          weekDay(e.date) === series.days[0],
+          e.location.includes('Suite 10-E') && e.flyer === series.flyer && weekDay(e.date) === series.days[0],
       ),
     );
   }
   const subscription = calendarFile(next);
   for (const date of ['2026-12-15', '2026-12-16'])
     assert.ok(subscription.includes('UID:open-na-' + date + '@sparkys-place.com'));
-  assert.match(subscription, /Suite 10-C/);
   assert.match(subscription, /Suite 10-E/);
+  assert.doesNotMatch(subscription, /Suite 10-C/);
   for (const date of ['2026-12-05', '2026-12-12']) {
     const old = allEvents(initialSchedule, date, date);
     assert.equal(old.length, 1);

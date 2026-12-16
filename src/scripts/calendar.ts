@@ -121,11 +121,7 @@ export async function startCalendar() {
           event.classList.toggle('canceled', !!entry.cancelled);
           event.classList.toggle('past', past);
           event.append(
-            node(
-              'span',
-              '',
-              time + (entry.location.includes('Suite 10-C') && !past && !entry.cancelled ? ' · 10-C' : ''),
-            ),
+            node('span', '', time),
             ' ' + entry.title,
             node('span', 'sr-only', ' on ' + dateLabel(d)),
           );

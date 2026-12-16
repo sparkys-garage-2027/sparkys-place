@@ -13,7 +13,7 @@ test('A first-time visitor can identify the next group and go straight to meetin
   const entries = page.locator('#upcoming article');
   await expect(entries).toHaveCount(4);
   await expect(entries.filter({ hasText: 'NA Book Study' })).toHaveCount(1);
-  await expect(entries.filter({ hasText: 'Riverside Fireside Chat' })).toContainText('Suite 10-C');
+  await expect(entries.filter({ hasText: 'Riverside Fireside Chat' })).toContainText('Suite 10-E');
   const first = await entries.first().boundingBox();
   expect(first!.y).toBeLessThan(1.25 * page.viewportSize()!.height);
   for (const width of [320, 390, 768, 1440]) {
@@ -57,7 +57,7 @@ test('A meeting rolls off an open homepage at its local end time', async ({ page
   await expect(page.locator('#meetings-title')).toBeFocused();
   await expect(page.locator('#upcoming-status')).toHaveText('Upcoming meetings updated.');
   await expect(page.locator('#next-date')).toContainText('Mon, Dec 21');
-  await expect(page.locator('.soonest')).toContainText('Suite 10-C');
+  await expect(page.locator('.soonest')).toContainText('Suite 10-E');
   await expect(page.locator('#upcoming h3').first()).toContainText('Riverside Fireside Chat');
 });
 

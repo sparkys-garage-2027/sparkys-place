@@ -115,7 +115,7 @@ PUBLIC_SITE_URL=https://sparkys-place.com CHECK_ORIGIN=https://sparkys-place.com
 PUBLIC_SITE_URL=https://sparkys-place.com CHECK_ORIGIN=https://sparkys-place.com npm run check:routes
 ```
 
-5. On a phone check all four evenings, Monday’s Suite 10-C, directions, print, tap-to-call, a flyer and private sign-in. With authorization, confirm one synthetic inquiry reaches the inbox, then delete it. In Search Console test the live URLs `/`, `/events/list/` and `/contact/` for indexing permission. Submit the official `/sitemap.xml` and follow [search checks](SEARCH.md).
+5. On a phone check all four evenings, Monday in Suite 10-E, directions, print, tap-to-call, a flyer and private sign-in. With authorization, confirm one synthetic inquiry reaches the inbox, then delete it. In Search Console test the live URLs `/`, `/events/list/` and `/contact/` for indexing permission. Submit the official `/sitemap.xml` and follow [search checks](SEARCH.md).
 
 ### Rollback and follow-up
 

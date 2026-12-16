@@ -136,12 +136,7 @@ export function eventList(
       title,
     );
     // The homepage already shows the center's address. Preserve complete directions for other locations.
-    const where =
-      series && e.location === venue
-        ? 'Sparky’s Place · Suite 10-E'
-        : series && e.location === monday.location
-          ? 'Sparky’s Garage · Suite 10-C (next door)'
-          : e.location;
+    const where = series && e.location === venue ? 'Sparky’s Place · Suite 10-E' : e.location;
     const group = audience.get(e.description);
     if (where || group) {
       const place = node('p', 'meeting-where');
