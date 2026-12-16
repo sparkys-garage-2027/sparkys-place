@@ -6,12 +6,12 @@ Reviewed December 15, 2026. The goal is a correct answer for someone deciding wh
 
 | Visitor question | Authoritative page | How it stays accurate |
 | --- | --- | --- |
-| Where is Sparky’s Place and when is it open? | [Contact](https://sparkys-place.vercel.app/contact/) | One shared set of phone, suite, directions and opening hours supplies the header, footer and organization data. Keep the listing and venue phone in sync. |
-| When can I attend? | [Upcoming dates](https://sparkys-place.vercel.app/events/list/) | HTML lists the next 30 days of published meetings from the same data as the calendar. A series change updates all regular dates. The list, print view and feed mark canceled dates. A cancellation keeps its original calendar identifier. |
-| What should I expect on my first visit? | [First visit](https://sparkys-place.vercel.app/#first-visit) | Plain questions and answers explain open meetings, who can come, how to find the venue and how to call. |
-| How can I help? | [Donations](https://sparkys-place.vercel.app/donations/) | The donation page explains how Zeffy works. The main button goes to the nonprofit's form. |
-| Is the nonprofit hiring? | [Looking for a job?](https://sparkys-place.vercel.app/jobs/) | Arena handles applications. Its office explains how to identify a referral. No specific job opening is advertised. |
-| Where can my family turn? | [Resources](https://sparkys-place.vercel.app/resources/) | The local directory separates community resources, recovery fellowships and support for families. County and 211 links identify the providers. |
+| Where is Sparky’s Place and when is it open? | [Contact](https://sparkys-place.com/contact/) | One shared set of phone, suite, directions and opening hours supplies the header, footer and organization data. Keep the listing and venue phone in sync. |
+| When can I attend? | [Upcoming dates](https://sparkys-place.com/events/list/) | HTML lists the next 30 days of published meetings from the same data as the calendar. A series change updates all regular dates. The list, print view and feed mark canceled dates. A cancellation keeps its original calendar identifier. |
+| What should I expect on my first visit? | [First visit](https://sparkys-place.com/#first-visit) | Plain questions and answers explain open meetings, who can come, how to find the venue and how to call. |
+| How can I help? | [Donations](https://sparkys-place.com/donations/) | The donation page explains how Zeffy works. The main button goes to the nonprofit's form. |
+| Is the nonprofit hiring? | [Looking for a job?](https://sparkys-place.com/jobs/) | Arena handles applications. Its office explains how to identify a referral. No specific job opening is advertised. |
+| Where can my family turn? | [Resources](https://sparkys-place.com/resources/) | The local directory separates community resources, recovery fellowships and support for families. County and 211 links identify the providers. |
 
 Each of the ten sitemap entries has a self-referencing canonical, its own title and description, one main heading, sharing information and linked JSON-LD. The same organization, location, logo and website identifiers connect all public pages. The calendar day view points to the month. Filter and date parameters do not create more sitemap entries. Keep the sign-in page, submission receipt, individual archive records and error page out of search.
 

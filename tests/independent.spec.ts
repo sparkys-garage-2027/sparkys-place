@@ -27,7 +27,11 @@ test('A visitor with scripts disabled can find the date, venue, directions, flye
     'href',
     '/flyers/saturday.pdf',
   );
-  const midweek = page.locator('.server-event').filter({ hasText: 'Full Throttle Recovery Group' }).first();
+  // The Wednesday description also names this group, so match the meeting title.
+  const midweek = page
+    .locator('.server-event')
+    .filter({ has: page.getByRole('heading', { name: 'Full Throttle Recovery Group', exact: true }) })
+    .first();
   await expect(midweek).toContainText('7:00 PM – 8:00 PM Pacific');
   await expect(midweek).not.toContainText(/8:30 PM|confirm the end time/);
   await expect(midweek.getByRole('link', { name: 'View flyer' })).toHaveAttribute(

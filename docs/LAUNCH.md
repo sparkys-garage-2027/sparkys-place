@@ -2,11 +2,11 @@
 
 ## Production
 
-[The selected Vercel project](https://vercel.com/sparkys1/sparkys-place) and [Netlify mirror](https://app.netlify.com/projects/sparkys-place) track `main` in `sparkys-garage-2027/sparkys-place`. The public address is [sparkys-place.vercel.app](https://sparkys-place.vercel.app/). Retain the Netlify team’s existing access policy. The critical visitor and staff paths on Vercel run independently of Netlify. Always check the deployed commit and project before changing settings.
+[The selected Vercel project](https://vercel.com/sparkys1/sparkys-place) and [Netlify mirror](https://app.netlify.com/projects/sparkys-place) track `main` in `sparkys-garage-2027/sparkys-place`. The public address is [sparkys-place.com](https://sparkys-place.com/) since December 16, 2026. `www` redirects there with 308. The service address [sparkys-place.vercel.app](https://sparkys-place.vercel.app/) stays active. Retain the Netlify team’s existing access policy. The critical visitor and staff paths on Vercel run independently of Netlify. Always check the deployed commit and project before changing settings.
 
 Use the repository root, `npm ci`, `npm run build` and output directory `dist`. Vercel packages `generated/schedule.html` with the live meeting list function. Uploading only the static directory omits the live calendar, staff authentication and form delivery.
 
-**Keep the service address permanently.** After cutover, share the public calendar at `https://sparkys-place.com/events/list/` if the owner approves the apex. Subscriptions use `webcal://sparkys-place.vercel.app/events/calendar.ics` and its [HTTPS feed](https://sparkys-place.vercel.app/events/calendar.ics). Exported event and flyer links, [staff sign-in](https://sparkys-place.vercel.app/admin/), alerts and the Netlify relay also depend on the alias in `src/lib/hosting.ts`. Keep it serving directly and excluded from search. A blanket redirect or project rename can break those clients. Keep staff on one host for their sessions. Even if new subscriptions move, existing ones still need that feed and stable event IDs.
+**Keep the service address permanently.** Share the public calendar at `https://sparkys-place.com/events/list/`. Subscriptions use `webcal://sparkys-place.vercel.app/events/calendar.ics` and its [HTTPS feed](https://sparkys-place.vercel.app/events/calendar.ics). Exported event and flyer links, [staff sign-in](https://sparkys-place.vercel.app/admin/), alerts and the Netlify relay also depend on the alias in `src/lib/hosting.ts`. Keep it serving directly and excluded from search. A blanket redirect or project rename can break those clients. Keep staff on one host for their sessions. Even if new subscriptions move, existing ones still need that feed and stable event IDs.
 
 ### Hosting ownership
 
@@ -72,6 +72,8 @@ For a future email referral form, first obtain an approved Arena destination and
 The published Netlify URL was locked to an older revision during the December review. Verify the selected published revision before sharing that address. Do not unlock or publish an older build during a Vercel rollout. The default production adapter mirrors public calendar dates, flyer downloads, subscriptions and contact submissions. It never forwards staff credentials or exposes private reads. Staff use Vercel. Non-production builds are read-only. A separate optional standalone deployment requires `SPARKYS_NETLIFY_STANDALONE=1`, Netlify Blobs, invitation-only Identity with the `calendar-editor` role, and Forms enabled. Migrate records, adapt the privacy notice and establish the Forms retention policy before such a switch.
 
 ## Domain cutover
+
+**Status, December 16, 2026.** DNS now points to Vercel. `@` has one A record, `216.198.79.1`, and `www` is a CNAME to the project target. `PUBLIC_SITE_URL` is `https://sparkys-place.com`. Resend alerts send from `alerts.sparkys-place.com`, and one test alert was delivered. Mail, verification and nameserver records were left unchanged. The steps below remain for reference and rollback.
 
 Use **`https://sparkys-place.com`** with a permanent redirect from `www`, pending owner approval. If the owner selects `www`, reverse the redirect and substitute that origin throughout. Prefer a staffed Thursday morning Pacific time. Privately record owner approval of the address, costs, switch time, rollback decision deadline and exact old-host shutdown date (14–30 days later). Confirm the old site, certificates and account access will remain available through that date. Postpone if any prerequisite fails.
 
