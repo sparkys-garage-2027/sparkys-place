@@ -53,8 +53,8 @@ export const saturday: Series = {
 export const monday: Series = {
   id: 'riverside-fireside-chat',
   title: 'Riverside Fireside Chat',
-  description: 'Open AA discussion. Meet next door to Sparky’s Place in Suite 10-C.',
-  location: 'Sparky’s Garage, 12155 Magnolia Ave, Suite 10-C, Riverside, CA 92503',
+  description: 'Open AA discussion.',
+  location: venue,
   startDate: '2026-12-21',
   days: [1],
   startTime: '19:00',
@@ -153,13 +153,6 @@ export function occurrence(s: Series, date: string): Occurrence {
     cancelled,
   };
   if (event.flyer && (cancelled || !matchesHandout(event, weekDay(date)))) delete event.flyer;
-  // The default Monday description repeats the room. Preserve any custom directions.
-  if (
-    event.id === monday.id &&
-    event.location !== monday.location &&
-    event.description === monday.description
-  )
-    event.description = 'Open AA discussion.';
   return event;
 }
 export function sortEvents(a: Occurrence, b: Occurrence) {

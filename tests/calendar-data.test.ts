@@ -38,11 +38,12 @@ test('Weekly handouts stay attached to their own dates while changes apply only 
   assert.equal(occurrence({ ...legacy, startTime: '20:00' }, date).flyer, undefined);
 });
 
-test('A Monday room change retires the printed directions but keeps staff-written instructions', () => {
-  const moved = { ...monday, changes: { [monday.startDate]: { location: 'Main hall, Suite 10-E' } } };
+test('A Monday room change hides the printed flyer but keeps staff-written instructions', () => {
+  const moved = { ...monday, changes: { [monday.startDate]: { location: 'Main hall, Suite 10-C' } } };
   const event = occurrence(moved, monday.startDate);
-  assert.equal(event.description, 'Open AA discussion.');
-  assert.doesNotMatch(unfolded(calendarFile([event], now)), /Suite 10-C/);
+  assert.equal(event.flyer, undefined);
+  assert.doesNotMatch(unfolded(calendarFile([event], now)), /Suite 10-E/);
+  assert.equal(occurrence(moved, '2026-12-28').flyer, '/flyers/monday.pdf');
   assert.equal(occurrence(moved, '2026-12-28').description, monday.description);
   const custom = { ...moved, description: 'Use the side entrance.' };
   assert.equal(occurrence(custom, monday.startDate).description, custom.description);

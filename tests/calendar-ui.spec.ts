@@ -91,7 +91,7 @@ test('Weekday searches match only the requested day, including separate NA meeti
   await expect(page.locator('.meeting h3 a[href*="id=open-na-wednesday&"]')).toHaveCount(4);
   await search.fill('AA');
   await expect(dates).toHaveCount(4);
-  await expect(page.locator('.meeting').first()).toContainText('Suite 10-C');
+  await expect(page.locator('.meeting').first()).toContainText('Suite 10-E');
   await search.fill('No matching example');
   await expect(dates).toHaveCount(0);
   await expect(page.locator('.empty')).toContainText('No matching events');
@@ -163,8 +163,8 @@ test('A mobile visitor can find directions and check privacy before exporting', 
   await expect(next).toContainText('Details & directions');
   await next.click();
   const directions = page.locator('#event-directions');
-  await expect(directions).toHaveAttribute('href', /Suite%2010-C/);
-  await expect(page.locator('#event-google')).toHaveAttribute('href', /Suite\+10-C/);
+  await expect(directions).toHaveAttribute('href', /Suite\+10-E/);
+  await expect(page.locator('#event-google')).toHaveAttribute('href', /Suite\+10-E/);
   await expect(page.locator('#event-flyer')).toHaveAttribute('href', '/flyers/monday.pdf');
   await expect(directions).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#event-time')).toBeInViewport({ ratio: 1 });

@@ -47,7 +47,7 @@ test('Staff can share one flyer across weekdays, cancel and restore one date, an
   const staffMeetings = page.locator('#record-list .record');
   await expect(staffMeetings).toHaveCount(4);
   for (const [title, weekday, room] of [
-    ['Riverside Fireside Chat', 'monday', '10-C'],
+    ['Riverside Fireside Chat', 'monday', '10-E'],
     ['Full Throttle Recovery Group', 'tuesday', '10-E'],
     ['NA Book Study', 'wednesday', '10-E'],
     ['Share Your Disease', 'saturday', '10-E'],

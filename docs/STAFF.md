@@ -24,7 +24,7 @@ Each row has its own **Edit series**, **Manage dates** and **View flyer**. A reg
 
 | Day | Meeting and flyer | Starts | Room at 12155 Magnolia Ave |
 | --- | --- | --- | --- |
-| Monday | [Riverside Fireside Chat](https://sparkys-place.com/flyers/monday.pdf) · Open AA discussion | 7 PM | Suite 10-C, next door |
+| Monday | [Riverside Fireside Chat](https://sparkys-place.com/flyers/monday.pdf) · Open AA discussion | 7 PM | Suite 10-E |
 | Tuesday | [Full Throttle Recovery Group](https://sparkys-place.com/flyers/tuesday.pdf) · Open NA meeting | 7 PM | Suite 10-E |
 | Wednesday | [NA Book Study](https://sparkys-place.com/flyers/wednesday.pdf) · Topics rotate | 7 PM | Suite 10-E |
 | Saturday | [Share Your Disease](https://sparkys-place.com/flyers/saturday.pdf) · All recovery | 8 PM | Suite 10-E |

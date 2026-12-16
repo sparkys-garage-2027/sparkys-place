@@ -43,6 +43,6 @@ The timing comparison uses three simulated mobile loads of each local build on t
 ## Remaining decisions
 
 1. The site manager verifies the production staff sign-in, calendar backup, mobile call and map behavior, inbox delivery with an authorized sample and any optional sender notices. Keep the calendar export and original flyers in separate private storage. The Netlify public alias needs a separate published-revision check.
-2. The owner confirms Tuesday and Wednesday end times and Wednesday’s current study. Preserve Monday in Suite 10-C next door and the other three groups in Suite 10-E. Keep the two NA records independent.
+2. The owner confirms Tuesday and Wednesday end times and Wednesday’s current study. All four groups meet in Suite 10-E. Monday moved from Suite 10-C on December 16, 2026. Keep the two NA records independent.
 3. Obtain Arena’s exact referral method and confirmation that it records the promised dollar per eligible hour before enabling direct referrals. The current route sends applicants to the office for instructions and collects no application data.
 4. Before moving the domain, verify account access and the hosting plan, preserve mail records, record a rollback path and confirm the switch with the owner. No production messages, payments, job applications, credentials or DNS changes were part of this audit.

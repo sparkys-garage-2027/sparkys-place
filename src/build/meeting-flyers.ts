@@ -26,9 +26,9 @@ function copy(entry: Series, paired: boolean) {
     return [
       entry.title,
       'Open AA discussion',
-      'Next door to Sparky’s Place',
+      'Meet at Sparky’s Place in Suite 10-E',
       'Join an open Alcoholics Anonymous discussion.',
-      'Look for Suite 10-C on Magnolia Avenue.',
+      'Questions about your first visit? Call ' + site.phone + '.',
     ];
   if (entry.id === tuesday.id)
     return [
