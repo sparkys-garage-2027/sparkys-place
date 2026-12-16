@@ -163,7 +163,7 @@ test('A mobile visitor can find directions and check privacy before exporting', 
   await expect(next).toContainText('Details & directions');
   await next.click();
   const directions = page.locator('#event-directions');
-  await expect(directions).toHaveAttribute('href', /Suite%2010-E/);
+  await expect(directions).toHaveAttribute('href', /Suite\+10-E/);
   await expect(page.locator('#event-google')).toHaveAttribute('href', /Suite\+10-E/);
   await expect(page.locator('#event-flyer')).toHaveAttribute('href', '/flyers/monday.pdf');
   await expect(directions).toBeInViewport({ ratio: 1 });

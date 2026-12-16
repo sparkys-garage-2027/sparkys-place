@@ -47,7 +47,7 @@ test('A visitor with scripts disabled can find the date, venue, directions, flye
   await expect(study).toContainText('Suite 10-E');
   const monday = page.locator('.server-event').filter({ hasText: 'Riverside Fireside Chat' }).first();
   await expect(monday.locator('time')).toContainText('Monday');
-  await expect(monday.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /Suite%2010-E/);
+  await expect(monday.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /Suite\+10-E/);
   await expect(monday.getByRole('link', { name: 'View flyer' })).toHaveAttribute(
     'href',
     '/flyers/monday.pdf',
