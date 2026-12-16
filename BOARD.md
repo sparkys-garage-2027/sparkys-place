@@ -18,6 +18,7 @@
 | Public copy and release files | Release captain SP-2026-12-15-P | release/public-copy-and-assets from f362bfd | [Merged #9 at ab49cf8](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) · 227 public checks passed | [Author notes](notes/public-release.md) · [Review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6) | No conflicting PR |
 | Netlify calendar links | Release captain SP-2026-12-15-M | fix/mirror-calendar-links from ab49cf8 | [Merged #10 at c889ee8](https://github.com/sparkys-garage-2027/sparkys-place/pull/10) · 227 checks on each build | [Author notes](notes/mirror.md) · [#9 follow-up](https://github.com/sparkys-garage-2027/sparkys-place/pull/9) | Keep Vercel primary and preserve publishing lock |
 | Second audit implementation | Release captain SP-11-I and [six scoped reviewers](notes/second-review.md) | release/visitor-and-calendar-resilience from c889ee8 | [Merged #11 at 793b245](https://github.com/sparkys-garage-2027/sparkys-place/pull/11) | [Final review](https://github.com/sparkys-garage-2027/sparkys-place/issues/6#issuecomment-7741036446) | 229 paths per tested build · [Evidence](notes/second-review.md#release-verification) |
+| Official address in docs and weekday test fix | Claude, session SP-2026-12-16-C, for Josh | docs/official-address from 793b245 | In progress, [#12](https://github.com/sparkys-garage-2027/sparkys-place/pull/12) | Full checks, then merge with Josh’s approval | No other open requests |
 
 ## Merge queue
 
