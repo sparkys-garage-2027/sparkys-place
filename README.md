@@ -2,7 +2,7 @@
 
 The Riverside recovery community website runs on Astro, TypeScript and a small serverless API. The site serves its own pages, artwork, fonts, logo, calendar and historical flyers. WordPress, WP Engine and Elementor licenses are unnecessary.
 
-[Website](https://sparkys-place.vercel.app/) · [Upcoming dates](https://sparkys-place.vercel.app/events/list/#calendar) · [Monthly calendar](https://sparkys-place.vercel.app/events/month/) · [Staff workspace](https://sparkys-place.vercel.app/admin/) · [Staff guide](docs/STAFF.md)
+[Website](https://sparkys-place.com/) · [Upcoming dates](https://sparkys-place.com/events/list/#calendar) · [Monthly calendar](https://sparkys-place.com/events/month/) · [Staff workspace](https://sparkys-place.vercel.app/admin/) · [Staff guide](docs/STAFF.md)
 
 ## For maintainers
 

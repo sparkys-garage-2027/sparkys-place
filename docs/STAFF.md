@@ -16,7 +16,7 @@ Open [Staff sign in](https://sparkys-place.vercel.app/admin/) from the bottom of
 3. Check **Repeat every week**. Select one or more days. For a year of meetings, set **Repeat through** to the last date of that year. Leave it empty to continue indefinitely. For a single event, leave repeat off.
 4. Attach one public PDF, JPG, PNG or WebP flyer up to 4 MB. Anyone with the link can see the flyer. Keep personal recovery stories, private contact information and identifying photos off it. Avoid motorcycles, vehicle imagery and related promotions.
 5. Choose **Preview dates**. Check the first few dates and the location. For a new file, open **Preview flyer** and check the approval box after reviewing it. Choose **Publish series** or **Publish event**.
-6. Open the [public calendar](https://sparkys-place.vercel.app/events/month/). Allow up to a minute for the listing to refresh. Check two different dates and open the flyer on each.
+6. Open the [public calendar](https://sparkys-place.com/events/month/). Allow up to a minute for the listing to refresh. Check two different dates and open the flyer on each.
 
 ## Four separate weekly meetings
 
@@ -24,10 +24,10 @@ Each row has its own **Edit series**, **Manage dates** and **View flyer**. A reg
 
 | Day | Meeting and flyer | Starts | Room at 12155 Magnolia Ave |
 | --- | --- | --- | --- |
-| Monday | [Riverside Fireside Chat](https://sparkys-place.vercel.app/flyers/monday.pdf) · Open AA discussion | 7 PM | Suite 10-C, next door |
-| Tuesday | [Full Throttle Recovery Group](https://sparkys-place.vercel.app/flyers/tuesday.pdf) · Open NA meeting | 7 PM | Suite 10-E |
-| Wednesday | [NA Book Study](https://sparkys-place.vercel.app/flyers/wednesday.pdf) · Topics rotate | 7 PM | Suite 10-E |
-| Saturday | [Share Your Disease](https://sparkys-place.vercel.app/flyers/saturday.pdf) · All recovery | 8 PM | Suite 10-E |
+| Monday | [Riverside Fireside Chat](https://sparkys-place.com/flyers/monday.pdf) · Open AA discussion | 7 PM | Suite 10-C, next door |
+| Tuesday | [Full Throttle Recovery Group](https://sparkys-place.com/flyers/tuesday.pdf) · Open NA meeting | 7 PM | Suite 10-E |
+| Wednesday | [NA Book Study](https://sparkys-place.com/flyers/wednesday.pdf) · Topics rotate | 7 PM | Suite 10-E |
+| Saturday | [Share Your Disease](https://sparkys-place.com/flyers/saturday.pdf) · All recovery | 8 PM | Suite 10-E |
 
 ## Confirm a schedule
 
@@ -82,4 +82,4 @@ Check **Inbox** regularly, including when the banner says **Email alerts are off
 
 ## Donations and jobs
 
-**Donate** goes directly to the Sparky’s Place form on Zeffy. The [donation page](https://sparkys-place.vercel.app/donations/) explains the optional contribution to Zeffy. Direct job seekers to [Looking for a job?](https://sparkys-place.vercel.app/jobs/). Until Arena supplies its own referral link, ask applicants to call the Inland Empire office at [909-342-1244](tel:+19093421244) for instructions before applying. Only use the general application with Arena’s guidance. Staff should never handle applicant documents or request personal recovery information.
+**Donate** goes directly to the Sparky’s Place form on Zeffy. The [donation page](https://sparkys-place.com/donations/) explains the optional contribution to Zeffy. Direct job seekers to [Looking for a job?](https://sparkys-place.com/jobs/). Until Arena supplies its own referral link, ask applicants to call the Inland Empire office at [909-342-1244](tel:+19093421244) for instructions before applying. Only use the general application with Arena’s guidance. Staff should never handle applicant documents or request personal recovery information.
